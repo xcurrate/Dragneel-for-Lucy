@@ -1,5 +1,20 @@
 # Lucy-boss-tracker — catatan repo
 
+## Push target (mulai 2026-12-02)
+- **Semua perubahan baru** di-push ke repo **xcurrate/Dragneel-for-Lucy**, branch **feature/boss-reward-notifications**.
+- Auth memakai env **`GITHUB_PERSONAL_ACCESS_TOKEN2`** (jangan tulis token ke file/config).
+- Remote lokal: `lucy` = `https://github.com/xcurrate/Dragneel-for-Lucy.git` (tanpa token).
+- Perintah push:
+  ```
+  git push https://x-access-token:${GITHUB_PERSONAL_ACCESS_TOKEN2}@github.com/xcurrate/Dragneel-for-Lucy.git HEAD:feature/boss-reward-notifications
+  ```
+- **Catatan divergensi:** branch target adalah root commit terpisah (unrelated). Sudah disinkronkan:
+  commit sync berisi tree `main` di atas commit "Pet tracker" (`8f89adc`).
+  Untuk perubahan baru: buat branch dari `lucy/feature/boss-reward-notifications`, terapkan perubahan,
+  lalu push (fast-forward). **Jangan force-push tanpa izin.**
+- Jangan push ke `main` repo ini.
+- **Token:** tersedia sebagai secret OpenHands `GITHUB_PERSONAL_ACCESS_TOKEN2`; jangan tulis token di file/config. Percakapan yang dimulai sebelum secret ditambahkan mungkin belum membacanya (env kosong) — buka percakapan baru atau isi ulang secret.
+
 ## Perintah
 - `npm run check` — syntax check semua file src (jalankan sebelum commit).
 - `npm test` — seluruh suite (`node --test test/*.test.js`). Satu test `reward OCR integration`
