@@ -224,7 +224,7 @@ function helpEmbed() {
       '**Cara pakai**',
       'Balas pesan mines Lucy lalu ketik `mhint`, atau kirim link/ID pesan.',
       'Reaksi 🎯 pada papan mines juga mengirim hint lewat DM.',
-      '`d dumpmsg` mengirim JSON pesan (semua tipe) lewat DM.',
+      '`d dump` mengirim JSON pesan (semua tipe) lewat DM.',
       '',
       'Hint hanya untuk developer.',
     ].join('\n'));
@@ -286,7 +286,7 @@ async function handleMessage(message) {
   if (options.error) { await send(message, { content: options.error }); return true; }
   if (options.help) { await send(message, { embeds: [helpEmbed()] }); return true; }
   if (options.useDump) {
-    await send(message, { content: `Gunakan \`${prefix} dumpmsg\` untuk debug pesan (semua tipe).` });
+    await send(message, { content: `Gunakan \`${prefix} dump\` untuk debug pesan (semua tipe).` });
     return true;
   }
   const source = await resolveSource(message, options);

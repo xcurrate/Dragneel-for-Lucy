@@ -18,6 +18,14 @@ describe('prefix aliases', () => {
     assert.strictEqual(out.sub, 'help');
   });
 
+  it('parses dump and ddump', () => {
+    assert.strictEqual(parsePrefixInput('d dump', 'd').sub, 'dumpmsg');
+    assert.strictEqual(parsePrefixInput('ddump', 'd').sub, 'dumpmsg');
+    const out = parsePrefixInput('! dump 123456789012345678', '!');
+    assert.strictEqual(out.sub, 'dumpmsg');
+    assert.strictEqual(out.args[0], '123456789012345678');
+  });
+
   it('parses Indonesian alias for help', () => {
     const out = parsePrefixInput('! bantuan', '!');
     assert.strictEqual(out.sub, 'help');
