@@ -163,20 +163,40 @@ function parseFinds(message) {
   return finds.length ? finds : null;
 }
 
-// Pesan catch tunggal: "… and caught a **special** <rank emoji> <pet emoji>!"
+// Pesan catch tunggal. Format Lucy: "… dan menangkap <pet>!". Format OwO:
+// "… and caught a **special** <rank emoji> <pet emoji>!". Klausa "menangkap/
+// caught" didahulukan supaya pet yang DIKORBANKAN ("menghabiskan …") tidak
+// terbaca sebagai hasil tangkapan.
 function parseCatch(message) {
   const text = messageText(message);
-  // Kata bold harus rank valid, lalu diikuti 1–2 emoji (rank emoji + pet emoji).
+  const clause = /(?:dan\s+)?(?:menangkap|caught)\s+(.+?)(?:!|\n|$)/i.exec(text);
+  if (clause) {
+    const source = clause[1];
+    const bold = /\*\*([a-z]+)\*\*/i.exec(source);
+    const emojis = [...source.matchAll(/<a?:(\w+):(\d+)>/g)];
+    if (emojis.length) {
+      const pet = emojis[emojis.length - 1];
+      const rank = (bold && normalizeRanks([bold[1]])[0]) || rankFromName(pet[1]);
+      if (rank && rank !== 'unknown') {
+        return {
+          slot: 0, petKey: pet[2], petName: pet[1], emoji: pet[0], rank,
+          rankEmoji: emojis.length >= 2 ? emojis[0][0] : null,
+        };
+      }
+    }
+  }
+  // Fallback format lama: `**rank** <rank emoji> <pet emoji>`.
   const match = /\*\*([a-z]+)\*\*\s*((?:<a?:\w+:\d+>\s*){1,2})/i.exec(text);
   if (!match) return null;
   const rank = normalizeRanks([match[1]])[0];
   if (!rank) return null;
   const emojis = [...match[2].matchAll(/<a?:(\w+):(\d+)>/g)];
   if (!emojis.length) return null;
-  // Bila ada rank emoji + pet emoji, pet adalah emoji terakhir.
   const pet = emojis[emojis.length - 1];
-  const rankEmojiToken = emojis.length >= 2 ? emojis[0][0] : null;
-  return { slot: 0, petKey: pet[2], petName: pet[1], emoji: pet[0], rank, rankEmoji: rankEmojiToken };
+  return {
+    slot: 0, petKey: pet[2], petName: pet[1], emoji: pet[0], rank,
+    rankEmoji: emojis.length >= 2 ? emojis[0][0] : null,
+  };
 }
 
 // Token hasil mirror bila ada; selain itu pakai token asli.
