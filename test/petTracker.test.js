@@ -145,3 +145,13 @@ describe('petTrack filters', () => {
     assert.equal(startOfDayWib('01-11-2026'), Date.UTC(2026, 10, 1) - 7 * 3600 * 1000);
   });
 });
+
+describe('pet tracker — catch setelah menangkap', () => {
+  it('mengambil pet yang ditangkap, bukan pet yang dikorbankan', () => {
+    const catchMsg = '**🌱 | nnneozen** menghabiskan 5 <:lucent:1564869646199558184>**cpatreon** <a:cpatreon:1541932219772313661> dan menangkap <:blackman:1545620001522983022>!\n<:blank:1522595651571941560> **|** <:void2:1555618530576048239> <a:ulquiorracifer:1554853965907361822> <:ellie:1548685666517516298> mendapatkan **22000xp**!';
+    const caught = tracker.parseCatch(msg({ content: catchMsg }));
+    assert.equal(caught.petName, 'blackman');
+    assert.equal(caught.emoji, '<:blackman:1545620001522983022>');
+    assert.equal(caught.rank, 'cpatreon', 'rank blackman dari dex');
+  });
+});
