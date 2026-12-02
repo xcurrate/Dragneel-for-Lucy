@@ -39,7 +39,7 @@ const ALIASES = {
   donation: ['donasi', 'donate', 'dukung'],
   steal: ['steal', 'steel', 'curi', 'ambil'],
   debugmsg: ['debugmsg', 'dbgmsg', 'debug-pesan', 'dbg'],
-  dumpmsg: ['dump', 'dumpmsg', 'msgdebug', 'mjson', 'jsonmsg', 'mdebug'],
+  dumpmsg: ['dump', 'dumpmsg', 'msgdebug', 'mjson', 'jsonmsg', 'mdebug', 'dumpchannel', 'exportchannel'],
   autodelete: ['autodelete', 'autohapus', 'adelete', 'adel'],
   pettrack: ['pettrack', 'pettracker', 'dpt', 'pt', 'petlist', 'catchlist']
 };

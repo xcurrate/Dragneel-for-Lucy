@@ -66,9 +66,198 @@ function messageData(message) {
   return { capturedAt: new Date().toISOString(), ...data };
 }
 
+
+// --- Ekspor percakapan channel (rentang waktu WIB) ---------------------
+const WIB_OFFSET = 7 * 60 * 60 * 1000;
+const MAX_EXPORT_MESSAGES = 2000;
+const DISCORD_EPOCH = 1420070400000n;
+
+function pad2(n) { return String(n).padStart(2, '0'); }
+
+function formatWib(ms) {
+  const d = new Date(ms + WIB_OFFSET);
+  return `${d.getUTCFullYear()}-${pad2(d.getUTCMonth() + 1)}-${pad2(d.getUTCDate())} `
+    + `${pad2(d.getUTCHours())}:${pad2(d.getUTCMinutes())}:${pad2(d.getUTCSeconds())} WIB`;
+}
+
+function wibNowParts(now = Date.now()) {
+  const d = new Date(now + WIB_OFFSET);
+  return { y: d.getUTCFullYear(), m: d.getUTCMonth() + 1, d: d.getUTCDate() };
+}
+
+function wibDate(y, m, d, hh, mm) {
+  return Date.UTC(y, m - 1, d, hh, mm, 0) - WIB_OFFSET;
+}
+
+function parseDateToken(token) {
+  let match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(token);
+  if (match) return { y: Number(match[1]), m: Number(match[2]), d: Number(match[3]) };
+  match = /^(\d{1,2})\/(\d{1,2})\/(\d{4})$/.exec(token);
+  if (match) return { y: Number(match[3]), m: Number(match[2]), d: Number(match[1]) };
+  return null;
+}
+
+function parseTimeToken(token) {
+  let match = /^(\d{1,2})[:.](\d{2})$/.exec(token);
+  if (match) {
+    const hh = Number(match[1]);
+    const mm = Number(match[2]);
+    return hh <= 23 && mm <= 59 ? { hh, mm } : null;
+  }
+  match = /^(\d{1,2})$/.exec(token);
+  if (match) {
+    const hh = Number(match[1]);
+    return hh <= 23 ? { hh, mm: 0 } : null;
+  }
+  return null;
+}
+
+// Rentang waktu: [tanggal] jam [tanggal jam_akhir]. Tanpa tanggal = hari ini WIB.
+function parseTimeRange(tokens = [], now = Date.now()) {
+  const dates = [];
+  const times = [];
+  for (const raw of tokens) {
+    const token = String(raw);
+    const date = parseDateToken(token);
+    if (date) { dates.push(date); continue; }
+    const time = parseTimeToken(token);
+    if (time) { times.push(time); continue; }
+    return { error: 'Waktu tidak dikenal: ' + token + '. Contoh: 08:00 atau 2026-12-02 08:00.' };
+  }
+  if (!times.length) return { error: 'Sebutkan jam, mis. 08:00.' };
+  const base = dates[0] || wibNowParts(now);
+  const start = wibDate(base.y, base.m, base.d, times[0].hh, times[0].mm);
+  let end;
+  if (times[1]) {
+    const endBase = dates[1] || base;
+    end = wibDate(endBase.y, endBase.m, endBase.d, times[1].hh, times[1].mm);
+  } else if (dates[1]) {
+    end = wibDate(dates[1].y, dates[1].m, dates[1].d, 23, 59);
+  } else {
+    end = now;
+  }
+  if (start > end) [start, end] = [end, start];
+  return { start, end };
+}
+
+async function resolveChannel(message, arg) {
+  const text = String(arg || '').trim();
+  const mention = /^<#(\d{17,20})>$/.exec(text);
+  const id = mention ? mention[1] : (/^\d{17,20}$/.test(text) ? text : null);
+  if (id) {
+    return message.client?.channels?.cache?.get?.(id)
+      || await message.client?.channels?.fetch?.(id).catch(() => null);
+  }
+  if (text.startsWith('#')) {
+    const name = text.slice(1).toLowerCase();
+    return message.guild?.channels?.cache?.find?.(ch => ch.name?.toLowerCase() === name && ch.isTextBased?.())
+      || null;
+  }
+  return null;
+}
+
+function snowflakeFromMs(ms) {
+  const value = (BigInt(Math.max(0, Math.floor(ms))) - DISCORD_EPOCH) << 22n;
+  return value.toString();
+}
+
+async function fetchChannelMessages(channel, startMs, endMs, { max = MAX_EXPORT_MESSAGES } = {}) {
+  const messages = [];
+  let after = snowflakeFromMs(startMs);
+  let truncated = false;
+  while (messages.length < max) {
+    const batch = await channel.messages.fetch({ limit: 100, after }).catch(() => null);
+    if (!batch) break;
+    const list = [...batch.values()].sort((a, b) => a.createdTimestamp - b.createdTimestamp);
+    if (!list.length) break;
+    for (const msg of list) {
+      if (msg.createdTimestamp < startMs) continue;
+      if (msg.createdTimestamp > endMs) return { messages, truncated };
+      messages.push(msg);
+      if (messages.length >= max) { truncated = true; break; }
+    }
+    after = list[list.length - 1].id;
+    if (list.length < 100) break;
+  }
+  return { messages, truncated };
+}
+
+function buildTranscript({ channel, start, end, messages, truncated }) {
+  const lines = [
+    `# Channel: #${channel.name} (${channel.id})`,
+    `# Dari: ${formatWib(start)}`,
+    `# Sampai: ${formatWib(end)}`,
+    `# Jumlah: ${messages.length}${truncated ? ' (dipotong)' : ''}`,
+    ''
+  ];
+  for (const msg of messages) {
+    const author = msg.author
+      ? `${msg.author.username}${msg.author.bot ? ' [bot]' : ''} (${msg.author.id})`
+      : 'unknown';
+    lines.push(`[${formatWib(msg.createdTimestamp)}] ${author}: ${msg.content || ''}`);
+    for (const embed of msg.embeds || []) {
+      const title = embed.title || embed.author?.name || '';
+      const desc = embed.description || '';
+      lines.push(`    [embed] ${title}${desc ? ' — ' + String(desc).replace(/\n/g, ' ') : ''}`);
+    }
+    const attachments = msg.attachments?.values ? [...msg.attachments.values()] : (msg.attachments || []);
+    for (const att of attachments) lines.push(`    [attachment] ${att.name || 'file'} ${att.url || ''}`);
+    for (const comp of msg.components || []) lines.push(`    [components] type ${comp.type}`);
+  }
+  return lines.join('\n');
+}
+
+function transcriptJson({ channel, start, end, messages, truncated }) {
+  return {
+    channel: { id: channel.id, name: channel.name },
+    start: new Date(start).toISOString(),
+    end: new Date(end).toISOString(),
+    count: messages.length,
+    truncated,
+    messages: messages.map(msg => messageData(msg)),
+  };
+}
+
+async function handleChannelExport(message, args, prefix, deps = {}) {
+  const isDeveloper = deps.isDeveloper || (() => false);
+  if (!isDeveloper(message)) return reply(message, 'Fitur debug pesan hanya untuk developer bot.');
+  const channel = await resolveChannel(message, args[0]);
+  if (!channel) return reply(message, 'Channel tidak ditemukan. Pakai `#channel`, `<#ID>`, atau ID (dengan `dump channel`).');
+  if (!channel.isTextBased?.()) return reply(message, 'Channel itu bukan channel teks.');
+  const range = parseTimeRange(args.slice(1));
+  if (range.error) {
+    return reply(message, range.error + '\nFormat: `' + prefix + ' dump <#channel> <jam> [jam_akhir]` atau `' + prefix + ' dump <#channel> <tanggal> <jam>`.');
+  }
+  const { messages, truncated } = await fetchChannelMessages(channel, range.start, range.end);
+  if (!messages.length) return reply(message, 'Tidak ada pesan pada rentang waktu itu.');
+  const txt = buildTranscript({ channel, start: range.start, end: range.end, messages, truncated });
+  const json = transcriptJson({ channel, start: range.start, end: range.end, messages, truncated });
+  const jsonText = JSON.stringify(json, null, 2);
+  const files = [new AttachmentBuilder(Buffer.from(txt, 'utf8'), { name: 'transcript.txt' })];
+  if (Buffer.byteLength(jsonText, 'utf8') <= 7 * 1024 * 1024) {
+    files.push(new AttachmentBuilder(Buffer.from(jsonText, 'utf8'), { name: 'transcript.json' }));
+  }
+  const content = `Transcript #${channel.name}: ${messages.length} pesan (${formatWib(range.start)} → ${formatWib(range.end)})${truncated ? ' • dipotong' : ''}.`;
+  if (message.author?.send) {
+    try {
+      await message.author.send({ content, files, allowedMentions: { parse: [] } });
+      return true;
+    } catch { /* fallback ke channel */ }
+  }
+  await reply(message, content, { files });
+  return true;
+}
+
 async function handleDumpCommand(message, args, prefix, deps = {}) {
   const isDeveloper = deps.isDeveloper || (() => false);
   if (!isDeveloper(message)) return reply(message, 'Fitur debug pesan hanya untuk developer bot.');
+  const first = String(args[0] || '').toLowerCase();
+  if (['channel', 'ch', 'export', 'ekspor', 'transcript'].includes(first)) {
+    return handleChannelExport(message, args.slice(1), prefix, deps);
+  }
+  if (/^<#\d{17,20}>$/.test(String(args[0] || '')) || String(args[0] || '').startsWith('#')) {
+    return handleChannelExport(message, args, prefix, deps);
+  }
   const source = parseSource(args);
   const target = await resolveMessage(message, source);
   if (!target) {
@@ -87,4 +276,8 @@ async function handleDumpCommand(message, args, prefix, deps = {}) {
   return true;
 }
 
-module.exports = { handleDumpCommand, parseSource, messageData, resolveMessage };
+module.exports = {
+  handleDumpCommand, handleChannelExport, parseSource, messageData, resolveMessage,
+  parseTimeRange, parseDateToken, parseTimeToken, resolveChannel, fetchChannelMessages,
+  buildTranscript, transcriptJson, formatWib, MAX_EXPORT_MESSAGES,
+};
