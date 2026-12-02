@@ -22,3 +22,43 @@ describe('messageDump messageData', () => {
     assert.ok(data.capturedAt);
   });
 });
+
+describe('messageDump channel export', () => {
+  it('parseTimeRange hari ini dan rentang', () => {
+    const now = Date.UTC(2026, 11, 2, 5, 0); // 12:00 WIB
+    const range = dump.parseTimeRange(['08:00', '12:00'], now);
+    assert.equal(range.start, Date.UTC(2026, 11, 2, 1, 0));
+    assert.equal(range.end, Date.UTC(2026, 11, 2, 5, 0));
+  });
+
+  it('parseTimeRange dengan tanggal', () => {
+    const range = dump.parseTimeRange(['2026-12-01', '08:00'], Date.UTC(2026, 11, 2, 5, 0));
+    assert.equal(range.start, Date.UTC(2026, 11, 1, 1, 0));
+    assert.equal(range.end, Date.UTC(2026, 11, 2, 5, 0));
+  });
+
+  it('buildTranscript memuat waktu, penulis, dan isi', () => {
+    const txt = dump.buildTranscript({
+      channel: { id: 'c', name: 'general' },
+      start: Date.UTC(2026, 11, 2, 1, 0),
+      end: Date.UTC(2026, 11, 2, 5, 0),
+      messages: [{
+        id: 'm', createdTimestamp: Date.UTC(2026, 11, 2, 1, 1), content: 'hi',
+        author: { id: 'u', username: 'Ani' }, embeds: [], attachments: { values: () => [] }, components: [],
+      }],
+      truncated: false,
+    });
+    assert.match(txt, /Ani/);
+    assert.match(txt, /hi/);
+    assert.match(txt, /08:01:00 WIB/);
+  });
+
+  it('fetchChannelMessages memakai pagination after', async () => {
+    const page = [{ id: '2', createdTimestamp: Date.UTC(2026, 11, 2, 1, 1), author: { username: 'a' }, embeds: [], attachments: { values: () => [] }, components: [] }];
+    let calls = 0;
+    const channel = { messages: { fetch: async () => ({ values: () => (calls++ === 0 ? page : []) }) } };
+    const out = await dump.fetchChannelMessages(channel, Date.UTC(2026, 11, 2, 1, 0), Date.UTC(2026, 11, 2, 5, 0), { max: 10 });
+    assert.equal(out.messages.length, 1);
+    assert.equal(out.truncated, false);
+  });
+});
