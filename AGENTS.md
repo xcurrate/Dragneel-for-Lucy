@@ -6,6 +6,7 @@
   - `xcurrate/Lucy-boss-tracker`
 - Auth memakai env **`GITHUB_PERSONAL_ACCESS_TOKEN2`** (jangan tulis token ke file/config).
 - Remote lokal: `lucy` = `https://github.com/xcurrate/Dragneel-for-Lucy.git`; `lucyboss` = `https://github.com/xcurrate/Lucy-boss-tracker.git` (tanpa token).
+- **Catatan:** `Lucy-boss-tracker` adalah repo yang **sama** dengan `Dragneel-for-Lucy` (GitHub redirect, repo id `1438240109`). Push ke salah satu sudah memperbarui keduanya.
 - Perintah push:
   ```
   git push https://x-access-token:${GITHUB_PERSONAL_ACCESS_TOKEN2}@github.com/xcurrate/Dragneel-for-Lucy.git HEAD:feature/boss-reward-notifications
