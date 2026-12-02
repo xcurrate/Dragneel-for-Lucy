@@ -1,12 +1,15 @@
 # Lucy-boss-tracker — catatan repo
 
 ## Push target (mulai 2026-12-02)
-- **Semua perubahan baru** di-push ke repo **xcurrate/Dragneel-for-Lucy**, branch **feature/boss-reward-notifications**.
+- **Semua perubahan baru** di-push ke **dua repo** pada branch **feature/boss-reward-notifications**:
+  - `xcurrate/Dragneel-for-Lucy`
+  - `xcurrate/Lucy-boss-tracker`
 - Auth memakai env **`GITHUB_PERSONAL_ACCESS_TOKEN2`** (jangan tulis token ke file/config).
-- Remote lokal: `lucy` = `https://github.com/xcurrate/Dragneel-for-Lucy.git` (tanpa token).
+- Remote lokal: `lucy` = `https://github.com/xcurrate/Dragneel-for-Lucy.git`; `lucyboss` = `https://github.com/xcurrate/Lucy-boss-tracker.git` (tanpa token).
 - Perintah push:
   ```
   git push https://x-access-token:${GITHUB_PERSONAL_ACCESS_TOKEN2}@github.com/xcurrate/Dragneel-for-Lucy.git HEAD:feature/boss-reward-notifications
+  git push https://x-access-token:${GITHUB_PERSONAL_ACCESS_TOKEN2}@github.com/xcurrate/Lucy-boss-tracker.git HEAD:feature/boss-reward-notifications
   ```
 - **Catatan divergensi:** branch target adalah root commit terpisah (unrelated). Sudah disinkronkan:
   commit sync berisi tree `main` di atas commit "Pet tracker" (`8f89adc`).
