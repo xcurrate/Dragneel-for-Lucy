@@ -8,10 +8,10 @@
   ```
   git push https://x-access-token:${GITHUB_PERSONAL_ACCESS_TOKEN2}@github.com/xcurrate/Dragneel-for-Lucy.git HEAD:feature/boss-reward-notifications
   ```
-- **Catatan divergensi:** branch target punya 1 commit (`Pet tracker`, `8f89adc`) yang tidak ada di `main`,
-  sedangkan `main` 66 commit di depan. Push langsung dari `main` akan ditolak (non-fast-forward).
+- **Catatan divergensi:** branch target adalah root commit terpisah (unrelated). Sudah disinkronkan:
+  commit `705b66d` berisi tree `main` di atas commit "Pet tracker" (`8f89adc`).
   Untuk perubahan baru: buat branch dari `lucy/feature/boss-reward-notifications`, terapkan perubahan,
-  lalu push ke branch target (fast-forward). **Jangan force-push tanpa izin.**
+  lalu push (fast-forward). **Jangan force-push tanpa izin.**
 - Jangan push ke `main` repo ini.
 - **Status (2026-12-02):** token tersedia via `GITHUB_PERSONAL_ACCESS_TOKEN2` (jangan tulis ke file/config). Token pernah dipaste di chat — sebaiknya **rotate** setelah selesai.
 
