@@ -79,3 +79,20 @@ describe('messageDump thread export', () => {
     assert.equal(await dump.resolveChannel(message, '#diskusi'), thread);
   });
 });
+
+describe('messageDump thread-created link', () => {
+  it('threadIdFromCreatedMessage membaca type 18', () => {
+    assert.equal(dump.threadIdFromCreatedMessage({ type: 18, reference: { channelId: '1577402869940887613' } }), '1577402869940887613');
+    assert.equal(dump.threadIdFromCreatedMessage({ type: 0 }), null);
+  });
+
+  it('exportChannelMessages mengirim transcript thread', async () => {
+    const msg = { id: 'm', createdTimestamp: Date.UTC(2026, 11, 2, 1, 1), content: 'hi', author: { id: 'u', username: 'Ani' }, embeds: [], attachments: { values: () => [] }, components: [] };
+    const thread = { id: 't', name: 'diskusi', isTextBased: () => true, messages: { fetch: async () => ({ values: () => [msg] }) } };
+    const sent = [];
+    const message = { author: { send: async payload => { sent.push(payload); } }, reply: async () => {} };
+    await dump.exportChannelMessages(message, thread, Date.UTC(2026, 11, 2, 1, 0), Date.UTC(2026, 11, 2, 5, 0));
+    assert.equal(sent.length, 1);
+    assert.ok(sent[0].files.length >= 1);
+  });
+});
