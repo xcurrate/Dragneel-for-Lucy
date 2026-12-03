@@ -107,6 +107,7 @@ client.once(Events.ClientReady, async c => {
   rpc.startRpc(client);
   await tracker.restoreSchedules();
   syncAnimalDexEmojis();
+  family100.autoStart(c).catch(e => console.error('[Family100] autoStart:', e));
   questHelper.restore(c).catch(e => console.error('[QuestHelper] restore:', e));
   // Pangkas kejadian aksi yang melewati retensi sekali per start, bukan tiap aksi.
   try {
@@ -114,6 +115,11 @@ client.once(Events.ClientReady, async c => {
     if (removed) console.log('[LucyStats] ' + removed + ' kejadian lama dihapus (retensi ' + require('./utils/lucyActionStorage').RETENTION_DAYS + ' hari).');
   } catch (e) { console.warn('[LucyStats] Gagal memangkas kejadian:', e.message); }
 });
+// Family 100: munculkan soal otomatis bila belum ada sesi (tanpa `hf100`).
+setInterval(() => {
+  family100.autoStart(client).catch(e => console.error('[Family100] autoStart:', e));
+}, 60 * 1000).unref?.();
+
 client.on(Events.MessageCreate, async message => {
   messageDebug.handleCreate(message).catch(e => console.error('[MessageDebug] create:', e));
   autoDelete.handleMessage(message).catch(e => console.error('[AutoDelete]', e));
