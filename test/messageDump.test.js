@@ -96,3 +96,31 @@ describe('messageDump thread-created link', () => {
     assert.ok(sent[0].files.length >= 1);
   });
 });
+
+describe('messageDump forwarded messages', () => {
+  it('buildTranscript menampilkan isi pesan yang diteruskan', () => {
+    const txt = dump.buildTranscript({
+      channel: { id: 'c', name: 'general' },
+      start: Date.UTC(2026, 11, 2, 1, 0),
+      end: Date.UTC(2026, 11, 2, 5, 0),
+      messages: [{
+        id: 'm', createdTimestamp: Date.UTC(2026, 11, 2, 1, 1), content: '', author: { id: 'u', username: 'Ani' },
+        embeds: [], attachments: { values: () => [] }, components: [],
+        messageSnapshots: [{ author: { id: 'o', username: 'Original' }, content: 'isi asli', embeds: [], attachments: { values: () => [] } }],
+      }],
+      truncated: false,
+    });
+    assert.match(txt, /\[forwarded\]/);
+    assert.match(txt, /isi asli/);
+  });
+
+  it('messageData menyertakan messageSnapshots', () => {
+    const snap = { toJSON: () => ({ content: 'isi asli' }) };
+    const data = dump.messageData({
+      id: 'm',
+      toJSON: () => ({ id: 'm', messageSnapshots: [] }),
+      messageSnapshots: new Map([['s', snap]]),
+    });
+    assert.equal(data.messageSnapshots[0].content, 'isi asli');
+  });
+});

@@ -60,8 +60,16 @@ function messageData(message) {
       attachments: list(message.attachments).map(att => att?.toJSON?.() || att),
       stickers: list(message.stickers).map(sticker => sticker?.toJSON?.() || sticker),
       reference: message.reference || null,
+      messageSnapshots: list(message.messageSnapshots).map(snap => snap?.toJSON?.() || snap),
       flags: message.flags?.bitfield ?? message.flags ?? null,
     };
+  }
+  // Pesan forward menyimpan isi asli di `messageSnapshots`; pastikan ikut.
+  const snapshots = message.messageSnapshots?.values
+    ? [...message.messageSnapshots.values()]
+    : (message.messageSnapshots || []);
+  if (snapshots.length && (!Array.isArray(data.messageSnapshots) || !data.messageSnapshots.length)) {
+    data.messageSnapshots = snapshots.map(snap => snap?.toJSON?.() || snap);
   }
   return { capturedAt: new Date().toISOString(), ...data };
 }
@@ -203,6 +211,22 @@ function buildTranscript({ channel, start, end, messages, truncated }) {
       ? `${msg.author.username}${msg.author.bot ? ' [bot]' : ''} (${msg.author.id})`
       : 'unknown';
     lines.push(`[${formatWib(msg.createdTimestamp)}] ${author}: ${msg.content || ''}`);
+    const snapshots = msg.messageSnapshots?.values
+      ? [...msg.messageSnapshots.values()]
+      : (msg.messageSnapshots || []);
+    for (const snap of snapshots) {
+      const snapAuthor = snap.author
+        ? `${snap.author.username}${snap.author.bot ? ' [bot]' : ''} (${snap.author.id})`
+        : 'unknown';
+      lines.push(`    [forwarded] ${snapAuthor}: ${snap.content || ''}`);
+      for (const embed of snap.embeds || []) {
+        const title = embed.title || embed.author?.name || '';
+        const desc = embed.description || '';
+        lines.push(`    [forwarded embed] ${title}${desc ? ' — ' + String(desc).replace(/\n/g, ' ') : ''}`);
+      }
+      const snapAttachments = snap.attachments?.values ? [...snap.attachments.values()] : (snap.attachments || []);
+      for (const att of snapAttachments) lines.push(`    [forwarded attachment] ${att.name || 'file'} ${att.url || ''}`);
+    }
     for (const embed of msg.embeds || []) {
       const title = embed.title || embed.author?.name || '';
       const desc = embed.description || '';
