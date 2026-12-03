@@ -6,6 +6,8 @@ const { getGuildSettings } = require('../utils/storage');
 const storage = require('../utils/petTrackerStorage');
 const { RANK_ALIASES, RANK_EMOJI, RANK_TOKENS, normalizeRanks, rankEmoji, rankEmojis } = require('../utils/petRanks');
 const { parseRange, rangeLabel } = require('../services/lucyReminder');
+const petTracker = require('../services/petTracker');
+const { resolveChannel } = require('./messageDump');
 
 const BUTTON_PREFIX = 'pettrack:';
 const PAGE_SIZE = 10;
@@ -24,6 +26,7 @@ function helpText(prefix) {
     `\`${prefix}pt on\` / \`${prefix}pt off\` — aktif/nonaktif`,
     `\`${prefix}pt status\` — lihat konfigurasi`,
     `\`${prefix}pt ping reply|tag\` — notifikasi pet reply saja / mention`,
+    `\`${prefix}pt rescan <#channel> <@user|ID> [limit]\` — pulihkan catchlist dari pesan Lucy (admin/developer)`,
     `\`${prefix}pt points\` — lihat poin per rank`,
     `\`${prefix}pt points <rank> <poin>\` — ubah poin rank`,
     `\`${prefix}pt point\` — total poin (bisa sambil reply pesan catch)`,
@@ -63,6 +66,7 @@ function helpPayload(prefix) {
       `- \`${prefix}pt on\` / \`${prefix}pt off\` — aktif/nonaktif`,
       `- \`${prefix}pt status\` — lihat konfigurasi`,
       `- \`${prefix}pt ping reply|tag\` — notifikasi pet reply saja / mention`,
+      `- \`${prefix}pt rescan <#channel> <@user|ID> [limit]\` — pulihkan catchlist dari pesan Lucy`,
       `- \`${prefix}pt points\` — lihat poin per rank`,
       `- \`${prefix}pt points <rank> <poin>\` — ubah poin rank`,
       `- \`${prefix}pt point\` — total poin (bisa sambil reply pesan catch)`,
@@ -104,6 +108,27 @@ function startOfDayWib(value) {
   else { d = +match[1]; mo = +match[2]; y = +match[3]; }
   if (mo < 1 || mo > 12 || d < 1 || d > 31) return null;
   return Date.UTC(y, mo - 1, d) - WIB_OFFSET;
+}
+
+function userIdFromArg(arg) {
+  const mention = /^<@!?(\d{17,20})>$/.exec(String(arg || ''));
+  if (mention) return mention[1];
+  const id = /^(\d{17,20})$/.exec(String(arg || ''));
+  return id ? id[1] : null;
+}
+
+async function fetchRecentMessages(channel, max = 2000) {
+  const out = [];
+  let before;
+  while (out.length < max) {
+    const batch = await channel.messages.fetch({ limit: 100, ...(before ? { before } : {}) }).catch(() => null);
+    if (!batch?.size) break;
+    const list = [...batch.values()];
+    out.push(...list);
+    before = list[list.length - 1].id;
+    if (list.length < 100) break;
+  }
+  return out.sort((a, b) => a.createdTimestamp - b.createdTimestamp);
 }
 
 function parseFilters(args) {
@@ -294,6 +319,45 @@ async function handlePetTrackCommand(message, args, prefix, deps = {}) {
     return send(message, { content: `**Poin per rank:**\n${lines || '-'}\n\nUbah: \`${prefix}pt points <rank> <poin>\` • Reset: \`${prefix}pt points reset\`` });
   }
 
+  if (sub === 'rescan') {
+    if (!deps.admin) return send(message, { content: '⛔ Rescan hanya untuk admin/developer.' });
+    const channelArg = args[1];
+    const userArg = args[2];
+    const limit = Math.max(100, Math.min(5000, Number(args[3]) || 2000));
+    const targetId = userIdFromArg(userArg);
+    if (!channelArg || !targetId) {
+      return send(message, { content: `Format: \`${prefix}pt rescan <#channel> <@user|ID> [limit]\`` });
+    }
+    const channel = await resolveChannel(message, channelArg);
+    if (!channel?.messages?.fetch) return send(message, { content: 'Channel tidak ditemukan.' });
+    const config = storage.getConfig(targetId);
+    if (!config.enabled || !config.ranks.length) {
+      return send(message, { content: 'User itu belum mengaktifkan tracker / belum punya tracked rank.' });
+    }
+    const messages = await fetchRecentMessages(channel, limit);
+    let recorded = 0;
+    let skipped = 0;
+    for (const msg of messages) {
+      if (msg.author?.id !== petTracker.LUCY_BOT_ID) continue;
+      const caught = petTracker.parseCatch(msg);
+      const finds = caught ? [caught] : petTracker.parseFinds(msg);
+      if (!finds || !finds.length) continue;
+      const tracked = finds.filter(find => config.ranks.includes(find.rank));
+      if (!tracked.length) { skipped += finds.length; continue; }
+      recorded += storage.recordFinds({
+        userId: targetId,
+        guildId: message.guildId,
+        channelId: channel.id,
+        messageId: msg.id,
+        foundAt: msg.createdTimestamp,
+        withGems: /diperkuat oleh/i.test(msg.content || ''),
+        finds: tracked,
+      });
+      skipped += finds.length - tracked.length;
+    }
+    return send(message, { content: `✅ Rescan selesai: **${recorded}** finds dicatat, ${skipped} dilewati (rank tidak di-track).` });
+  }
+
   if (['point', 'hitung'].includes(sub)) {
     const refId = message.reference?.messageId;
     if (refId) {
@@ -432,4 +496,5 @@ async function handleButton(interaction) {
 module.exports = {
   handlePetTrackCommand, handleButton, isButton, buildView, normalizeRanks, rankEmojis,
   parseFilters, startOfDayWib, formatDate, helpText, helpPayload, statusText, BUTTON_PREFIX, RANK_EMOJI, RANK_ALIASES,
+  fetchRecentMessages, userIdFromArg,
 };

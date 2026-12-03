@@ -152,3 +152,44 @@ describe('pettrack ping mode', () => {
     assert.equal(storage.getConfig('u1').pingMode, 'reply');
   });
 });
+
+describe('pettrack rescan', () => {
+  it('fetchRecentMessages mengumpulkan dan mengurutkan pesan', async () => {
+    const { fetchRecentMessages } = require('../src/commands/petTrack');
+    const page = [{ id: 'm1', createdTimestamp: 2 }, { id: 'm2', createdTimestamp: 1 }];
+    const channel = { messages: { fetch: async () => ({ size: 2, values: () => page }) } };
+    const out = await fetchRecentMessages(channel, 10);
+    assert.deepEqual(out.map(m => m.id), ['m2', 'm1']);
+  });
+
+  it('rescan mencatat finds dari pesan Lucy', async () => {
+    const { handlePetTrackCommand } = require('../src/commands/petTrack');
+    const petTracker = require('../src/services/petTracker');
+    const storage = require('../src/utils/petTrackerStorage');
+    const TARGET = '111111111111111111';
+    storage.setConfig(TARGET, { enabled: true, ranks: ['gem'] });
+    const lucyMsg = {
+      id: 'lm1',
+      createdTimestamp: Date.now(),
+      author: { id: petTracker.LUCY_BOT_ID, bot: true },
+      content: '**🌱 | Ani**, hunt diperkuat oleh <a:fgem2:1>`[1/10]` !\n**<:blank:2> |** Kamu menemukan: <a:gspider:3>',
+    };
+    const channel = {
+      id: 'c', name: 'hunt', isTextBased: () => true,
+      messages: { fetch: async () => ({ size: 1, values: () => [lucyMsg] }) },
+    };
+    const sent = [];
+    const message = {
+      guildId: 'g',
+      author: { id: 'dev', username: 'dev' },
+      member: { permissions: { has: () => true } },
+      guild: { channels: { cache: { find: () => channel } } },
+      client: { channels: { cache: new Map([['c', channel]]), fetch: async () => channel } },
+    };
+    await handlePetTrackCommand(message, ['rescan', '#hunt', TARGET], 'd', {
+      send: (m, payload) => sent.push(payload), rawSub: 'pt', admin: true,
+    });
+    assert.equal(storage.countFinds(TARGET, {}), 1);
+    assert.match(sent[0].content, /Rescan selesai/);
+  });
+});
