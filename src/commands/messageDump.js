@@ -198,6 +198,33 @@ async function fetchChannelMessages(channel, startMs, endMs, { max = MAX_EXPORT_
   return { messages, truncated };
 }
 
+// Ambil pesan asli dari forward (`reference.type === 1`). `messageSnapshots`
+// kadang hanya berisi ID, jadi isi aslinya harus di-fetch.
+async function fetchForwardedMessage(message, target) {
+  const ref = target?.reference;
+  if (!ref || !ref.messageId) return null;
+  if (Number(ref.type) !== 1 && ref.type !== 'FORWARD') return null;
+  try {
+    if (typeof target.fetchReference === 'function') {
+      const fetched = await target.fetchReference();
+      if (fetched) return fetched;
+    }
+  } catch { /* fallback */ }
+  try {
+    const channel = message.client?.channels?.cache?.get?.(ref.channelId)
+      || await message.client?.channels?.fetch?.(ref.channelId).catch(() => null);
+    return await channel?.messages?.fetch?.(ref.messageId).catch(() => null) || null;
+  } catch { return null; }
+}
+
+async function attachForwardedMessages(client, messages) {
+  for (const msg of messages || []) {
+    if (Number(msg.reference?.type) !== 1 && msg.reference?.type !== 'FORWARD') continue;
+    const original = await fetchForwardedMessage({ client }, msg);
+    if (original) msg.forwardedMessage = messageData(original);
+  }
+}
+
 function buildTranscript({ channel, start, end, messages, truncated }) {
   const lines = [
     `# Channel: #${channel.name} (${channel.id})`,
@@ -215,6 +242,7 @@ function buildTranscript({ channel, start, end, messages, truncated }) {
       ? [...msg.messageSnapshots.values()]
       : (msg.messageSnapshots || []);
     for (const snap of snapshots) {
+      if (typeof snap === 'string') continue;
       const snapAuthor = snap.author
         ? `${snap.author.username}${snap.author.bot ? ' [bot]' : ''} (${snap.author.id})`
         : 'unknown';
@@ -226,6 +254,20 @@ function buildTranscript({ channel, start, end, messages, truncated }) {
       }
       const snapAttachments = snap.attachments?.values ? [...snap.attachments.values()] : (snap.attachments || []);
       for (const att of snapAttachments) lines.push(`    [forwarded attachment] ${att.name || 'file'} ${att.url || ''}`);
+    }
+    if (msg.forwardedMessage) {
+      const fwd = msg.forwardedMessage;
+      const fwdAuthor = fwd.author
+        ? `${fwd.author.username}${fwd.author.bot ? ' [bot]' : ''} (${fwd.author.id})`
+        : (fwd.authorId || 'unknown');
+      lines.push(`    [forwarded] ${fwdAuthor}: ${fwd.content || ''}`);
+      for (const embed of fwd.embeds || []) {
+        const title = embed.title || embed.author?.name || '';
+        const desc = embed.description || '';
+        lines.push(`    [forwarded embed] ${title}${desc ? ' — ' + String(desc).replace(/\n/g, ' ') : ''}`);
+      }
+      const fwdAttachments = fwd.attachments?.values ? [...fwd.attachments.values()] : (fwd.attachments || []);
+      for (const att of fwdAttachments) lines.push(`    [forwarded attachment] ${att.name || 'file'} ${att.url || ''}`);
     }
     for (const embed of msg.embeds || []) {
       const title = embed.title || embed.author?.name || '';
@@ -246,13 +288,14 @@ function transcriptJson({ channel, start, end, messages, truncated }) {
     end: new Date(end).toISOString(),
     count: messages.length,
     truncated,
-    messages: messages.map(msg => messageData(msg)),
+    messages: messages.map(msg => ({ ...messageData(msg), forwardedMessage: msg.forwardedMessage || null })),
   };
 }
 
 async function exportChannelMessages(message, channel, start, end) {
   const { messages, truncated } = await fetchChannelMessages(channel, start, end);
   if (!messages.length) return reply(message, 'Tidak ada pesan pada rentang waktu itu.');
+  await attachForwardedMessages(message.client, messages);
   const txt = buildTranscript({ channel, start, end, messages, truncated });
   const json = transcriptJson({ channel, start, end, messages, truncated });
   const jsonText = JSON.stringify(json, null, 2);
@@ -322,6 +365,8 @@ async function handleDumpCommand(message, args, prefix, deps = {}) {
     return exportChannelMessages(message, target.channel, start, Date.now());
   }
   const data = messageData(target);
+  const forwarded = await fetchForwardedMessage(message, target);
+  if (forwarded) data.forwardedMessage = messageData(forwarded);
   const file = new AttachmentBuilder(Buffer.from(JSON.stringify(data, null, 2), 'utf8'), { name: 'message-debug.json' });
   const content = `Debug pesan \`${target.id}\` (${target.author?.username || 'unknown'}${target.author?.bot ? ' • bot' : ''}).`;
   if (message.author?.send) {
@@ -338,4 +383,5 @@ module.exports = {
   handleDumpCommand, handleChannelExport, exportChannelMessages, threadIdFromCreatedMessage, parseSource, messageData, resolveMessage,
   parseTimeRange, parseDateToken, parseTimeToken, resolveChannel, fetchChannelMessages,
   buildTranscript, transcriptJson, formatWib, MAX_EXPORT_MESSAGES,
+  fetchForwardedMessage, attachForwardedMessages,
 };
