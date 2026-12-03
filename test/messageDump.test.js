@@ -124,3 +124,26 @@ describe('messageDump forwarded messages', () => {
     assert.equal(data.messageSnapshots[0].content, 'isi asli');
   });
 });
+
+describe('messageDump forwarded fetch', () => {
+  it('fetchForwardedMessage memakai fetchReference', async () => {
+    const original = { id: 'o', content: 'isi asli' };
+    const target = { reference: { type: 1, messageId: 'o', channelId: 'c' }, fetchReference: async () => original };
+    assert.equal(await dump.fetchForwardedMessage({ client: {} }, target), original);
+  });
+
+  it('buildTranscript mencetak forwardedMessage hasil fetch', () => {
+    const txt = dump.buildTranscript({
+      channel: { id: 'c', name: 'general' },
+      start: Date.UTC(2026, 11, 2, 1, 0),
+      end: Date.UTC(2026, 11, 2, 5, 0),
+      messages: [{
+        id: 'm', createdTimestamp: Date.UTC(2026, 11, 2, 1, 1), content: '', author: { id: 'u', username: 'Ani' },
+        embeds: [], attachments: { values: () => [] }, components: [], messageSnapshots: ['o'],
+        forwardedMessage: { authorId: 'o', content: 'isi asli', embeds: [], attachments: [] },
+      }],
+      truncated: false,
+    });
+    assert.match(txt, /\[forwarded\] o: isi asli/);
+  });
+});
