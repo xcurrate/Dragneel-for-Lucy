@@ -89,7 +89,7 @@ async function handleStickerCommand(message, args, prefix, deps = {}) {
 
   try {
     const created = await message.guild.stickers.create({
-      attachment: buffer,
+      file: buffer,
       name,
       tags,
       description: '',

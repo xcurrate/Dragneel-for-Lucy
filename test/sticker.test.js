@@ -62,7 +62,7 @@ describe('sticker command', () => {
     assert.ok(created);
     assert.equal(created.name, 'Kucing_Lucu');
     assert.equal(created.tags, 'kucing, lucu');
-    assert.equal(created.attachment.subarray(0, 4).toString('hex'), '89504e47');
+    assert.equal(created.file.subarray(0, 4).toString('hex'), '89504e47');
     assert.equal(sent.length, 1);
   });
 });
