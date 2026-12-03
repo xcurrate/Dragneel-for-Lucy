@@ -62,3 +62,20 @@ describe('messageDump channel export', () => {
     assert.equal(out.truncated, false);
   });
 });
+
+describe('messageDump thread export', () => {
+  it('resolveChannel mendukung mention thread dan nama thread aktif', async () => {
+    const thread = { id: '111111111111111111', name: 'diskusi', isTextBased: () => true };
+    const message = {
+      client: { channels: { cache: new Map([[thread.id, thread]]), fetch: async () => null } },
+      guild: {
+        channels: {
+          cache: { find: () => undefined },
+          fetchActiveThreads: async () => ({ threads: [thread] }),
+        },
+      },
+    };
+    assert.equal(await dump.resolveChannel(message, `<#${thread.id}>`), thread);
+    assert.equal(await dump.resolveChannel(message, '#diskusi'), thread);
+  });
+});
