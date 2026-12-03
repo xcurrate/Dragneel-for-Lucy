@@ -49,3 +49,20 @@ describe('pettrack command: filter vs track', () => {
     assert.deepEqual(storage.getConfig('u1').ranks, ['mythic']);
   });
 });
+
+describe('pettrack command: link tampil langsung', () => {
+  it('menampilkan URL, bukan label [link]', async () => {
+    const { handlePetTrackCommand } = require('../src/commands/petTrack');
+    const storage = require('../src/utils/petTrackerStorage');
+    storage.setConfig('u1', { enabled: true, ranks: ['gem'] });
+    storage.recordFinds({
+      userId: 'u1', guildId: 'g', channelId: 'c', messageId: 'm1', foundAt: Date.now(), withGems: true,
+      finds: [{ slot: 0, petKey: 'gspider', petName: 'Spider', emoji: '<a:gspider:1>', rank: 'gem', rankEmoji: '<a:gem:2>' }],
+    });
+    const sent = [];
+    await handlePetTrackCommand(message(), [], 'd', { send: (m, payload) => sent.push(payload), rawSub: 'pt' });
+    const description = sent[0].embeds[0].data.description;
+    assert.match(description, /https:\/\/discord\.com\/channels\/g\/c\/m1/);
+    assert.doesNotMatch(description, /\[link\]/);
+  });
+});
