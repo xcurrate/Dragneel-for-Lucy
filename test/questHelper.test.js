@@ -278,3 +278,21 @@ test('command dquest terdeteksi dengan prefix server', () => {
   assert.deepEqual(helper.parseCommand('!dquest top', 'd'), { args: ['top'] });
   assert.equal(helper.parseCommand('dquesting', 'd'), null);
 });
+
+test('quest selesai tidak muncul lagi walau kartu lama masih incomplete', () => {
+  store.setChannel('guild-2', 'quest-2');
+  const quest = { type: 'pray', text: 'Minta teman berdoa untukmu 3 kali!', target: 3, progress: 2, command: 'lucy pray ' + OWNER };
+  store.upsertCard('guild-2', 'quest-2', OWNER, 'msg-2', [quest]);
+  const result = store.increment('guild-2', 'quest-2', OWNER, 'pray', HELPER);
+  assert.equal(result.completed, 1);
+  assert.equal(store.allQuests('guild-2', 'quest-2').length, 0);
+
+  // Kartu lama/stale yang masih menampilkan 2/3 tidak boleh memasukkan lagi.
+  store.upsertCard('guild-2', 'quest-2', OWNER, 'msg-2', [{ ...quest, progress: 2 }]);
+  assert.equal(store.allQuests('guild-2', 'quest-2').length, 0);
+
+  // Hari berikutnya boleh muncul lagi (quest baru).
+  const tomorrow = Date.now() + 24 * 60 * 60 * 1000;
+  store.upsertCard('guild-2', 'quest-2', OWNER, 'msg-2', [{ ...quest, progress: 1 }], tomorrow);
+  assert.equal(store.allQuests('guild-2', 'quest-2').length, 1);
+});

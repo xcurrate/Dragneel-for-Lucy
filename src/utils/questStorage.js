@@ -13,7 +13,7 @@ const COOLDOWN_MS = Object.freeze({
 const COOKIE_TZ = 'Asia/Jakarta';
 
 function defaultGuild() {
-  return { channelId: null, quests: {}, helpers: {}, cooldowns: {}, panel: null };
+  return { channelId: null, quests: {}, helpers: {}, cooldowns: {}, completed: {}, panel: null };
 }
 
 function wibDay(now = Date.now()) {
@@ -28,6 +28,24 @@ function nextWibMidnight(now = Date.now()) {
   const day = 24 * 60 * 60 * 1000;
   const offset = 7 * 60 * 60 * 1000;
   return Math.floor((now + offset) / day) * day + day - offset;
+}
+
+function questKey(quest, now = Date.now()) {
+  return [quest.type, quest.text, quest.target, wibDay(now)].join('|');
+}
+
+function isCompleted(guild, ownerId, quest, now = Date.now()) {
+  return Boolean(guild.completed?.[ownerId]?.[questKey(quest, now)]);
+}
+
+function pruneCompleted(guild, now = Date.now()) {
+  const today = wibDay(now);
+  for (const [ownerId, entries] of Object.entries(guild.completed || {})) {
+    for (const key of Object.keys(entries)) {
+      if (!key.endsWith('|' + today)) delete entries[key];
+    }
+    if (!Object.keys(entries).length) delete guild.completed[ownerId];
+  }
 }
 
 function cooldownInfo(guild, helperId, type, now = Date.now()) {
@@ -68,6 +86,7 @@ function guildOf(data, guildId) {
   guild.helpers ||= {};
   guild.cooldowns ||= {};
   guild.panel ||= null;
+  guild.completed ||= {};
   data[guildId] = guild;
   return guild;
 }
@@ -89,6 +108,7 @@ function setChannel(guildId, channelId) {
   guild.channelId = channelId;
   if (changed) {
     guild.quests = {};
+    guild.completed = {};
     guild.panel = null;
   }
   writeAll(data);
@@ -110,12 +130,14 @@ function mergeQuests(existing = [], incoming = []) {
   return out;
 }
 
-function upsertCard(guildId, channelId, ownerId, messageId, quests) {
+function upsertCard(guildId, channelId, ownerId, messageId, quests, now = Date.now()) {
   const data = readAll();
   const guild = guildOf(data, guildId);
   if (guild.channelId !== channelId) return null;
+  pruneCompleted(guild, now);
+  const incoming = (quests || []).filter(quest => !isCompleted(guild, ownerId, quest, now));
   const existing = guild.quests[ownerId];
-  const merged = mergeQuests(existing?.quests || [], quests);
+  const merged = mergeQuests(existing?.quests || [], incoming);
   if (!merged.length) delete guild.quests[ownerId];
   else {
     guild.quests[ownerId] = {
@@ -157,9 +179,14 @@ function increment(guildId, channelId, ownerId, type, helperId, now = Date.now()
   for (const quest of matching) {
     quest.progress += 1;
     changed += 1;
-    if (quest.progress >= quest.target) completed += 1;
+    if (quest.progress >= quest.target) {
+      completed += 1;
+      guild.completed[ownerId] ||= {};
+      guild.completed[ownerId][questKey(quest, now)] = now;
+    }
   }
   if (changed) {
+    pruneCompleted(guild, now);
     card.quests = card.quests.filter(quest => quest.progress < quest.target);
     card.updatedAt = now;
     if (!card.quests.length) delete guild.quests[ownerId];
