@@ -15,6 +15,7 @@ const logBuffer = require('./utils/logBuffer');
 const { startDashboard } = require('./dashboard/server');
 const lucyCounter = require('./services/lucyCounter');
 const family100 = require('./services/family100');
+const nameHistory = require('./utils/nameHistoryStorage');
 const mathRace = require('./services/mathRace');
 const lucyReminder = require('./services/lucyReminder');
 const bossRewards = require('./services/bossRewardNotifications');
@@ -120,8 +121,28 @@ setInterval(() => {
   family100.autoStart(client).catch(e => console.error('[Family100] autoStart:', e));
 }, 60 * 1000).unref?.();
 
+client.on(Events.GuildMemberUpdate, (oldMember, newMember) => {
+  try {
+    const before = oldMember?.displayName || oldMember?.user?.username;
+    const after = newMember?.displayName || newMember?.user?.username;
+    if (after && after !== before) nameHistory.recordName(newMember.guild.id, newMember.id, 'server', after);
+    const oldUsername = oldMember?.user?.username;
+    const newUsername = newMember?.user?.username;
+    if (newUsername && newUsername !== oldUsername) nameHistory.recordName(newMember.guild.id, newMember.id, 'username', newUsername);
+  } catch (e) { console.error('[NameHistory] memberUpdate:', e.message); }
+});
+client.on(Events.UserUpdate, (oldUser, newUser) => {
+  try {
+    if (!newUser?.username || newUser.bot || newUser.username === oldUser?.username) return;
+    for (const guild of client.guilds.cache.values()) {
+      if (guild.members?.cache?.has?.(newUser.id)) nameHistory.recordName(guild.id, newUser.id, 'username', newUser.username);
+    }
+  } catch (e) { console.error('[NameHistory] userUpdate:', e.message); }
+});
+
 client.on(Events.MessageCreate, async message => {
   messageDebug.handleCreate(message).catch(e => console.error('[MessageDebug] create:', e));
+  try { nameHistory.recordMessage(message); } catch (e) { console.error('[NameHistory]', e.message); }
   autoDelete.handleMessage(message).catch(e => console.error('[AutoDelete]', e));
   crateReact.autoReact(message).catch(e => console.error('[CrateReact]', e));
   petTracker.handleMessage(message).catch(e => console.error('[PetTracker]', e));
