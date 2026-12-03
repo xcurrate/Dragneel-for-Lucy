@@ -155,3 +155,28 @@ describe('pet tracker — catch setelah menangkap', () => {
     assert.equal(caught.rank, 'cpatreon', 'rank blackman dari dex');
   });
 });
+
+describe('pet tracker — atribusi nama header', () => {
+  it('fetch member by name bila tidak ada di cache', async () => {
+    const member = { id: 'u1', displayName: 'yang lelang petku ku ban', user: { username: 'x' } };
+    const guild = {
+      members: {
+        cache: { find: () => undefined },
+        fetch: async ({ query }) => ({ first: () => (query === 'yang lelang petku ku ban' ? member : null) }),
+      },
+    };
+    const message = {
+      guild, guildId: 'g', channelId: 'c',
+      content: '**🌱 | yang lelang petku ku ban**, hunt diperkuat oleh <a:fgem2:1>`[250/1000]` !\n**<:blank:2> |** Kamu menemukan: :bee:',
+    };
+    const entry = await tracker.attributeEntry(message);
+    assert.equal(entry.userId, 'u1');
+    assert.equal(entry.name, 'yang lelang petku ku ban');
+  });
+
+  it('null bila member dan pending tidak ada', async () => {
+    const guild = { members: { cache: { find: () => undefined }, fetch: async () => ({ first: () => null }) } };
+    const message = { guild, guildId: 'g2', channelId: 'c2', content: '**🌱 | nobody**, Kamu menemukan: :bee:' };
+    assert.equal(await tracker.attributeEntry(message), null);
+  });
+});
