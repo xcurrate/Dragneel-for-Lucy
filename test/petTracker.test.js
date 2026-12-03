@@ -180,3 +180,16 @@ describe('pet tracker — atribusi nama header', () => {
     assert.equal(await tracker.attributeEntry(message), null);
   });
 });
+
+describe('pet tracker — atribusi gagal tidak melempar', () => {
+  it('log memakai nama header, bukan variabel undefined', async () => {
+    const message = msg({
+      id: 'm-nolog',
+      guildId: 'g-nolog',
+      channelId: 'c-nolog',
+      guild: { members: { cache: { find: () => undefined } } },
+    });
+    await assert.doesNotReject(() => tracker.handleMessage(message));
+    assert.equal(await tracker.handleMessage(message), false);
+  });
+});
