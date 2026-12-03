@@ -221,6 +221,20 @@ function resolveMember(guild, name) {
     member.nickname?.toLowerCase() === lower) || null;
 }
 
+// Cache guild sering hanya berisi member online. Kalau nama header tidak ada
+// di cache, coba fetch berdasarkan nama (butuh intent GUILD_MEMBERS).
+async function resolveMemberAsync(guild, name) {
+  const cached = resolveMember(guild, name);
+  if (cached) return cached;
+  const query = String(name || '').trim();
+  if (!query || typeof guild?.members?.fetch !== 'function') return null;
+  try {
+    const result = await guild.members.fetch({ query, limit: 1 });
+    const member = result?.first?.() || (result?.values ? [...result.values()][0] : null);
+    return member || null;
+  } catch { return null; }
+}
+
 function pendingKey(guildId, channelId) {
   return String(guildId) + ':' + String(channelId);
 }
@@ -234,7 +248,7 @@ function prunePending(now = Date.now()) {
 async function attributeEntry(message) {
   // Nama hunter di header hunt paling akurat; pakai bila member bisa di-resolve.
   const name = usernameFrom(messageText(message));
-  const member = resolveMember(message.guild, name);
+  const member = await resolveMemberAsync(message.guild, name);
   if (member) {
     return { userId: member.id, name: member.displayName || member.user?.username || name, messageId: null };
   }
@@ -282,7 +296,7 @@ async function handleMessage(message) {
   const entry = await attributeEntry(message);
   pendingHunts.delete(pendingKey(message.guildId, message.channelId));
   if (!entry) {
-    console.warn('[PetTracker] catch tanpa user; pesan ' + (message.id || '?'));
+    console.warn('[PetTracker] catch tanpa user; pesan ' + (message.id || '?') + ' hunter=' + name);
     return false;
   }
   // Default NONAKTIF: hanya merekam setelah user mengatur rank yang di-track.
@@ -376,5 +390,5 @@ async function notifyHunt(message, entry, tracked) {
 module.exports = {
   LUCY_BOT_ID, PENDING_TTL, pendingHunts,
   parseFinds, parseFoundList, parseCatch, rankFromName, stripPrefix, prettyName, displayPetName, usernameFrom,
-  resolveMember, attributeEntry, lookupAnimal, notifyCatch, notifyHunt, handleMessage,
+  resolveMember, resolveMemberAsync, attributeEntry, lookupAnimal, notifyCatch, notifyHunt, handleMessage,
 };
