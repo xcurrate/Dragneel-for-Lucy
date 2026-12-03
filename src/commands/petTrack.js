@@ -1,5 +1,6 @@
 // Command catchlist Pet Tracker: `[prefix]pettrack` / `[prefix]pt` (dpt).
-// `dpt` = tampilkan catchlist; `dpt L M` = set (menimpa) track + tampilkan rank itu.
+// `dpt` = tampilkan catchlist; `dpt L M` = filter tampilan rank (tanpa mengubah track);
+// `dpt set/add/remove` = ubah track yang tersimpan.
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, TextDisplayBuilder, MessageFlags } = require('discord.js');
 const { getGuildSettings } = require('../utils/storage');
 const storage = require('../utils/petTrackerStorage');
@@ -15,9 +16,11 @@ function helpText(prefix) {
   return [
     '🐾 **Pet Tracker** — catat pet yang kamu temukan saat hunt (global, lintas server).',
     `\`${prefix}pt\` — lihat catchlist`,
-    `\`${prefix}pt L M\` — set (menimpa) track ke Legendary + Mythic & tampilkan`,
+    `\`${prefix}pt L M\` — filter tampilan rank (tidak mengubah track)`,
+    `\`${prefix}pt set L M\` — set (menimpa) track tersimpan`,
     `\`${prefix}pt gems\` / \`${prefix}pt nogems\` — filter with/without gems`,
     `\`${prefix}pt add S\` — tambah rank ke track (tanpa menghapus yang lain)`,
+    `\`${prefix}pt remove S\` — hapus rank dari track`,
     `\`${prefix}pt on\` / \`${prefix}pt off\` — aktif/nonaktif`,
     `\`${prefix}pt status\` — lihat konfigurasi`,
     `\`${prefix}pt hapus all confirm\` — hapus semua catchlist kamu`,
@@ -44,13 +47,15 @@ function helpPayload(prefix) {
       '',
       '### Command',
       `- \`${prefix}pt\` — lihat catchlist`,
-      `- \`${prefix}pt L M\` — set (menimpa) track ke Legendary + Mythic & tampilkan`,
+      `- \`${prefix}pt L M\` — filter tampilan rank (tidak mengubah track)`,
+      `- \`${prefix}pt set L M\` — set (menimpa) track tersimpan`,
       `- \`${prefix}pt gems\` / \`${prefix}pt nogems\` — filter with/without gems`,
       `- \`${prefix}pt 7d\` — 7 hari terakhir`,
       `- \`${prefix}pt 5 nov\` — tanggal tertentu`,
       `- \`${prefix}pt 10-18 nov\` — rentang tanggal`,
       `- \`${prefix}pt all\` — semua waktu`,
       `- \`${prefix}pt add S\` — tambah rank ke track`,
+      `- \`${prefix}pt remove S\` — hapus rank dari track`,
       `- \`${prefix}pt on\` / \`${prefix}pt off\` — aktif/nonaktif`,
       `- \`${prefix}pt status\` — lihat konfigurasi`,
       `- \`${prefix}pt hapus all confirm\` — hapus semua catchlist kamu`,
@@ -197,7 +202,7 @@ function buildView({ userId, displayName, avatar, filters, prefix }) {
     }).join('\n')
     : '_Belum ada catch._';
   if (!config.enabled || !config.ranks.length) {
-    description += `\n\n_Tracker nonaktif. Atur rank dulu: \`${prefix || 'd'}pt L M\`_`;
+    description += `\n\n_Tracker nonaktif. Atur rank dulu: \`${prefix || 'd'}pt set L M\`_`;
   }
   const embed = new EmbedBuilder()
     .setAuthor({ name: `${displayName || 'User'}'s catchlist`, iconURL: avatar || undefined })
@@ -273,8 +278,20 @@ async function handlePetTrackCommand(message, args, prefix, deps = {}) {
     return send(message, { content: statusText(saved, storage.rankEmojiMap()) });
   }
 
-  if (sub === 'remove') {
-    return send(message, { content: `ℹ️ \`remove\` tidak dipakai. Untuk mengubah track, cukup \`${prefix}pt L M\` (menimpa).` });
+  if (['set', 'atur', 'track'].includes(sub)) {
+    const input = normalizeRanks(args.slice(1));
+    if (!input.length) return send(message, { content: `Format: \`${prefix}pt set L M\`` });
+    const saved = storage.setConfig(userId, { enabled: true, ranks: input });
+    return send(message, { content: statusText(saved, storage.rankEmojiMap()) });
+  }
+
+  if (['remove', 'unset'].includes(sub)) {
+    const input = normalizeRanks(args.slice(1));
+    if (!input.length) return send(message, { content: `Format: \`${prefix}pt remove L M\`` });
+    const config = storage.getConfig(userId);
+    const ranks = config.ranks.filter(rank => !input.includes(rank));
+    const saved = storage.setConfig(userId, { enabled: ranks.length > 0, ranks });
+    return send(message, { content: statusText(saved, storage.rankEmojiMap()) });
   }
 
   if (['hapus', 'delete', 'del'].includes(sub)) {
@@ -312,7 +329,6 @@ async function handlePetTrackCommand(message, args, prefix, deps = {}) {
       to: filters.to != null ? filters.to : (dateRange ? dateRange.to : null),
       rangeLabel: dateRange ? dateRange.label : undefined,
     };
-    if (ranks.length) storage.setConfig(userId, { enabled: true, ranks });
     const { embed, components } = renderView(message, prefix, viewFilters);
     return send(message, { embeds: [embed], components });
   }
