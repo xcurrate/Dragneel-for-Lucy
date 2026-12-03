@@ -69,6 +69,13 @@ function getDb() {
   if (!configColumns.some(column => column.name === 'ping_mode')) {
     db.exec("ALTER TABLE pet_tracker_config ADD COLUMN ping_mode TEXT NOT NULL DEFAULT 'reply'");
   }
+  // Migrasi satu kali: user lama (sebelum fitur pingMode) jadi reply-only.
+  // Pilihan `tag` setelah migrasi tetap dihormati.
+  const version = Number(db.prepare('PRAGMA user_version').get()?.user_version) || 0;
+  if (version < 1) {
+    db.exec("UPDATE pet_tracker_config SET ping_mode = 'reply'");
+    db.exec('PRAGMA user_version = 1');
+  }
   return db;
 }
 
