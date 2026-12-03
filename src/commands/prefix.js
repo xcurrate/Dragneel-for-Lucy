@@ -9,6 +9,7 @@ const { handleSimCommand } = require('./battleSim');
 const { buildDonationPayload } = require('./donation');
 const { handleStealCommand } = require('./steal');
 const { handleStickerCommand } = require('./sticker');
+const { handleFirstCommand } = require('./firstMessage');
 const { handleDebugCommand } = require('./messageDebug');
 const { handleDumpCommand } = require('./messageDump');
 const { handlePetCommand } = require('./petChart');
@@ -40,6 +41,7 @@ const ALIASES = {
   donation: ['donasi', 'donate', 'dukung'],
   steal: ['steal', 'steel', 'curi', 'ambil'],
   sticker: ['sticker', 'stiker', 'addsticker'],
+  first: ['first', 'jump', 'awal', 'pesanpertama', 'firstmessage'],
   debugmsg: ['debugmsg', 'dbgmsg', 'debug-pesan', 'dbg'],
   dumpmsg: ['dump', 'dumpmsg', 'msgdebug', 'mjson', 'jsonmsg', 'mdebug', 'dumpchannel', 'exportchannel'],
   autodelete: ['autodelete', 'autohapus', 'adelete', 'adel'],
@@ -61,7 +63,7 @@ const ALIAS_MAP = expandAliases();
 // mis. "duh"/"dah" saat prefix = "d" — tidak memicu balasan bot.
 const KNOWN_SUBS = new Set(Object.keys(ALIAS_MAP));
 // Perintah tingkat bot, tidak di bawah kategori `boss`: bantuan & ubah prefix.
-const TOP_SUBS = new Set(['help', 'prefix', 'count', 'settings', 'team', 'sim', 'donation', 'steal', 'sticker', 'debugmsg', 'dumpmsg', 'autodelete', 'pettrack']);
+const TOP_SUBS = new Set(['help', 'prefix', 'count', 'settings', 'team', 'sim', 'donation', 'steal', 'sticker', 'first', 'debugmsg', 'dumpmsg', 'autodelete', 'pettrack']);
 
 function parsePrefixInput(content, prefix) {
   const matched = matchPrefix(content, prefix);
@@ -213,6 +215,10 @@ async function handlePrefixCommand(message, tracker, deps = {}) {
 
   if (sub === 'donation') {
     return _send(message, buildDonationPayload());
+  }
+
+  if (sub === 'first') {
+    return handleFirstCommand(message, args, prefix);
   }
 
   if (sub === 'sticker') {
