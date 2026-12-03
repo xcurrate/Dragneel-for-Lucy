@@ -497,15 +497,8 @@ async function handleCommand(message) {
     await postBoard(message.client, active, { replyTo: message });
     return true;
   }
-  if (cfg.enabled === false) {
-    await message.reply(`Family 100 sedang dimatikan. Aktifkan dengan \`${prefix}f100 on\`.`);
-    return true;
-  }
-  if (cfg.channelId && cfg.channelId !== message.channelId) {
-    await message.reply(`Family 100 hanya boleh dijalankan di <#${cfg.channelId}>.`);
-    return true;
-  }
-
+  // Tanpa sesi: selalu mulai otomatis di channel saat ini (tidak perlu `on`
+  // dan tidak dibatasi channelId). `on/off` tetap tersimpan sebagai pengaturan.
   const session = startRound(message.guildId, message.channelId);
   session.startedBy = message.author.id;
   await postBoard(message.client, session, { replyTo: message });

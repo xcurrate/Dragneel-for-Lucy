@@ -603,3 +603,18 @@ describe('family 100 question bank', () => {
     for (const g of gone) assert.ok(!soal.has(g), 'soal lelucon harus dibuang: ' + g);
   });
 });
+
+describe('family 100 auto-start', () => {
+  it('tetap memulai ronde walau enabled=false dan channelId beda', async () => {
+    const svc = require('../src/services/family100');
+    const { updateGuildSettings } = require('../src/utils/storage');
+    updateGuildSettings('guild1', s => ({
+      ...s,
+      prefix: '!',
+      family100: { ...s.family100, enabled: false, channelId: 'chan-lain' },
+    }));
+    const start = makeMessage('!f100');
+    assert.equal(await svc.handleMessage(start), true);
+    assert.ok(svc.sessions.get('guild1'), 'sesi harus otomatis dibuat');
+  });
+});
