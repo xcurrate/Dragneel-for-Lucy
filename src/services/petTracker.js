@@ -250,16 +250,16 @@ async function attributeEntry(message) {
   const name = usernameFrom(messageText(message));
   const member = await resolveMemberAsync(message.guild, name);
   if (member) {
-    return { userId: member.id, name: member.displayName || member.user?.username || name, messageId: null };
+    return { userId: member.id, name: member.displayName || member.user?.username || name, messageId: null, source: 'member' };
   }
   const key = pendingKey(message.guildId, message.channelId);
   const entry = pendingHunts.get(key);
-  if (entry && Date.now() - entry.at <= PENDING_TTL) return entry;
+  if (entry && Date.now() - entry.at <= PENDING_TTL) return { ...entry, source: 'pending' };
   if (message.reference?.messageId) {
     try {
       const ref = await message.channel.messages.fetch(message.reference.messageId);
       if (ref?.author && !ref.author.bot) {
-        return { userId: ref.author.id, name: ref.member?.displayName || ref.author.username || '', messageId: ref.id };
+        return { userId: ref.author.id, name: ref.member?.displayName || ref.author.username || '', messageId: ref.id, source: 'reference' };
       }
     } catch { /* reference tidak bisa diambil */ }
   }
@@ -272,12 +272,14 @@ async function handleMessage(message) {
   if (!message.author?.bot) {
     const settings = getGuildSettings(message.guildId);
     if (trigger.matchAction(message.content || '', settings.lucyReminder?.lucyPrefixes) === 'hunt') {
-      pendingHunts.set(pendingKey(message.guildId, message.channelId), {
+      const key = pendingKey(message.guildId, message.channelId);
+      pendingHunts.set(key, {
         userId: message.author.id,
         name: message.member?.displayName || message.author.username || '',
         messageId: message.id,
         at: Date.now(),
       });
+      if (process.env.PETTRACK_DEBUG) console.log('[PetTracker] pending hunt ' + key + ' -> ' + message.author.id);
     }
     return false;
   }
@@ -293,12 +295,14 @@ async function handleMessage(message) {
     caught.emoji = resolveToken(caught.emoji);
     if (caught.rankEmoji) caught.rankEmoji = resolveToken(caught.rankEmoji);
   }
+  const hunterName = usernameFrom(messageText(message));
   const entry = await attributeEntry(message);
   pendingHunts.delete(pendingKey(message.guildId, message.channelId));
   if (!entry) {
-    console.warn('[PetTracker] catch tanpa user; pesan ' + (message.id || '?') + ' hunter=' + name);
+    console.warn('[PetTracker] catch tanpa user; pesan ' + (message.id || '?') + ' hunter=' + hunterName);
     return false;
   }
+  if (process.env.PETTRACK_DEBUG) console.log('[PetTracker] attributed via ' + entry.source + ' -> ' + entry.userId);
   // Default NONAKTIF: hanya merekam setelah user mengatur rank yang di-track.
   const config = storage.getConfig(entry.userId);
   if (!config.enabled || !config.ranks.length) return false;
