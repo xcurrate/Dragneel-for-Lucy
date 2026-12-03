@@ -61,15 +61,39 @@ async function gifToApng(buffer) {
     if (disposalType === 3 && saved) ctx.putImageData(saved, dims.left, dims.top);
   }
 
-  let apng = UPNG.encode(rgba, STICKER_SIZE, STICKER_SIZE, 0, delays);
-  if (apng.byteLength > MAX_STICKER_BYTES) {
-    const step = rgba.length > 2 ? 2 : 1;
-    const sampledFrames = rgba.filter((_, index) => index % step === 0);
-    const sampledDelays = delays.filter((_, index) => index % step === 0).map(value => value * step);
-    apng = UPNG.encode(sampledFrames, STICKER_SIZE, STICKER_SIZE, 256, sampledDelays);
+  return encodeApng(rgba, delays);
+}
+
+// Sampling frame: ambil tiap `step` frame dan gabungkan delay-nya.
+function sampleFrames(frames, delays, maxFrames) {
+  if (frames.length <= maxFrames) return { frames, delays };
+  const step = Math.ceil(frames.length / maxFrames);
+  const outFrames = [];
+  const outDelays = [];
+  for (let index = 0; index < frames.length; index += step) {
+    outFrames.push(frames[index]);
+    outDelays.push(delays.slice(index, index + step).reduce((sum, value) => sum + value, 0));
   }
-  if (apng.byteLength > MAX_STICKER_BYTES) throw new Error('Sticker animasi melebihi 512 KB.');
-  return Buffer.from(apng);
+  return { frames: outFrames, delays: outDelays };
+}
+
+// Coba beberapa tingkat kompresi sampai APNG muat <=512 KB.
+function encodeApng(frames, delays) {
+  const candidates = [
+    { frames, delays, cnum: 256 },
+    { frames, delays, cnum: 128 },
+  ];
+  for (const maxFrames of [24, 16, 12, 8]) {
+    const sampled = sampleFrames(frames, delays, maxFrames);
+    for (const cnum of [256, 128, 64, 32]) {
+      candidates.push({ frames: sampled.frames, delays: sampled.delays, cnum });
+    }
+  }
+  for (const candidate of candidates) {
+    const apng = UPNG.encode(candidate.frames, STICKER_SIZE, STICKER_SIZE, candidate.cnum, candidate.delays);
+    if (apng.byteLength <= MAX_STICKER_BYTES) return Buffer.from(apng);
+  }
+  throw new Error('Sticker animasi melebihi 512 KB setelah kompresi. Coba GIF yang lebih pendek/kecil.');
 }
 
 async function convertToSticker(buffer, contentType = '') {
@@ -81,6 +105,6 @@ async function convertToSticker(buffer, contentType = '') {
 }
 
 module.exports = {
-  convertToSticker, isGif, staticPng, gifToApng, fitRect,
+  convertToSticker, isGif, staticPng, gifToApng, encodeApng, sampleFrames, fitRect,
   STICKER_SIZE, MAX_STICKER_BYTES, MAX_MEDIA_BYTES,
 };
