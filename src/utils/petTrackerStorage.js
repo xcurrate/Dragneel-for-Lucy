@@ -37,6 +37,13 @@ const SCHEMA = `
     enabled INTEGER NOT NULL DEFAULT 0,
     ranks TEXT NOT NULL DEFAULT ''
   );
+  -- Poin per rank per user (default lihat DEFAULT_POINTS).
+  CREATE TABLE IF NOT EXISTS pet_tracker_points (
+    user_id TEXT NOT NULL,
+    rank TEXT NOT NULL,
+    points INTEGER NOT NULL,
+    PRIMARY KEY (user_id, rank)
+  );
 `;
 
 function getDb() {
@@ -202,4 +209,45 @@ function setConfig(userId, config = {}) {
   return { enabled: Boolean(enabled), ranks };
 }
 
-module.exports = { recordFinds, listFinds, countFinds, rankCounts, rankEmojiMap, clearFinds, deleteFinds, deleteGemFinds, clearAll, getConfig, setConfig, getDb };
+const DEFAULT_POINTS = { mythic: 10, patreon: 15, legendary: 25, gem: 50, cpatreon: 100, distorted: 250, hidden: 250 };
+
+function getPoints(userId) {
+  const points = { ...DEFAULT_POINTS };
+  const rows = getDb().prepare('SELECT rank, points FROM pet_tracker_points WHERE user_id = ?').all(String(userId));
+  for (const row of rows) points[row.rank] = Number(row.points) || 0;
+  return points;
+}
+
+function setPoints(userId, entries = {}) {
+  const database = getDb();
+  const stmt = database.prepare(`
+    INSERT INTO pet_tracker_points (user_id, rank, points) VALUES (?, ?, ?)
+    ON CONFLICT(user_id, rank) DO UPDATE SET points = excluded.points
+  `);
+  for (const [rank, value] of Object.entries(entries)) {
+    if (!rank || !Number.isFinite(Number(value)) || Number(value) < 0) continue;
+    stmt.run(String(userId), String(rank), Math.floor(Number(value)));
+  }
+  return getPoints(userId);
+}
+
+function resetPoints(userId) {
+  getDb().prepare('DELETE FROM pet_tracker_points WHERE user_id = ?').run(String(userId));
+  return getPoints(userId);
+}
+
+function sumPoints(userId, options = {}) {
+  const { where, params } = buildWhere(userId, options);
+  const rows = getDb().prepare(`SELECT rank, COUNT(*) AS count FROM pet_finds ${where} GROUP BY rank`).all(...params);
+  const points = getPoints(userId);
+  return rows.reduce((sum, row) => sum + (points[row.rank] || 0) * Number(row.count || 0), 0);
+}
+
+function findByMessage(userId, messageId) {
+  return getDb().prepare('SELECT * FROM pet_finds WHERE user_id = ? AND message_id = ? ORDER BY slot ASC LIMIT 1').get(String(userId), String(messageId)) || null;
+}
+
+module.exports = {
+  recordFinds, listFinds, countFinds, rankCounts, rankEmojiMap, clearFinds, deleteFinds, deleteGemFinds, clearAll, getConfig, setConfig, getDb,
+  DEFAULT_POINTS, getPoints, setPoints, resetPoints, sumPoints, findByMessage,
+};

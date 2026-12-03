@@ -23,6 +23,9 @@ function helpText(prefix) {
     `\`${prefix}pt remove S\` — hapus rank dari track`,
     `\`${prefix}pt on\` / \`${prefix}pt off\` — aktif/nonaktif`,
     `\`${prefix}pt status\` — lihat konfigurasi`,
+    `\`${prefix}pt points\` — lihat poin per rank`,
+    `\`${prefix}pt points <rank> <poin>\` — ubah poin rank`,
+    `\`${prefix}pt point\` — total poin (bisa sambil reply pesan catch)`,
     `\`${prefix}pt hapus all confirm\` — hapus semua catchlist kamu`,
     `\`${prefix}pt hapus L M\` — hapus catchlist rank Legendary/Mythic`,
     '',
@@ -58,6 +61,9 @@ function helpPayload(prefix) {
       `- \`${prefix}pt remove S\` — hapus rank dari track`,
       `- \`${prefix}pt on\` / \`${prefix}pt off\` — aktif/nonaktif`,
       `- \`${prefix}pt status\` — lihat konfigurasi`,
+      `- \`${prefix}pt points\` — lihat poin per rank`,
+      `- \`${prefix}pt points <rank> <poin>\` — ubah poin rank`,
+      `- \`${prefix}pt point\` — total poin (bisa sambil reply pesan catch)`,
       `- \`${prefix}pt hapus all confirm\` — hapus semua catchlist kamu`,
       `- \`${prefix}pt hapus L M\` — hapus catchlist rank Legendary/Mythic`,
       `- \`${prefix}pt hapus gems\` — hapus entri gem yang keliru tersimpan`,
@@ -186,8 +192,10 @@ function buttonId(page, filters) {
 function buildView({ userId, displayName, avatar, filters, prefix }) {
   const config = storage.getConfig(userId);
   const specialTokens = storage.rankEmojiMap();
+  const pointMap = storage.getPoints(userId);
   const query = { ranks: filters.ranks, rank: filters.rank, gems: filters.gems, from: filters.from, to: filters.to };
   const total = storage.countFinds(userId, query);
+  const totalPoints = storage.sumPoints(userId, query);
   const pages = Math.max(1, Math.ceil(total / PAGE_SIZE));
   const page = Math.min(Math.max(1, Number(filters.page) || 1), pages);
   const offset = (page - 1) * PAGE_SIZE;
@@ -198,7 +206,8 @@ function buildView({ userId, displayName, avatar, filters, prefix }) {
       const url = `https://discord.com/channels/${row.guild_id}/${row.channel_id}/${row.message_id}`;
       const rankToken = row.rank_emoji || rankEmoji(row.rank, specialTokens);
       const gemIcon = row.with_gems ? '💎' : '🎯';
-      return `**(${n})** ${row.emoji} ${rankToken} ${gemIcon} — ${url} on <t:${Math.floor(row.found_at / 1000)}:s>`;
+      const point = pointMap[row.rank] || 0;
+      return `**(${n})** ${row.emoji} ${rankToken} ${gemIcon} — ${url} on <t:${Math.floor(row.found_at / 1000)}:s> • **+${point}**`;
     }).join('\n')
     : '_Belum ada catch._';
   if (!config.enabled || !config.ranks.length) {
@@ -214,6 +223,7 @@ function buildView({ userId, displayName, avatar, filters, prefix }) {
         `**Tracked ranks:** ${rankEmojis(config.ranks, specialTokens) || '-'}`,
         `**Filters:** ${filterLabel(filters, specialTokens)}`,
         `**Total:** ${total} entri`,
+        `**Total poin:** ${totalPoints.toLocaleString('id-ID')} (halaman ini: ${rows.reduce((sum, row) => sum + (pointMap[row.rank] || 0), 0).toLocaleString('id-ID')})`,
       ].join('\n'),
     })
     .setFooter({ text: `Page ${page}/${pages} (${total} entri) · 💎 gems · 🎯 no gems` });
@@ -246,6 +256,41 @@ async function handlePetTrackCommand(message, args, prefix, deps = {}) {
 
   if (['status', 'info'].includes(sub)) {
     return send(message, { content: statusText(storage.getConfig(userId), storage.rankEmojiMap()) });
+  }
+
+  if (['points', 'poin'].includes(sub)) {
+    const action = (args[1] || '').toLowerCase();
+    if (['reset', 'clear', 'kosong'].includes(action)) {
+      storage.resetPoints(userId);
+      return send(message, { content: '✅ Poin rank direset ke bawaan.' });
+    }
+    const rank = normalizeRanks([args[1]])[0];
+    const value = Number(args[2]);
+    if (rank && Number.isFinite(value) && value >= 0) {
+      storage.setPoints(userId, { [rank]: Math.floor(value) });
+      return send(message, { content: `✅ Poin **${rankEmoji(rank, storage.rankEmojiMap())} ${rank}** = ${Math.floor(value)}.` });
+    }
+    const points = storage.getPoints(userId);
+    const lines = Object.entries(points)
+      .filter(([, pointValue]) => pointValue > 0)
+      .map(([rankKey, pointValue]) => `${rankEmoji(rankKey, storage.rankEmojiMap())} ${rankKey}: **${pointValue}**`)
+      .join('\n');
+    return send(message, { content: `**Poin per rank:**\n${lines || '-'}\n\nUbah: \`${prefix}pt points <rank> <poin>\` • Reset: \`${prefix}pt points reset\`` });
+  }
+
+  if (['point', 'hitung'].includes(sub)) {
+    const refId = message.reference?.messageId;
+    if (refId) {
+      const ref = await message.channel?.messages?.fetch?.(refId).catch(() => null);
+      const lucyId = ref?.reference?.messageId || ref?.id;
+      const find = lucyId ? storage.findByMessage(userId, lucyId) : null;
+      if (find) {
+        const value = storage.getPoints(userId)[find.rank] || 0;
+        return send(message, { content: `**${find.pet_name}** (${find.rank}) = **+${value} poin**.` });
+      }
+    }
+    const totalPoints = storage.sumPoints(userId, {});
+    return send(message, { content: `**Total poin catchlist:** ${totalPoints.toLocaleString('id-ID')}` });
   }
 
   // Admin/developer saja — sengaja tidak ditampilkan di bantuan publik.
