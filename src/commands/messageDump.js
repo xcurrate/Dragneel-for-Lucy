@@ -150,8 +150,16 @@ async function resolveChannel(message, arg) {
   }
   if (text.startsWith('#')) {
     const name = text.slice(1).toLowerCase();
-    return message.guild?.channels?.cache?.find?.(ch => ch.name?.toLowerCase() === name && ch.isTextBased?.())
-      || null;
+    const direct = message.guild?.channels?.cache?.find?.(ch => ch.name?.toLowerCase() === name && ch.isTextBased?.());
+    if (direct) return direct;
+    // Thread aktif tidak selalu ada di cache channel; cari di active threads.
+    try {
+      const active = await message.guild?.channels?.fetchActiveThreads?.();
+      const thread = active?.threads?.find?.(th => th.name?.toLowerCase() === name)
+        || active?.threads?.cache?.find?.(th => th.name?.toLowerCase() === name);
+      if (thread) return thread;
+    } catch { /* ignore */ }
+    return null;
   }
   return null;
 }
@@ -222,7 +230,7 @@ async function handleChannelExport(message, args, prefix, deps = {}) {
   const isDeveloper = deps.isDeveloper || (() => false);
   if (!isDeveloper(message)) return reply(message, 'Fitur debug pesan hanya untuk developer bot.');
   const channel = await resolveChannel(message, args[0]);
-  if (!channel) return reply(message, 'Channel tidak ditemukan. Pakai `#channel`, `<#ID>`, atau ID (dengan `dump channel`).');
+  if (!channel) return reply(message, 'Channel/thread tidak ditemukan. Pakai `#channel`/`#thread`, `<#ID>`, atau ID (dengan `dump channel`).');
   if (!channel.isTextBased?.()) return reply(message, 'Channel itu bukan channel teks.');
   const range = parseTimeRange(args.slice(1));
   if (range.error) {
