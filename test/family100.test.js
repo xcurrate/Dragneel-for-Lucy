@@ -618,3 +618,35 @@ describe('family 100 auto-start', () => {
     assert.ok(svc.sessions.get('guild1'), 'sesi harus otomatis dibuat');
   });
 });
+
+describe('family 100 autoStart', () => {
+  it('membuat sesi di channelId tanpa hf100', async () => {
+    const svc = require('../src/services/family100');
+    const { updateGuildSettings } = require('../src/utils/storage');
+    updateGuildSettings('guild1', s => ({ ...s, family100: { ...s.family100, enabled: true, channelId: 'chan1', durationSeconds: 0 } }));
+    const sent = [];
+    const channel = { id: 'chan1', send: async p => { sent.push(p); return { id: 'm' }; }, messages: { fetch: async () => ({ delete: async () => {} }) } };
+    const client = {
+      user: { id: 'bot' },
+      guilds: { cache: new Map([['guild1', { id: 'guild1', channels: { cache: new Map([['chan1', channel]]), fetch: async () => null } }]]) },
+      channels: { fetch: async () => channel },
+    };
+    assert.equal(await svc.autoStart(client), 1);
+    assert.ok(svc.sessions.get('guild1'));
+    assert.ok(sent.length);
+  });
+
+  it('tidak membuat sesi baru bila sudah aktif', async () => {
+    const svc = require('../src/services/family100');
+    const { updateGuildSettings } = require('../src/utils/storage');
+    updateGuildSettings('guild1', s => ({ ...s, family100: { ...s.family100, enabled: true, channelId: 'chan1', durationSeconds: 0 } }));
+    svc.startRound('guild1', 'chan1');
+    const channel = { id: 'chan1', send: async () => ({ id: 'm' }) };
+    const client = {
+      user: { id: 'bot' },
+      guilds: { cache: new Map([['guild1', { id: 'guild1', channels: { cache: new Map([['chan1', channel]]), fetch: async () => null } }]]) },
+      channels: { fetch: async () => channel },
+    };
+    assert.equal(await svc.autoStart(client), 0);
+  });
+});

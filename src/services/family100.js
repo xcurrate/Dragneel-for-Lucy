@@ -230,6 +230,31 @@ async function sendBoard(client, session, { replyTo = null, finished = false } =
 
 // Serialkan pengiriman papan per sesi: dua tebakan benar yang datang hampir
 // bersamaan tidak boleh menghasilkan dua papan yang sama-sama tersisa.
+// Otomatis memunculkan soal baru saat belum ada sesi aktif. Dipanggil saat bot
+// siap dan berkala; hanya untuk guild yang punya `family100.channelId`.
+async function autoStart(client) {
+  if (!client?.guilds?.cache) return 0;
+  let started = 0;
+  for (const guild of client.guilds.cache.values()) {
+    const cfg = guildConfig(guild.id);
+    if (!cfg.channelId || cfg.enabled === false) continue;
+    const active = sessions.get(guild.id);
+    if (active && !active.ended) continue;
+    const cached = guild.channels?.cache?.get?.(cfg.channelId) || null;
+    const fetched = !cached && guild.channels?.fetch
+      ? await guild.channels.fetch(cfg.channelId).catch(() => null)
+      : null;
+    const channel = cached || fetched;
+    if (!channel?.send) continue;
+    const session = startRound(guild.id, cfg.channelId);
+    session.startedBy = client.user?.id || null;
+    await postBoard(client, session);
+    scheduleTimeout(client, session);
+    started += 1;
+  }
+  return started;
+}
+
 function postBoard(client, session, options = {}) {
   session.messagesSinceBoard = 0;
   const run = () => sendBoard(client, session, options);
@@ -560,5 +585,5 @@ module.exports = {
   leaderboardView, roundEmbed, pointsFor, weekRange, dayKey,
   isModerator, isDeveloper, isAdmin, noteChannelActivity, AUTO_BUMP_AFTER, clueMask, letterIndices, addHint, CLUE_MAX, CLUE_HIDDEN, REVEAL_MS,
   revealEmbed, revealTemporarily,
-  sessions, startRound, endRound, matchAnswer
+  sessions, startRound, endRound, matchAnswer, autoStart
 };
