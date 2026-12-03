@@ -226,6 +226,27 @@ function transcriptJson({ channel, start, end, messages, truncated }) {
   };
 }
 
+async function exportChannelMessages(message, channel, start, end) {
+  const { messages, truncated } = await fetchChannelMessages(channel, start, end);
+  if (!messages.length) return reply(message, 'Tidak ada pesan pada rentang waktu itu.');
+  const txt = buildTranscript({ channel, start, end, messages, truncated });
+  const json = transcriptJson({ channel, start, end, messages, truncated });
+  const jsonText = JSON.stringify(json, null, 2);
+  const files = [new AttachmentBuilder(Buffer.from(txt, 'utf8'), { name: 'transcript.txt' })];
+  if (Buffer.byteLength(jsonText, 'utf8') <= 7 * 1024 * 1024) {
+    files.push(new AttachmentBuilder(Buffer.from(jsonText, 'utf8'), { name: 'transcript.json' }));
+  }
+  const content = `Transcript #${channel.name}: ${messages.length} pesan (${formatWib(start)} → ${formatWib(end)})${truncated ? ' • dipotong' : ''}.`;
+  if (message.author?.send) {
+    try {
+      await message.author.send({ content, files, allowedMentions: { parse: [] } });
+      return true;
+    } catch { /* fallback ke channel */ }
+  }
+  await reply(message, content, { files });
+  return true;
+}
+
 async function handleChannelExport(message, args, prefix, deps = {}) {
   const isDeveloper = deps.isDeveloper || (() => false);
   if (!isDeveloper(message)) return reply(message, 'Fitur debug pesan hanya untuk developer bot.');
@@ -236,24 +257,14 @@ async function handleChannelExport(message, args, prefix, deps = {}) {
   if (range.error) {
     return reply(message, range.error + '\nFormat: `' + prefix + ' dump <#channel> <jam> [jam_akhir]` atau `' + prefix + ' dump <#channel> <tanggal> <jam>`.');
   }
-  const { messages, truncated } = await fetchChannelMessages(channel, range.start, range.end);
-  if (!messages.length) return reply(message, 'Tidak ada pesan pada rentang waktu itu.');
-  const txt = buildTranscript({ channel, start: range.start, end: range.end, messages, truncated });
-  const json = transcriptJson({ channel, start: range.start, end: range.end, messages, truncated });
-  const jsonText = JSON.stringify(json, null, 2);
-  const files = [new AttachmentBuilder(Buffer.from(txt, 'utf8'), { name: 'transcript.txt' })];
-  if (Buffer.byteLength(jsonText, 'utf8') <= 7 * 1024 * 1024) {
-    files.push(new AttachmentBuilder(Buffer.from(jsonText, 'utf8'), { name: 'transcript.json' }));
-  }
-  const content = `Transcript #${channel.name}: ${messages.length} pesan (${formatWib(range.start)} → ${formatWib(range.end)})${truncated ? ' • dipotong' : ''}.`;
-  if (message.author?.send) {
-    try {
-      await message.author.send({ content, files, allowedMentions: { parse: [] } });
-      return true;
-    } catch { /* fallback ke channel */ }
-  }
-  await reply(message, content, { files });
-  return true;
+  return exportChannelMessages(message, channel, range.start, range.end);
+}
+
+// Pesan sistem THREAD_CREATED (type 18) menyimpan ID thread di reference.channelId.
+function threadIdFromCreatedMessage(target) {
+  return Number(target?.type) === 18 && target?.reference?.channelId
+    ? String(target.reference.channelId)
+    : null;
 }
 
 async function handleDumpCommand(message, args, prefix, deps = {}) {
@@ -271,6 +282,21 @@ async function handleDumpCommand(message, args, prefix, deps = {}) {
   if (!target) {
     return reply(message, 'Pesan tidak ditemukan. Balas pesan, kirim link/ID, atau jalankan di channel yang berisi pesan.');
   }
+  // Link pesan THREAD_CREATED: dump seluruh isi thread, bukan pesan sistemnya.
+  const threadId = threadIdFromCreatedMessage(target);
+  if (threadId) {
+    const thread = message.client?.channels?.cache?.get?.(threadId)
+      || await message.client?.channels?.fetch?.(threadId).catch(() => null);
+    if (thread?.isTextBased?.()) {
+      const start = Math.max(1420070400000, Number(thread.createdTimestamp) || 0);
+      return exportChannelMessages(message, thread, start, Date.now());
+    }
+  }
+  // Pesan yang berada di dalam thread: dump seluruh thread.
+  if (target.channel?.isThread?.()) {
+    const start = Math.max(1420070400000, Number(target.channel.createdTimestamp) || 0);
+    return exportChannelMessages(message, target.channel, start, Date.now());
+  }
   const data = messageData(target);
   const file = new AttachmentBuilder(Buffer.from(JSON.stringify(data, null, 2), 'utf8'), { name: 'message-debug.json' });
   const content = `Debug pesan \`${target.id}\` (${target.author?.username || 'unknown'}${target.author?.bot ? ' • bot' : ''}).`;
@@ -285,7 +311,7 @@ async function handleDumpCommand(message, args, prefix, deps = {}) {
 }
 
 module.exports = {
-  handleDumpCommand, handleChannelExport, parseSource, messageData, resolveMessage,
+  handleDumpCommand, handleChannelExport, exportChannelMessages, threadIdFromCreatedMessage, parseSource, messageData, resolveMessage,
   parseTimeRange, parseDateToken, parseTimeToken, resolveChannel, fetchChannelMessages,
   buildTranscript, transcriptJson, formatWib, MAX_EXPORT_MESSAGES,
 };
