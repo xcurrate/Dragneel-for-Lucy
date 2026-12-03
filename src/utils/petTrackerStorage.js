@@ -35,7 +35,8 @@ const SCHEMA = `
   CREATE TABLE IF NOT EXISTS pet_tracker_config (
     user_id TEXT NOT NULL PRIMARY KEY,
     enabled INTEGER NOT NULL DEFAULT 0,
-    ranks TEXT NOT NULL DEFAULT ''
+    ranks TEXT NOT NULL DEFAULT '',
+    ping_mode TEXT NOT NULL DEFAULT 'reply'
   );
   -- Poin per rank per user (default lihat DEFAULT_POINTS).
   CREATE TABLE IF NOT EXISTS pet_tracker_points (
@@ -63,6 +64,10 @@ function getDb() {
   }
   if (!columns.some(column => column.name === 'with_gems')) {
     db.exec('ALTER TABLE pet_finds ADD COLUMN with_gems INTEGER NOT NULL DEFAULT 0');
+  }
+  const configColumns = db.prepare('PRAGMA table_info(pet_tracker_config)').all();
+  if (!configColumns.some(column => column.name === 'ping_mode')) {
+    db.exec("ALTER TABLE pet_tracker_config ADD COLUMN ping_mode TEXT NOT NULL DEFAULT 'reply'");
   }
   return db;
 }
@@ -190,23 +195,26 @@ function rankEmojiMap() {
 
 function getConfig(userId) {
   const database = getDb();
-  const row = database.prepare('SELECT enabled, ranks FROM pet_tracker_config WHERE user_id = ?').get(userId);
-  if (!row) return { enabled: false, ranks: [] };
+  const row = database.prepare('SELECT enabled, ranks, ping_mode FROM pet_tracker_config WHERE user_id = ?').get(userId);
+  if (!row) return { enabled: false, ranks: [], pingMode: 'reply' };
   return {
     enabled: Boolean(row.enabled),
     ranks: String(row.ranks || '').split(',').map(item => item.trim()).filter(Boolean),
+    pingMode: row.ping_mode === 'tag' ? 'tag' : 'reply',
   };
 }
 
 function setConfig(userId, config = {}) {
   const database = getDb();
+  const current = getConfig(userId);
   const enabled = config.enabled ? 1 : 0;
   const ranks = Array.isArray(config.ranks) ? [...new Set(config.ranks.map(String).filter(Boolean))] : [];
+  const pingMode = config.pingMode === 'tag' ? 'tag' : (config.pingMode === 'reply' ? 'reply' : current.pingMode);
   database.prepare(`
-    INSERT INTO pet_tracker_config (user_id, enabled, ranks) VALUES (?, ?, ?)
-    ON CONFLICT(user_id) DO UPDATE SET enabled = excluded.enabled, ranks = excluded.ranks
-  `).run(userId, enabled, ranks.join(','));
-  return { enabled: Boolean(enabled), ranks };
+    INSERT INTO pet_tracker_config (user_id, enabled, ranks, ping_mode) VALUES (?, ?, ?, ?)
+    ON CONFLICT(user_id) DO UPDATE SET enabled = excluded.enabled, ranks = excluded.ranks, ping_mode = excluded.ping_mode
+  `).run(userId, enabled, ranks.join(','), pingMode);
+  return { enabled: Boolean(enabled), ranks, pingMode };
 }
 
 const DEFAULT_POINTS = { mythic: 10, patreon: 15, legendary: 25, gem: 50, cpatreon: 100, distorted: 250, hidden: 250 };

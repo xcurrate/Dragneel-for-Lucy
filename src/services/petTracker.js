@@ -356,10 +356,12 @@ async function notifyCatch(message, entry, find) {
       .map(key => `${animalDex.STAT_ICONS[key]} \`${animal[key] ?? '?'}\``).join(' ');
     embed.addFields({ name: 'Stats', value: `${top}\n${bottom}`, inline: true });
   }
+  const config = storage.getConfig(entry.userId);
+  const ping = config.pingMode === 'tag';
   await message.reply({
-    content: `<@${entry.userId}>`,
+    content: ping ? `<@${entry.userId}>` : '',
     embeds: [embed],
-    allowedMentions: { users: [entry.userId] },
+    allowedMentions: ping ? { users: [entry.userId] } : { parse: [] },
   });
 }
 
@@ -384,10 +386,12 @@ async function notifyHunt(message, entry, tracked) {
     .setDescription(lines.join('\n'))
     .setColor(0x51b6e8)
     .setFooter({ text: `Use \`${prefix} pettrack list\` to see your catchlist.` });
+  const config = storage.getConfig(entry.userId);
+  const ping = config.pingMode === 'tag';
   await message.reply({
-    content: `<@${entry.userId}>`,
+    content: ping ? `<@${entry.userId}>` : '',
     embeds: [embed],
-    allowedMentions: { users: [entry.userId] },
+    allowedMentions: ping ? { users: [entry.userId] } : { parse: [] },
   });
 }
 

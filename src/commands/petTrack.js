@@ -23,6 +23,7 @@ function helpText(prefix) {
     `\`${prefix}pt remove S\` — hapus rank dari track`,
     `\`${prefix}pt on\` / \`${prefix}pt off\` — aktif/nonaktif`,
     `\`${prefix}pt status\` — lihat konfigurasi`,
+    `\`${prefix}pt ping reply|tag\` — notifikasi pet reply saja / mention`,
     `\`${prefix}pt points\` — lihat poin per rank`,
     `\`${prefix}pt points <rank> <poin>\` — ubah poin rank`,
     `\`${prefix}pt point\` — total poin (bisa sambil reply pesan catch)`,
@@ -61,6 +62,7 @@ function helpPayload(prefix) {
       `- \`${prefix}pt remove S\` — hapus rank dari track`,
       `- \`${prefix}pt on\` / \`${prefix}pt off\` — aktif/nonaktif`,
       `- \`${prefix}pt status\` — lihat konfigurasi`,
+      `- \`${prefix}pt ping reply|tag\` — notifikasi pet reply saja / mention`,
       `- \`${prefix}pt points\` — lihat poin per rank`,
       `- \`${prefix}pt points <rank> <poin>\` — ubah poin rank`,
       `- \`${prefix}pt point\` — total poin (bisa sambil reply pesan catch)`,
@@ -256,6 +258,20 @@ async function handlePetTrackCommand(message, args, prefix, deps = {}) {
 
   if (['status', 'info'].includes(sub)) {
     return send(message, { content: statusText(storage.getConfig(userId), storage.rankEmojiMap()) });
+  }
+
+  if (['ping', 'notif', 'notifikasi'].includes(sub)) {
+    const mode = (args[1] || '').toLowerCase();
+    const config = storage.getConfig(userId);
+    if (['reply', 'balas', 'off', 'tanpa'].includes(mode)) {
+      storage.setConfig(userId, { ...config, pingMode: 'reply' });
+      return send(message, { content: '✅ Notifikasi pet sekarang **reply saja** (tanpa ping).' });
+    }
+    if (['tag', 'ping', 'on', 'mention'].includes(mode)) {
+      storage.setConfig(userId, { ...config, pingMode: 'tag' });
+      return send(message, { content: '✅ Notifikasi pet akan **mention** kamu.' });
+    }
+    return send(message, { content: `Notifikasi pet: **${config.pingMode === 'tag' ? 'mention' : 'reply saja'}**.\nUbah: \`${prefix}pt ping reply|tag\`` });
   }
 
   if (['points', 'poin'].includes(sub)) {

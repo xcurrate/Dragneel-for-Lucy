@@ -115,3 +115,40 @@ describe('pettrack points', () => {
     assert.match(settings, /Total poin:\*\* 60/);
   });
 });
+
+describe('pettrack ping mode', () => {
+  it('default reply, bisa diubah dan tidak ter-reset', () => {
+    const storage = require('../src/utils/petTrackerStorage');
+    assert.equal(storage.getConfig('u1').pingMode, 'reply');
+    storage.setConfig('u1', { enabled: true, ranks: ['gem'], pingMode: 'tag' });
+    assert.equal(storage.getConfig('u1').pingMode, 'tag');
+    storage.setConfig('u1', { enabled: true, ranks: ['gem'] });
+    assert.equal(storage.getConfig('u1').pingMode, 'tag', 'pingMode dipertahankan');
+  });
+
+  it('notifyCatch reply tanpa ping, tag memakai mention', async () => {
+    const pt = require('../src/services/petTracker');
+    const storage = require('../src/utils/petTrackerStorage');
+    const sent = [];
+    const message = { guildId: 'g', reply: async payload => sent.push(payload) };
+    const find = { rank: 'gem', petName: 'Spider', emoji: '<a:gspider:1>', rankEmoji: '<a:gem:2>' };
+    storage.setConfig('u1', { enabled: true, ranks: ['gem'], pingMode: 'reply' });
+    await pt.notifyCatch(message, { userId: 'u1', name: 'Ani' }, find);
+    assert.equal(sent[0].content, '');
+    assert.deepEqual(sent[0].allowedMentions, { parse: [] });
+    storage.setConfig('u1', { enabled: true, ranks: ['gem'], pingMode: 'tag' });
+    await pt.notifyCatch(message, { userId: 'u1', name: 'Ani' }, find);
+    assert.equal(sent[1].content, '<@u1>');
+    assert.deepEqual(sent[1].allowedMentions, { users: ['u1'] });
+  });
+
+  it('command ping mengubah mode', async () => {
+    const { handlePetTrackCommand } = require('../src/commands/petTrack');
+    const storage = require('../src/utils/petTrackerStorage');
+    const send = () => {};
+    await handlePetTrackCommand(message(), ['ping', 'tag'], 'd', { send, rawSub: 'pt' });
+    assert.equal(storage.getConfig('u1').pingMode, 'tag');
+    await handlePetTrackCommand(message(), ['ping', 'reply'], 'd', { send, rawSub: 'pt' });
+    assert.equal(storage.getConfig('u1').pingMode, 'reply');
+  });
+});
