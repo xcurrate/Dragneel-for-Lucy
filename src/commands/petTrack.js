@@ -198,7 +198,7 @@ function buildView({ userId, displayName, avatar, filters, prefix }) {
       const url = `https://discord.com/channels/${row.guild_id}/${row.channel_id}/${row.message_id}`;
       const rankToken = row.rank_emoji || rankEmoji(row.rank, specialTokens);
       const gemIcon = row.with_gems ? '💎' : '🎯';
-      return `**(${n})** ${row.emoji} ${rankToken} ${gemIcon} — [link](${url}) on <t:${Math.floor(row.found_at / 1000)}:s>`;
+      return `**(${n})** ${row.emoji} ${rankToken} ${gemIcon} — ${url} on <t:${Math.floor(row.found_at / 1000)}:s>`;
     }).join('\n')
     : '_Belum ada catch._';
   if (!config.enabled || !config.ranks.length) {
