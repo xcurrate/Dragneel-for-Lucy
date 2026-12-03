@@ -66,3 +66,52 @@ describe('pettrack command: link tampil langsung', () => {
     assert.doesNotMatch(description, /\[link\]/);
   });
 });
+
+describe('pettrack points', () => {
+  it('default, kustom, reset, dan total poin', () => {
+    const storage = require('../src/utils/petTrackerStorage');
+    assert.equal(storage.getPoints('u1').mythic, 10);
+    storage.setPoints('u1', { mythic: 20 });
+    assert.equal(storage.getPoints('u1').mythic, 20);
+    storage.resetPoints('u1');
+    assert.equal(storage.getPoints('u1').mythic, 10);
+    storage.recordFinds({
+      userId: 'u1', guildId: 'g', channelId: 'c', messageId: 'm1', foundAt: Date.now(), withGems: true,
+      finds: [
+        { rank: 'mythic', petName: 'M', emoji: '<:m:1>' },
+        { rank: 'gem', petName: 'G', emoji: '<a:g:2>' },
+      ],
+    });
+    assert.equal(storage.sumPoints('u1', {}), 60);
+    assert.ok(storage.findByMessage('u1', 'm1'));
+  });
+
+  it('command points melihat dan mengubah poin', async () => {
+    const { handlePetTrackCommand } = require('../src/commands/petTrack');
+    const storage = require('../src/utils/petTrackerStorage');
+    const sent = [];
+    const send = (m, payload) => sent.push(payload);
+    await handlePetTrackCommand(message(), ['points'], 'd', { send, rawSub: 'pt' });
+    assert.match(sent[0].content, /mythic: \*\*10\*\*/);
+    await handlePetTrackCommand(message(), ['points', 'M', '20'], 'd', { send, rawSub: 'pt' });
+    assert.equal(storage.getPoints('u1').mythic, 20);
+    await handlePetTrackCommand(message(), ['points', 'reset'], 'd', { send, rawSub: 'pt' });
+    assert.equal(storage.getPoints('u1').mythic, 10);
+  });
+
+  it('panel menampilkan total poin', async () => {
+    const { handlePetTrackCommand } = require('../src/commands/petTrack');
+    const storage = require('../src/utils/petTrackerStorage');
+    storage.recordFinds({
+      userId: 'u1', guildId: 'g', channelId: 'c', messageId: 'm1', foundAt: Date.now(), withGems: true,
+      finds: [
+        { rank: 'mythic', petName: 'M', emoji: '<:m:1>' },
+        { rank: 'gem', petName: 'G', emoji: '<a:g:2>' },
+      ],
+    });
+    const sent = [];
+    await handlePetTrackCommand(message(), [], 'd', { send: (m, payload) => sent.push(payload), rawSub: 'pt' });
+    const settings = sent[0].embeds[0].data.fields.find(field => field.name === 'Settings').value;
+    assert.match(settings, /Total poin:\*\* 60/);
+  });
+});
