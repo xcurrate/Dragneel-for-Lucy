@@ -7,7 +7,7 @@ const storage = require('../utils/petTrackerStorage');
 const { RANK_ALIASES, RANK_EMOJI, RANK_TOKENS, normalizeRanks, rankEmoji, rankEmojis } = require('../utils/petRanks');
 const { parseRange, rangeLabel } = require('../services/lucyReminder');
 const petTracker = require('../services/petTracker');
-const { resolveChannel } = require('./messageDump');
+const { resolveChannel, parseSource, resolveMessage } = require('./messageDump');
 
 const BUTTON_PREFIX = 'pettrack:';
 const PAGE_SIZE = 10;
@@ -26,6 +26,7 @@ function helpText(prefix) {
     `\`${prefix}pt on\` / \`${prefix}pt off\` — aktif/nonaktif`,
     `\`${prefix}pt status\` — lihat konfigurasi`,
     `\`${prefix}pt ping reply|tag\` — notifikasi pet reply saja / mention`,
+    `\`${prefix}pt import <link pesan Lucy>\` — masukkan hunt yang terlewat secara manual`,
     `\`${prefix}pt rescan <#channel> <@user|ID> [limit]\` — pulihkan catchlist dari pesan Lucy (admin/developer)`,
     `\`${prefix}pt points\` — lihat poin per rank`,
     `\`${prefix}pt points <rank> <poin>\` — ubah poin rank`,
@@ -66,6 +67,7 @@ function helpPayload(prefix) {
       `- \`${prefix}pt on\` / \`${prefix}pt off\` — aktif/nonaktif`,
       `- \`${prefix}pt status\` — lihat konfigurasi`,
       `- \`${prefix}pt ping reply|tag\` — notifikasi pet reply saja / mention`,
+      `- \`${prefix}pt import <link pesan Lucy>\` — masukkan hunt yang terlewat secara manual`,
       `- \`${prefix}pt rescan <#channel> <@user|ID> [limit]\` — pulihkan catchlist dari pesan Lucy`,
       `- \`${prefix}pt points\` — lihat poin per rank`,
       `- \`${prefix}pt points <rank> <poin>\` — ubah poin rank`,
@@ -297,6 +299,44 @@ async function handlePetTrackCommand(message, args, prefix, deps = {}) {
       return send(message, { content: '✅ Notifikasi pet akan **mention** kamu.' });
     }
     return send(message, { content: `Notifikasi pet: **${config.pingMode === 'tag' ? 'mention' : 'reply saja'}**.\nUbah: \`${prefix}pt ping reply|tag\`` });
+  }
+
+  if (['import', 'manual', 'link', 'tambahlink'].includes(sub)) {
+    const source = parseSource([args[1]]);
+    if (!source || source.type !== 'link') {
+      return send(message, { content: `Format: \`${prefix}pt import <link pesan Lucy>\`\nContoh: \`${prefix}pt import https://discord.com/channels/123/456/789\`` });
+    }
+    const config = storage.getConfig(userId);
+    if (!config.enabled || !config.ranks.length) {
+      return send(message, { content: `⚠️ Tracker belum aktif. Atur rank dulu, misalnya: \`${prefix}pt set CP P\`` });
+    }
+    const sourceMessage = await resolveMessage(message, source);
+    if (!sourceMessage) {
+      return send(message, { content: '❌ Pesan tidak bisa diambil. Pastikan bot bisa melihat channel tersebut dan link masih valid.' });
+    }
+    if (sourceMessage.author?.id !== petTracker.LUCY_BOT_ID) {
+      return send(message, { content: '❌ Link itu bukan pesan hasil hunt dari Lucy.' });
+    }
+    const caught = petTracker.parseCatch(sourceMessage);
+    const finds = caught ? [caught] : petTracker.parseFinds(sourceMessage);
+    if (!finds?.length) {
+      return send(message, { content: '❌ Pesan Lucy ditemukan, tetapi format hasil hunt tidak terbaca.' });
+    }
+    const tracked = finds.filter(find => config.ranks.includes(find.rank));
+    if (!tracked.length) {
+      return send(message, { content: `ℹ️ Hunt terbaca (${finds.length} pet), tetapi tidak ada yang termasuk rank yang sedang di-track: ${rankEmojis(config.ranks, storage.rankEmojiMap())}` });
+    }
+    const recorded = storage.recordFinds({
+      userId,
+      guildId: sourceMessage.guildId || source.guildId,
+      channelId: sourceMessage.channelId || source.channelId,
+      messageId: sourceMessage.id || source.messageId,
+      foundAt: Number(sourceMessage.createdTimestamp) || Date.now(),
+      withGems: /diperkuat oleh/i.test(sourceMessage.content || ''),
+      finds: tracked,
+    });
+    const duplicate = tracked.length - recorded;
+    return send(message, { content: `✅ Hunt berhasil diimpor: **${recorded}** pet dicatat${duplicate ? `, ${duplicate} sudah ada` : ''}.` });
   }
 
   if (['points', 'poin'].includes(sub)) {
