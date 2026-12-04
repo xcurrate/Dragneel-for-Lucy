@@ -80,8 +80,12 @@ function findPrefix(name) {
   const lower = String(name || '').toLowerCase();
   for (const [prefix, rank] of RANK_PREFIXES) {
     if (!lower.startsWith(prefix) || lower.length <= prefix.length) continue;
-    // Hindari salah tebak untuk nama pendek seperti "dog" (d + "og").
-    if (prefix.length === 1 && lower.length - prefix.length < 3) continue;
+    // Awalan satu huruf ambigu untuk nama pet baru (mis. "fanny" bukan
+    // otomatis fabled). Hanya tebak bila sisa nama sudah dikenal dex.
+    if (prefix.length === 1) {
+      const suffix = lower.slice(prefix.length);
+      if (suffix.length < 3 || !speciesInfo(suffix)) continue;
+    }
     // Prefiks "g"/"gem" hanya berlaku bila sisanya memang spesies gem (gpanda).
     if (rank === 'gem') {
       const info = speciesInfo(lower.slice(prefix.length));
@@ -93,7 +97,12 @@ function findPrefix(name) {
 }
 
 function rankFromName(name) {
-  // Dex menang atas tebakan prefiks (mis. dowan_ha = cpatreon, bukan distorted).
+  // Database dex aktif menang atas tebakan prefiks dan snapshot statis
+  // (mis. fanny = cpatreon, bukan fabled; dowan_ha = cpatreon, bukan distorted).
+  try {
+    const live = dexStore.resolveAnimal(String(name || '').toLowerCase());
+    if (live?.rank) return live.rank;
+  } catch { /* database belum tersedia saat startup/test */ }
   const info = speciesInfo(name);
   if (info && info.rank) return info.rank;
   return findPrefix(name)?.rank || 'unknown';
@@ -113,7 +122,7 @@ function displayPetName(emojiName, rank, dexName) {
   const prefixes = RANK_PREFIXES.filter(([, r]) => r === rank).map(([p]) => p);
   const lower = name.toLowerCase();
   for (const prefix of prefixes) {
-    if (prefix.length === 1 && lower.length - prefix.length < 3) continue;
+    if (prefix.length === 1 && (lower.length - prefix.length < 3 || !speciesInfo(lower.slice(prefix.length)))) continue;
     if (lower.startsWith(prefix) && lower.length > prefix.length) {
       return prettyName(name.slice(prefix.length));
     }
