@@ -9,6 +9,7 @@ const { handleSimCommand } = require('./battleSim');
 const { buildDonationPayload } = require('./donation');
 const { handleStealCommand } = require('./steal');
 const { handleStickerCommand } = require('./sticker');
+const { handleEmojiCommand } = require('./emoji');
 const { handleFirstCommand } = require('./firstMessage');
 const { handleNameHistoryCommand } = require('./nameHistory');
 const { handleDebugCommand } = require('./messageDebug');
@@ -42,6 +43,7 @@ const ALIASES = {
   donation: ['donasi', 'donate', 'dukung'],
   steal: ['steal', 'steel', 'curi', 'ambil'],
   sticker: ['sticker', 'stiker', 'addsticker'],
+  emoji: ['emoji', 'emote', 'addemoji'],
   first: ['first', 'jump', 'awal', 'pesanpertama', 'firstmessage'],
   names: ['names', 'name', 'riwayatnama', 'namehistory', 'nicknames'],
   debugmsg: ['debugmsg', 'dbgmsg', 'debug-pesan', 'dbg'],
@@ -65,7 +67,7 @@ const ALIAS_MAP = expandAliases();
 // mis. "duh"/"dah" saat prefix = "d" — tidak memicu balasan bot.
 const KNOWN_SUBS = new Set(Object.keys(ALIAS_MAP));
 // Perintah tingkat bot, tidak di bawah kategori `boss`: bantuan & ubah prefix.
-const TOP_SUBS = new Set(['help', 'prefix', 'count', 'settings', 'team', 'sim', 'donation', 'steal', 'sticker', 'first', 'names', 'debugmsg', 'dumpmsg', 'autodelete', 'pettrack']);
+const TOP_SUBS = new Set(['help', 'prefix', 'count', 'settings', 'team', 'sim', 'donation', 'steal', 'sticker', 'emoji', 'first', 'names', 'debugmsg', 'dumpmsg', 'autodelete', 'pettrack']);
 
 function parsePrefixInput(content, prefix) {
   const matched = matchPrefix(content, prefix);
@@ -229,6 +231,10 @@ async function handlePrefixCommand(message, tracker, deps = {}) {
 
   if (sub === 'sticker') {
     return handleStickerCommand(message, args, prefix, { send: _send, isAdmin: _isAdmin, isDeveloper: _isDeveloper });
+  }
+
+  if (sub === 'emoji') {
+    return handleEmojiCommand(message, args, prefix, { send: _send, isAdmin: _isAdmin, isDeveloper: _isDeveloper });
   }
 
   if (sub === 'steal') {
@@ -404,6 +410,7 @@ async function handlePrefixCommand(message, tracker, deps = {}) {
         { name: prefix + ' prefix <prefix>', value: 'Lihat atau ubah prefix server (alias: awalan).', inline: false },
         { name: prefix + ' s count on / off', value: 'Sakelar seluruh counter Lucy untuk server ini (aksi Lucy, battle/hunt, pray, curse).', inline: false },
         { name: 'Slash', value: '/boss setup, /boss server-on, /boss server-off, /prefix, /steal emoji, /steal sticker.', inline: false },
+        { name: prefix + ' emoji', value: 'Buat emoji server dari URL, lampiran, atau pesan yang dibalas.', inline: false },
         { name: prefix + ' steal emoji <emoji> [emoji...]', value: 'Buka panel emoji: navigasi, simpan ke server, atau download (developer).', inline: false },
         { name: prefix + ' steal sticker <id> [id...]', value: 'Buka panel sticker: navigasi, simpan ke server, atau download (developer).', inline: false }
       )] });
