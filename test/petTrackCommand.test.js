@@ -48,6 +48,28 @@ describe('pettrack command: filter vs track', () => {
     await handlePetTrackCommand(message(), ['remove', 'L'], 'd', { send });
     assert.deepEqual(storage.getConfig('u1').ranks, ['mythic']);
   });
+
+  it('dpt import mencatat pet dari link pesan Lucy dan idempotent', async () => {
+    const { handlePetTrackCommand } = require('../src/commands/petTrack');
+    const storage = require('../src/utils/petTrackerStorage');
+    const tracker = require('../src/services/petTracker');
+    const sourceMessage = {
+      id: '987654321098765432', guildId: '111111111111111111', channelId: '222222222222222222',
+      createdTimestamp: 1796356240983, author: { id: tracker.LUCY_BOT_ID, bot: true },
+      content: '**🌱 | Ani**, hunt diperkuat oleh <a:fgem2:1> !\n** |** Kamu menemukan: <:dowan_ha:3>',
+    };
+    const channel = { messages: { fetch: async id => (id === sourceMessage.id ? sourceMessage : null) } };
+    const commandMessage = { ...message(), client: { channels: { cache: new Map(), fetch: async () => channel } } };
+    storage.setConfig('u1', { enabled: true, ranks: ['cpatreon'] });
+    const sent = [];
+    const send = (m, payload) => sent.push(payload);
+    const link = 'https://discord.com/channels/111111111111111111/222222222222222222/987654321098765432';
+    await handlePetTrackCommand(commandMessage, ['import', link], 'd', { send });
+    await handlePetTrackCommand(commandMessage, ['import', link], 'd', { send });
+    assert.match(sent[0].content, /1.*pet dicatat/);
+    assert.match(sent[1].content, /0.*sudah ada/);
+    assert.equal(storage.countFinds('u1', {}), 1);
+  });
 });
 
 describe('pettrack command: link tampil langsung', () => {
