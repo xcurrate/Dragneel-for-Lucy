@@ -2,6 +2,7 @@ const { describe, it } = require('node:test');
 const assert = require('node:assert/strict');
 const { parsePrefixInput } = require('../src/commands/prefix');
 const emoji = require('../src/commands/emoji');
+const { createCanvas } = require('@napi-rs/canvas');
 
 describe('emoji command', () => {
   it('mengenali d emoji add', () => {
@@ -22,5 +23,18 @@ describe('emoji command', () => {
       'https://cdn.discordapp.com/emojis/123456789012345678.gif?size=128&quality=lossless',
     );
     assert.equal(emoji.urlFromArgs(['lucy', '<:cat:123456789012345678>']), 'https://cdn.discordapp.com/emojis/123456789012345678.png?size=128&quality=lossless');
+  });
+
+  it('mengompres gambar besar secara otomatis', async () => {
+    const canvas = createCanvas(900, 900);
+    const ctx = canvas.getContext('2d');
+    const gradient = ctx.createLinearGradient(0, 0, 900, 900);
+    gradient.addColorStop(0, '#ff0000');
+    gradient.addColorStop(0.5, '#00ff00');
+    gradient.addColorStop(1, '#0000ff');
+    ctx.fillStyle = gradient;
+    ctx.fillRect(0, 0, 900, 900);
+    const optimized = await emoji.optimizeEmoji(canvas.toBuffer('image/png'));
+    assert.ok(optimized.length <= emoji.MAX_EMOJI_BYTES);
   });
 });
