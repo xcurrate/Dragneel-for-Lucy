@@ -62,6 +62,17 @@ describe('petTracker parse', () => {
     assert.equal(tracker.rankFromName('dog'), 'rare', 'dex menang');
   });
 
+  it('memakai rank Fanny dari database dex, bukan awalan huruf f', () => {
+    const finds = tracker.parseFoundList('<:fanny:1578081855880568842>');
+    assert.equal(finds[0].petName, 'Fanny');
+    assert.equal(finds[0].rank, 'cpatreon');
+    assert.equal(tracker.rankFromName('fanny'), 'cpatreon');
+  });
+
+  it('nama pet baru yang belum ada di dex tidak ditebak sebagai fabled', () => {
+    assert.equal(tracker.rankFromName('futuristicpet'), 'unknown');
+  });
+
   it('parseCatch membaca rank + pet dari pesan catch tunggal', () => {
     const catchMsg = '**🌱 | ឵឵** spent 5 <:cowoncy:416043450337853441> and caught a **special** <:special:427935192137859073> <a:2026sept_midautumn:1544270989716627538>!\n<:blank:427371936482328596> **|** <:sue:842340961379549214> gained **500xp**!';
     const caught = tracker.parseCatch(msg({ content: catchMsg }));
