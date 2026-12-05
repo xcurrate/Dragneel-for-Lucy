@@ -817,3 +817,9 @@ Port dari `battle/` OwO. Beberapa perilaku **tidak** boleh "dirapikan" karena me
   sebenarnya setting global, bukan per user; `lucyReminder.premium` masih
   per guild dan belum aktif.
 - Belum diimplementasikan; jangan dicampur ke PR #10, buat PR terpisah.
+
+## Weapon reroll (ww/lw)
+- `ww` = owo weapon, `lw` = lucy weapon, `rr` = reroll, `p` = passive, `s` = stat.
+- Contoh: `ww rr <id> p` (reroll passive), `ww rr <id> s` (reroll stat).
+- Kartu reroll memakai `[CURRENT]`/`[NEW]` (kadang dibungkus backtick: `**\`[CURRENT]\`**`).
+- Stat reroll bisa berisi buff multi-nilai (mis. Thorn Tether 3 nilai) + passive; buff harus dipisah dari passive di panel.
