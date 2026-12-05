@@ -33,10 +33,64 @@ function populateGuildSelect(filter = '') {
 }
 
 function selectOptions(select, rows, placeholder, selected) {
+  if (!select) return;
+  select._allOptions = (rows || []).map(row => ({ id: String(row.id), name: String(row.name) }));
+  select._placeholder = placeholder;
   select.replaceChildren(new Option(placeholder, ''));
-  for (const row of rows) select.add(new Option(row.name, row.id));
+  for (const row of select._allOptions) select.add(new Option(row.name, row.id));
   select.value = selected || '';
+  if (select._channelSearch) select._channelSearch.value = '';
 }
+
+const CHANNEL_SEARCH_IDS = [
+  'channel-id',
+  'lucy-target-channel',
+  'family100-channel',
+  'reward-channel',
+  'rep-channel-id',
+  'lucy-blacklisted-channels',
+  'lucy-whitelisted-channels',
+  'auto-delete-channels',
+  'message-debug-channels',
+];
+
+function filterChannelSelect(select, query) {
+  const all = select._allOptions || [];
+  if (!all.length) return;
+  const text = String(query || '').trim().toLowerCase();
+  const selected = new Set([...select.selectedOptions].map(option => option.value));
+  const matches = all.filter(row =>
+    !text
+    || row.name.toLowerCase().includes(text)
+    || row.id.includes(text)
+    || selected.has(row.id));
+  select.replaceChildren();
+  if (select._placeholder != null && !select.multiple) select.add(new Option(select._placeholder, ''));
+  for (const row of matches) select.add(new Option(row.name, row.id));
+  if (select.multiple) {
+    for (const option of select.options) option.selected = selected.has(option.value);
+  } else {
+    const current = [...selected][0];
+    select.value = matches.some(row => row.id === current) ? current : '';
+  }
+}
+
+function setupChannelSearch() {
+  for (const id of CHANNEL_SEARCH_IDS) {
+    const select = $(id);
+    if (!select || select._channelSearch) continue;
+    const input = document.createElement('input');
+    input.type = 'search';
+    input.className = 'channel-search';
+    input.placeholder = 'Cari channel…';
+    input.setAttribute('aria-label', 'Cari channel untuk ' + id);
+    input.addEventListener('input', () => filterChannelSelect(select, input.value));
+    select.insertAdjacentElement('beforebegin', input);
+    select._channelSearch = input;
+  }
+}
+
+setupChannelSearch();
 function renderSettings(settings) {
   $('boss-enabled').checked = settings.enabled;
   $('family100-enabled').checked = settings.family100?.enabled !== false;
