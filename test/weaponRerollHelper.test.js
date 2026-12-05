@@ -145,3 +145,77 @@ describe('weapon reroll helper — format newline Lucy', () => {
     }
   });
 });
+
+describe('weapon reroll helper — stat reroll (ww)', () => {
+  const CURRENT = `### <:rbhstaff:1> **\`[CURRENT]\`** Briar-Heart Staff
+**ID:** \`G9WZU0\`
+**Quality:** <:rare:2> 45%
+**Wear:** \`WORN\`
+**Weapon Cost:** 190 <:wp:3>
+
+**__Description__**
+At the start of the turn, apply <:ttether:4> **Thorn Tether** to your allies for 2 turns.
+> <:ttether:4> **__Thorn Tether__** - The owner absorbs -**36.5%** of the incoming damage dealt, but also intercepts -**22.4%** of healing and -**21.7%** replenishing from the target.
+> -# - <:shield:5> **Defense Buff** - Cannot be applied if the animal already has a defense buff.
+
+<:mwp:6> **__Weapon Point__** - Increases your WP by **27.6%**.`;
+  const NEW = `### <:ebhstaff:7> **\`[NEW]\`** Briar-Heart Staff
+**ID:** \`G9WZU0\`
+**Quality:** <:epic:8> 62.4%
+**Wear:** \`WORN\`
+**Weapon Cost:** 168 <:wp:3>
+
+**__Description__**
+At the start of the turn, apply <:ttether:4> **Thorn Tether** to your allies for 2 turns.
+> <:ttether:4> **__Thorn Tether__** - The owner absorbs -**40%** of the incoming damage dealt, but also intercepts -**23.6%** of healing and -**26.3%** replenishing from the target.
+> -# - <:shield:5> **Defense Buff** - Cannot be applied if the animal already has a defense buff.
+
+<:mwp:6> **__Weapon Point__** - Increases your WP by **26.2%**.`;
+  function statMessage() {
+    return {
+      id: 'stat1', guildId: 'g', channelId: 'c',
+      author: { id: helper.WW_BOT_ID },
+      components: [{ type: 17, components: [
+        { type: 10, content: '### pa spent 100 <:weaponshard:9> Weapon Shards to reroll!' },
+        { type: 10, content: CURRENT },
+        { type: 10, content: NEW },
+        { type: 10, content: '-# Reroll Changes: 0 | Reroll Attempts: 4' },
+        { type: 1, components: [
+          { type: 2, custom_id: 'rr_confirm' },
+          { type: 2, custom_id: 'rr_reroll' },
+          { type: 2, custom_id: 'rr_count', emoji: { name: 'weaponshard', id: '9' } },
+        ] },
+      ] }],
+    };
+  }
+
+  it('mendeteksi kartu stat reroll ww dan memisahkan buff vs passive', () => {
+    assert.equal(helper.isRerollCard(statMessage()), true);
+    const card = helper.parseRerollCard(statMessage());
+    assert.equal(card.current.name, 'Briar-Heart Staff');
+    assert.equal(card.current.quality, 45);
+    assert.equal(card.new.quality, 62.4);
+    assert.equal(card.shards, 100);
+    assert.equal(card.shardEmoji, '<:weaponshard:9>');
+    const thorn = card.current.entries.find(entry => entry.name === 'Thorn Tether');
+    assert.deepEqual(thorn.values, [36.5, 22.4, 21.7]);
+    assert.equal(card.current.entries.find(entry => entry.name === 'Weapon Point').value, 27.6);
+    const weapon = require('../src/data/owoBattle').findWeapon('Briar-Heart Staff');
+    const cls = helper.classifyEntries(card.current, weapon);
+    assert.equal(cls.buffs[0].name, 'Thorn Tether');
+    assert.equal(cls.passives[0].name, 'Weapon Point');
+  });
+
+  it('panel stat reroll menampilkan WP + buff multi-value + passive', () => {
+    const embed = helper.buildPanelEmbed(helper.parseRerollCard(statMessage()));
+    assert.match(embed.data.title, /Stat Reroll/);
+    const breakdown = embed.data.fields.find(f => f.name === 'Breakdown').value;
+    assert.match(breakdown, /WP:\*\* 168 \(range 240–140 → 72%\)/);
+    assert.match(breakdown, /Damage:\*\* 40% \(range 25–50 → 60%\)/);
+    assert.match(breakdown, /Healing:\*\* 23\.6% \(range 20–30 → 36%\)/);
+    assert.match(breakdown, /Replenish:\*\* 26\.3% \(range 20–30 → 63%\)/);
+    const newPassive = embed.data.fields.find(f => f.name === 'New passive').value;
+    assert.match(newPassive, /Weapon Point:\*\* 26\.2% \(range 10–30 → 81%\)/);
+    assert.match(embed.data.description, /100 <:weaponshard:9>/);
+  });
+});
