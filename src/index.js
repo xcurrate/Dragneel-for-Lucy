@@ -17,6 +17,7 @@ const lucyCounter = require('./services/lucyCounter');
 const family100 = require('./services/family100');
 const nameHistory = require('./utils/nameHistoryStorage');
 const weaponRerollHelper = require('./services/weaponRerollHelper');
+const messageExpiry = require('./services/messageExpiry');
 const mathRace = require('./services/mathRace');
 const lucyReminder = require('./services/lucyReminder');
 const bossRewards = require('./services/bossRewardNotifications');
@@ -145,6 +146,7 @@ client.on(Events.MessageCreate, async message => {
   messageDebug.handleCreate(message).catch(e => console.error('[MessageDebug] create:', e));
   try { nameHistory.recordMessage(message); } catch (e) { console.error('[NameHistory]', e.message); }
   weaponRerollHelper.handleMessage(message).catch(e => console.error('[WeaponRerollHelper] create:', e));
+  messageExpiry.schedule(message);
   autoDelete.handleMessage(message).catch(e => console.error('[AutoDelete]', e));
   crateReact.autoReact(message).catch(e => console.error('[CrateReact]', e));
   petTracker.handleMessage(message).catch(e => console.error('[PetTracker]', e));
