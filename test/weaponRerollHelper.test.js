@@ -82,3 +82,47 @@ describe('weapon reroll helper — komponen discord.js', () => {
     assert.equal(helper.isRerollCard({ author: { id: helper.LUCY_BOT_ID }, components: comps }), true);
   });
 });
+
+describe('weapon reroll helper — format newline Lucy', () => {
+  const CURRENT = `<:mrstaff:1> **[CURRENT]** Resurrection Staff
+**ID:** \`3Z7R\`
+**Kualitas:** <:mythic:2> 91%
+**Kerusakan:** \`WORN\`
+**Biaya WP:** 312 <:wp:3>
+**Deskripsi:** Hidupkan kembali sekutu yang mati dan sembuhkan sebesar **86.1%** dari <:mg:4>MAG kamu
+
+<:lmanatap:5> **Mana Tap** - Semua damage yang kamu berikan memulihkan WP sebesar **29.25%** dari damage!
+<:llifesteal:6> **Lifesteal** - Semua damage yang kamu berikan menyembuhkanmu sebesar **34%** dari damage!`;
+  const NEW = `<:rrstaff:7> **[NEW]** Resurrection Staff
+**ID:** \`3Z7R\`
+**Kualitas:** <:rare:8> 60%
+**Kerusakan:** \`WORN\`
+**Biaya WP:** 312 <:wp:3>
+**Deskripsi:** Hidupkan kembali sekutu yang mati dan sembuhkan sebesar **86.1%** dari <:mg:4>MAG kamu
+
+<:uhgen:9> **Regeneration** - Sembuhkan **6.85%** dari <:hp:10>HP maksimalmu setelah setiap giliran
+<:usafeguard:11> **Safeguard** - Meniadakan **25.6**% damage yang diberikan kepadamu dengan <:wp:3>WP`;
+  function message() {
+    return {
+      id: 'card2', guildId: 'g', channelId: 'c',
+      author: { id: helper.LUCY_BOT_ID },
+      components: [{ type: 17, components: [
+        { type: 10, content: '## pa menghabiskan 200 Weapon Shards untuk reroll!' },
+        { type: 10, content: CURRENT },
+        { type: 10, content: NEW },
+        { type: 1, components: [{ type: 2, custom_id: 'rr_reroll' }] },
+      ] }],
+    };
+  }
+  it('membaca nama + Safeguard (**25.6**%) dan breakdown stat utama', () => {
+    const card = helper.parseRerollCard(message());
+    assert.equal(card.current.name, 'Resurrection Staff');
+    assert.equal(card.new.passives.find(p => p.name === 'Safeguard').value, 25.6);
+    const embed = helper.buildPanelEmbed(card);
+    const currentBreakdown = embed.data.fields.find(f => f.name === 'Current breakdown').value;
+    assert.match(currentBreakdown, /MAG:\*\* 86\.1% \(range 60–90 → 87%\)/);
+    assert.match(currentBreakdown, /WP:\*\* 312 \(range 400–300 → 88%\)/);
+    const newBreakdown = embed.data.fields.find(f => f.name === 'New breakdown').value;
+    assert.match(newBreakdown, /Safeguard:\*\* 25\.6% \(range 20–40 → 28%\)/);
+  });
+});
