@@ -3,6 +3,7 @@
 const { EmbedBuilder } = require('discord.js');
 const passivesData = require('../data/owoPassives');
 const owo = require('../data/owoBattle');
+const battleEmoji = require('./battleEmoji');
 
 const LUCY_BOT_ID = process.env.LUCY_BOT_ID || '1438615298012872817';
 const REROLL_EMOJI = '📊';
@@ -70,7 +71,7 @@ function firstNumber(text, regexes) {
 function parseBlock(text) {
   const emojiMatch = /<(a?):(\w+):(\d+)>\s*\*\*\[(?:CURRENT|NEW)\]\*\*/.exec(text);
   const emoji = emojiMatch ? `<${emojiMatch[1] ? 'a' : ''}:${emojiMatch[2]}:${emojiMatch[3]}>` : null;
-  const name = (/\*\*\[(?:CURRENT|NEW)\]\*\*\s*(.+?)\s*\|\s*\*\*ID:\*\*/.exec(text) || [])[1]?.trim() || null;
+  const name = (/\*\*\[(?:CURRENT|NEW)\]\*\*\s*(.+?)(?:\s*\||\s*\n)\s*\*\*ID:\*\*/.exec(text) || [])[1]?.trim() || null;
   const id = (/\*\*ID:\*\*\s*`([^`]+)`/.exec(text) || [])[1] || null;
   const quality = firstNumber(text, [
     /\*\*Kualitas:\*\*\s*(?:<a?:\w+:\d+>\s*)?(\d+(?:\.\d+)?)\s*%/,
@@ -81,12 +82,12 @@ function parseBlock(text) {
   const descriptionMatch = /\*\*Deskripsi:\*\*\s*([\s\S]+?)(?:\n\s*\n|$)/.exec(text)
     || /\*\*Description\*\*\s*([\s\S]+?)(?:\n\s*\n|$)/.exec(text);
   const description = descriptionMatch ? descriptionMatch[1].replace(/\s+/g, ' ').trim() : null;
-  const descriptionValue = description ? firstNumber(description, [/\*\*([\d.]+)%\*\*/]) : null;
+  const descriptionValue = description ? firstNumber(description, [/\*\*([\d.]+)%\*\*/, /\*\*([\d.]+)\*\*\s*%/]) : null;
   const passives = [];
   for (const line of String(text || '').split('\n')) {
     const match = /<(a?):(\w+):(\d+)>\s*\*\*([^*]+)\*\*\s*-\s*([\s\S]*)/.exec(line);
     if (!match) continue;
-    const value = firstNumber(match[5], [/\*\*([\d.]+)%\*\*/]);
+    const value = firstNumber(match[5], [/\*\*([\d.]+)%\*\*/, /\*\*([\d.]+)\*\*\s*%/]);
     passives.push({
       emoji: `<${match[1] ? 'a' : ''}:${match[2]}:${match[3]}>`,
       name: match[4].trim(),
@@ -147,9 +148,7 @@ function statRange(entry) {
   const list = entry?.qualityList;
   if (!Array.isArray(list) || !list.length) return null;
   const [a, b] = list[0];
-  const lo = Math.min(Number(a), Number(b));
-  const hi = Math.max(Number(a), Number(b));
-  return Number.isFinite(lo) && Number.isFinite(hi) ? [lo, hi] : null;
+  return Number.isFinite(Number(a)) && Number.isFinite(Number(b)) ? [Number(a), Number(b)] : null;
 }
 
 function rangeText(range) {
@@ -158,17 +157,25 @@ function rangeText(range) {
 
 function valuePercentile(value, range) {
   if (!Number.isFinite(value) || !range) return null;
-  const [lo, hi] = range;
-  if (hi === lo) return 100;
-  return Math.max(0, Math.min(100, ((value - lo) / (hi - lo)) * 100));
+  const [start, end] = range;
+  if (end === start) return 100;
+  return Math.max(0, Math.min(100, ((value - start) / (end - start)) * 100));
 }
 
 function breakdownLines(block, weapon) {
   const lines = [];
   const abilityRange = statRange(weapon);
+  const statKey = weapon?.ability?.stat;
+  const statLabel = statKey ? String(statKey).toUpperCase() : 'Ability';
+  const statIcon = statKey ? battleEmoji.statIcon(statKey) : '';
   if (block.descriptionValue != null) {
     const percentile = valuePercentile(block.descriptionValue, abilityRange);
-    lines.push(`**Ability:** ${block.descriptionValue}% (range ${rangeText(abilityRange)}${percentile != null ? ` → ${Math.round(percentile)}%` : ''})`);
+    lines.push(`${statIcon} **${statLabel}:** ${block.descriptionValue}% (range ${rangeText(abilityRange)}${percentile != null ? ` → ${Math.round(percentile)}%` : ''})`);
+  }
+  if (block.cost != null && weapon?.manaRange) {
+    const manaRange = statRange({ qualityList: [weapon.manaRange] });
+    const percentile = valuePercentile(block.cost, manaRange);
+    lines.push(`${battleEmoji.statIcon('wp')} **WP:** ${block.cost} (range ${rangeText(manaRange)}${percentile != null ? ` → ${Math.round(percentile)}%` : ''})`);
   }
   for (const passive of block.passives) {
     const range = statRange(passivesData.get(passive.name));
