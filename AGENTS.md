@@ -30,6 +30,12 @@
 - `npm start` — jalankan bot; butuh `DISCORD_TOKEN` + `LUCY_BOT_ID` di `.env`.
 
 ## Animal Dex
+- **Rank CP (cpatreon) = hewan permintaan user/supporter Lucy.** Nama hewan CP bebas
+  (tidak mengikuti awalan rank), jadi rank **wajib** dibaca dari database dex live
+  (`dexStore.resolveAnimal`) atau `animalRanks.json`, **bukan** dari awalan huruf.
+  `displayPetName`/`stripPrefix` sengaja tidak membuang awalan untuk rank
+  `patreon`/`cpatreon`. Kalau CP baru belum ada di dex, capture kartunya dulu supaya
+  rank tidak salah tebak (mis. Fanny → fabled).
 - Data disimpan di SQLite `data/animal-dex.db` (global, satu baris per nama hewan). Tabel `emoji_map`
   menyimpan cache pemetaan emoji sumber → emoji aplikasi bot.
 - Kartu hewan dikirim Lucy sebagai pesan Components V2; `src/services/animalDex.js` mem-parse-nya.
