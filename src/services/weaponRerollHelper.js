@@ -177,12 +177,15 @@ function breakdownLines(block, weapon) {
     const percentile = valuePercentile(block.cost, manaRange);
     lines.push(`${battleEmoji.statIcon('wp')} **WP:** ${block.cost} (range ${rangeText(manaRange)}${percentile != null ? ` → ${Math.round(percentile)}%` : ''})`);
   }
-  for (const passive of block.passives) {
+  return lines.join('\n') || '-';
+}
+
+function passiveBreakdownLines(list = []) {
+  return list.map(passive => {
     const range = statRange(passivesData.get(passive.name));
     const percentile = valuePercentile(passive.value, range);
-    lines.push(`${passive.emoji} **${passive.name}:** ${passive.value ?? '?'}% (range ${rangeText(range)}${percentile != null ? ` → ${Math.round(percentile)}%` : ''})`);
-  }
-  return lines.join('\n') || '-';
+    return `${passive.emoji} **${passive.name}:** ${passive.value ?? '?'}% (range ${rangeText(range)}${percentile != null ? ` → ${Math.round(percentile)}%` : ''})`;
+  }).join('\n') || '-';
 }
 
 function buildPanelEmbed(card) {
@@ -204,8 +207,9 @@ function buildPanelEmbed(card) {
       { name: 'Quality', value: `${qualityDelta} **${current.quality ?? '?'}% → ${next.quality ?? '?'}%**`, inline: true },
       { name: 'Weapon cost', value: `${current.cost ?? '?'} → ${next.cost ?? '?'}`, inline: true },
       { name: 'Description', value: `${descriptionDelta} ${current.descriptionValue ?? '?'}% → ${next.descriptionValue ?? '?'}%`, inline: true },
-      { name: 'Current breakdown', value: breakdownLines(current, weapon), inline: false },
-      { name: 'New breakdown', value: `${passiveDelta}\n${breakdownLines(next, weapon)}`.trim(), inline: false },
+      { name: 'Breakdown', value: breakdownLines(next, weapon), inline: false },
+      { name: 'Current passive', value: passiveBreakdownLines(current.passives), inline: false },
+      { name: 'New passive', value: `${passiveDelta}\n${passiveBreakdownLines(next.passives)}`.trim(), inline: false },
     )
     .setFooter({ text: `Weapon ID ${current.id || '?'} • ${current.wear || ''}`.trim() });
 }
@@ -268,6 +272,6 @@ module.exports = {
   LUCY_BOT_ID, REROLL_EMOJI, UP, DOWN, EQUAL, panels,
   isRerollCard, parseRerollCard, parseBlock, buildPanelEmbed,
   deltaEmoji, passivePercentile, componentTexts, componentCustomIds, nestedComponents,
-  statRange, rangeText, valuePercentile, breakdownLines,
+  statRange, rangeText, valuePercentile, breakdownLines, passiveBreakdownLines,
   handleMessage, handleReaction, handleUpdate,
 };

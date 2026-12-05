@@ -46,12 +46,12 @@ describe('weapon reroll helper', () => {
     const data = embed.data;
     assert.match(data.title, /Resurrection Staff/);
     assert.match(data.fields.find(f => f.name === 'Quality').value, /91% → 71%/);
-    const currentBreakdown = data.fields.find(f => f.name === 'Current breakdown').value;
-    assert.match(currentBreakdown, /range 60–90/);
-    assert.match(currentBreakdown, /Mana Tap/);
-    const newBreakdown = data.fields.find(f => f.name === 'New breakdown').value;
-    assert.match(newBreakdown, /Snail/);
-    assert.match(newBreakdown, /range 5–15/);
+    const breakdown = data.fields.find(f => f.name === 'Breakdown').value;
+    assert.match(breakdown, /range 60–90/);
+    assert.match(data.fields.find(f => f.name === 'Current passive').value, /Mana Tap/);
+    const newPassive = data.fields.find(f => f.name === 'New passive').value;
+    assert.match(newPassive, /Snail/);
+    assert.match(newPassive, /range 5–15/);
   });
 
   it('reaction 📊 membuat panel lalu update saat kartu diedit', async () => {
@@ -119,10 +119,10 @@ describe('weapon reroll helper — format newline Lucy', () => {
     assert.equal(card.current.name, 'Resurrection Staff');
     assert.equal(card.new.passives.find(p => p.name === 'Safeguard').value, 25.6);
     const embed = helper.buildPanelEmbed(card);
-    const currentBreakdown = embed.data.fields.find(f => f.name === 'Current breakdown').value;
-    assert.match(currentBreakdown, /MAG:\*\* 86\.1% \(range 60–90 → 87%\)/);
-    assert.match(currentBreakdown, /WP:\*\* 312 \(range 400–300 → 88%\)/);
-    const newBreakdown = embed.data.fields.find(f => f.name === 'New breakdown').value;
-    assert.match(newBreakdown, /Safeguard:\*\* 25\.6% \(range 20–40 → 28%\)/);
+    const breakdown = embed.data.fields.find(f => f.name === 'Breakdown').value;
+    assert.match(breakdown, /MAG:\*\* 86\.1% \(range 60–90 → 87%\)/);
+    assert.match(breakdown, /WP:\*\* 312 \(range 400–300 → 88%\)/);
+    const newPassive = embed.data.fields.find(f => f.name === 'New passive').value;
+    assert.match(newPassive, /Safeguard:\*\* 25\.6% \(range 20–40 → 28%\)/);
   });
 });
