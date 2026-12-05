@@ -10,7 +10,7 @@ function botMessage(overrides = {}) {
     components: [],
     pinned: false,
     createdTimestamp: Date.now(),
-    delete: async () => {},
+    edit: async () => {},
     ...overrides,
   };
 }
@@ -24,11 +24,34 @@ describe('message expiry', () => {
     assert.equal(expiry.shouldExpire(botMessage({ pinned: true })), false);
   });
 
-  it('menghapus pesan setelah kedaluwarsa', async () => {
-    let deleted = 0;
-    const message = botMessage({ delete: async () => { deleted += 1; } });
+  it('embed: tambah footer kedaluwarsa dan hapus komponen', async () => {
+    let edited = null;
+    const message = botMessage({ edit: async payload => { edited = payload; } });
     assert.equal(expiry.schedule(message, 20), true);
     await new Promise(resolve => setTimeout(resolve, 60));
-    assert.equal(deleted, 1);
+    assert.ok(edited);
+    assert.deepEqual(edited.components, []);
+    assert.match(edited.embeds[0].footer.text, /Kedaluwarsa/);
+  });
+
+  it('V2: tombol dihapus dan teks kedaluwarsa ditambahkan', async () => {
+    let edited = null;
+    const raw = { components: [{ type: 17, components: [
+      { type: 10, content: 'hi' },
+      { type: 1, components: [{ type: 2, custom_id: 'x' }] },
+    ] }] };
+    const message = botMessage({
+      embeds: [],
+      components: raw.components,
+      toJSON: () => raw,
+      edit: async payload => { edited = payload; },
+    });
+    assert.equal(expiry.schedule(message, 20), true);
+    await new Promise(resolve => setTimeout(resolve, 60));
+    assert.ok(edited);
+    const json = JSON.stringify(edited.components);
+    assert.doesNotMatch(json, /"type":1[,}]/);
+    assert.doesNotMatch(json, /custom_id/);
+    assert.match(json, /Kedaluwarsa/);
   });
 });
