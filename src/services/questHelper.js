@@ -127,10 +127,18 @@ function parseLucyHelp(message) {
   if (/Log Quest/i.test(text)) return null;
   const mentions = [...text.matchAll(/<@!?(\d{17,20})>/g)].map(match => match[1]);
   if (mentions.length < 2) return null;
+  // Cookie: "**<cookieeat> | <@penerima>**! You got a cookie from **<@pemberi>**!"
+  // Penerima (target/owner quest) = mention pertama, pemberi (helper) = kedua.
+  // Urutannya kebalikan dari pray/curse.
+  if (/cookie/i.test(text) && /(?:got a cookie|you got a cookie|dapat cookie|mendapat cookie|terima cookie)/i.test(text)) {
+    const targetId = mentions[0];
+    const actorId = mentions[1];
+    if (actorId === targetId) return null;
+    return { type: 'cookie', actorId, targetId };
+  }
   let type = null;
   if (/berdoa|pray/i.test(text)) type = 'pray';
   else if (/mengutuk|ngutuk|kutuk|curse/i.test(text)) type = 'curse';
-  else if (/cookie/i.test(text) && /dapat cookie|mendapat cookie/i.test(text)) type = 'cookie';
   if (!type) return null;
   const [actorId, targetId] = mentions;
   if (actorId === targetId) return null;
