@@ -29,12 +29,23 @@ function componentTexts(components = [], out = []) {
   return out;
 }
 
+function componentCustomIds(components = [], out = []) {
+  for (const raw of components || []) {
+    const component = raw?.data && raw.data.type ? raw.data : raw;
+    if (!component || typeof component !== 'object') continue;
+    if (typeof component.custom_id === 'string') out.push(component.custom_id);
+    if (typeof component.customId === 'string') out.push(component.customId);
+    if (Array.isArray(component.components)) componentCustomIds(component.components, out);
+  }
+  return out;
+}
+
 function isRerollCard(message) {
   if (!message || message.author?.id !== LUCY_BOT_ID) return false;
   const joined = componentTexts(message.components).join('\n');
   if (!/\*\*\[CURRENT\]\*\*/.test(joined) || !/\*\*\[NEW\]\*\*/.test(joined)) return false;
-  const raw = JSON.stringify(message.components || []);
-  return raw.includes('rr_reroll') || raw.includes('rr_confirm');
+  const ids = componentCustomIds(message.components);
+  return ids.includes('rr_reroll') || ids.includes('rr_confirm');
 }
 
 function firstNumber(text, regexes) {
@@ -204,6 +215,6 @@ async function handleUpdate(message) {
 module.exports = {
   LUCY_BOT_ID, REROLL_EMOJI, UP, DOWN, EQUAL, panels,
   isRerollCard, parseRerollCard, parseBlock, buildPanelEmbed,
-  deltaEmoji, passivePercentile, componentTexts,
+  deltaEmoji, passivePercentile, componentTexts, componentCustomIds,
   handleMessage, handleReaction, handleUpdate,
 };
