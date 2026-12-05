@@ -247,7 +247,8 @@ function statLine(emoji, label, value, range, compareValue, compareRange, percen
   const prefix = delta ? delta + ' ' : '';
   const valueText = `${value ?? '?'}${percent ? '%' : ''}`;
   const labelText = label ? `**${label}:** ` : '';
-  return `${prefix}${emoji || ''} ${labelText}${valueText} (range ${rangeText(range)}${percentile != null ? ` → ${Math.round(percentile)}%` : ''})`.replace(/\s+/g, ' ').trim();
+  const percentileText = percentile != null ? `: ${battleEmoji.rankEmoji(percentile)} ${Math.round(percentile)}%` : '';
+  return `${prefix}${emoji || ''} ${labelText}${valueText} (range ${rangeText(range)}${percentileText})`.replace(/\s+/g, ' ').trim();
 }
 
 function buffLabel(buff, index) {
@@ -310,7 +311,8 @@ function passiveBreakdownLines(list = [], compareList = []) {
       previousPercentile != null ? previousPercentile : previous?.value,
     );
     const prefix = delta ? delta + ' ' : '';
-    return `${prefix}${passive.emoji} **${passive.name}:** ${passive.value ?? '?'}% (range ${rangeText(range)}${percentile != null ? ` → ${Math.round(percentile)}%` : ''})`;
+    const percentileText = percentile != null ? `: ${battleEmoji.rankEmoji(percentile)} ${Math.round(percentile)}%` : '';
+    return `${prefix}${passive.emoji} **${passive.name}:** ${passive.value ?? '?'}% (range ${rangeText(range)}${percentileText})`;
   }).join('\n') || '-';
 }
 
@@ -331,7 +333,7 @@ function buildPanelEmbed(card, mode) {
     .setTitle(`**${titleKind} Reroll**｜${weaponEmoji} ${current.name || 'Weapon'} (\`${current.id || '?'}\`)`)
     .setColor(color)
     .setDescription([
-      `**Weapon Shards terpakai:** ${card.shards ?? '?'}${card.shardEmoji ? ' ' + card.shardEmoji : ''}`,
+      `**Weapon Shards terpakai:** ${(Number(card.shards) || 0) * (Number(card.attempts) || 1)}${card.shardEmoji ? ' ' + card.shardEmoji : ''}${Number(card.attempts) > 1 ? ` (${card.shards} × ${card.attempts})` : ''}`,
       `**Reroll:** Perubahan ${card.changes ?? '?'} • Percobaan ${card.attempts ?? '?'}`,
     ].join('\n'))
     .addFields(

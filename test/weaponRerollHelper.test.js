@@ -125,10 +125,10 @@ describe('weapon reroll helper — format newline Lucy', () => {
     assert.equal(card.new.passives.find(p => p.name === 'Safeguard').value, 25.6);
     const embed = helper.buildPanelEmbed(card);
     const breakdown = embed.data.fields.find(f => f.name === 'Breakdown').value;
-    assert.match(breakdown, /MAG:\*\* 86\.1% \(range 60–90 → 87%\)/);
-    assert.match(breakdown, /WP:\*\* 312 \(range 400–300 → 88%\)/);
+    assert.match(breakdown, /MAG:\*\* 86\.1% \(range 60–90: .*87%\)/);
+    assert.match(breakdown, /WP:\*\* 312 \(range 400–300: .*88%\)/);
     const newPassive = embed.data.fields.find(f => f.name === 'New passive').value;
-    assert.match(newPassive, /Safeguard:\*\* 25\.6% \(range 20–40 → 28%\)/);
+    assert.match(newPassive, /Safeguard:\*\* 25\.6% \(range 20–40: .*28%\)/);
     assert.equal(embed.data.fields.find(f => f.name === 'Description'), undefined);
   });
 
@@ -218,13 +218,13 @@ At the start of the turn, apply <:ttether:4> **Thorn Tether** to your allies for
     const embed = helper.buildPanelEmbed(helper.parseRerollCard(statMessage()));
     assert.match(embed.data.title, /Stat Reroll/);
     const breakdown = embed.data.fields.find(f => f.name === 'Breakdown').value;
-    assert.match(breakdown, /WP:\*\* 168 \(range 240–140 → 72%\)/);
-    assert.match(breakdown, /Damage:\*\* 40% \(range 25–50 → 60%\)/);
-    assert.match(breakdown, /Healing:\*\* 23\.6% \(range 20–30 → 36%\)/);
-    assert.match(breakdown, /Replenish:\*\* 26\.3% \(range 20–30 → 63%\)/);
+    assert.match(breakdown, /WP:\*\* 168 \(range 240–140: .*72%\)/);
+    assert.match(breakdown, /Damage:\*\* 40% \(range 25–50: .*60%\)/);
+    assert.match(breakdown, /Healing:\*\* 23\.6% \(range 20–30: .*36%\)/);
+    assert.match(breakdown, /Replenish:\*\* 26\.3% \(range 20–30: .*63%\)/);
     const newPassive = embed.data.fields.find(f => f.name === 'New passive').value;
-    assert.match(newPassive, /Weapon Point:\*\* 26\.2% \(range 10–30 → 81%\)/);
-    assert.match(embed.data.description, /100 <:weaponshard:9>/);
+    assert.match(newPassive, /Weapon Point:\*\* 26\.2% \(range 10–30: .*81%\)/);
+    assert.match(embed.data.description, /400 <:weaponshard:9>/);
   });
 
   it('tidak memproses kartu dari bot selain Lucy', () => {
