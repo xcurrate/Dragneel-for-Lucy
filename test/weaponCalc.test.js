@@ -194,3 +194,35 @@ describe('autoRespond freshness', () => {
     assert.equal(sent.length, 1);
   });
 });
+
+const BRIAR = [
+  '## Briar-Heart Staff milik nnneozen',
+  '**Nama:** Briar-Heart Staff',
+  '**Pemilik:** @nnneozen',
+  '**ID:** `34IP`',
+  '**Tipe:** `BOSS`',
+  '**Nilai Jual:** 600',
+  '**Kualitas:** <:epic:1521986864444084224> 68%',
+  '**Kerusakan:** `WORN`',
+  '**Biaya WP:** 170 <:wp:1523723591194120354>',
+  '**Deskripsi:** Di awal giliran, berikan **Thorn Tether** kepada sekutumu selama 2 giliran.',
+  '',
+  '<:tether:1552760335734153297> **Thorn Tether** - Buat tether dari pemilik senjata ke hewan ini. Pemilik menyerap **47.25%** dari damage yang diterima target, tetapi juga mencegat **28.2%** dari healing dan **26.7%** dari replenishing dari target.',
+  '',
+  '<:rkkaze:1541912039079940189> **Kamikaze** - Saat hewan ini mati, berikan damage sebesar **60.75%** dari HP maksimalnya.',
+  '<:esac:1541919973252006039> **Sacrifice** - Saat hewan ini mati, sembuhkan rekan satu tim sebesar **36.75%** dari HP maksimalnya dan pulihkan **31.4%** dari WP maksimalnya.',
+  '-# Perubahan Reroll: 1 | Percobaan Reroll: 13',
+].join('\n');
+
+describe('weapon ability berupa buff', () => {
+  it('tidak dobel dengan weaponSlots dan blueprint memakai nilai buff', () => {
+    const card = calc.parseWeaponCard(weaponMessage(BRIAR));
+    const result = calc.calculate(card);
+    assert.equal(result.weaponSlots.length, 0);
+    assert.deepEqual(result.buffSlots[0].slots.map(slot => slot.value), [47.25, 28.2, 26.7]);
+    assert.equal(result.blueprint, 'bhstaff 89,82,67,70 kkaze 43 sac 47,82');
+    const text = calc.detailSections(result).join('\n');
+    assert.doesNotMatch(text, /Stat senjata tidak terbaca/);
+    assert.doesNotMatch(text, /\*\*\?\*\*/);
+  });
+});

@@ -184,7 +184,10 @@ function calculate(card) {
   }
 
   const fallback = card.quality ?? owo.DEFAULT_QUALITY;
-  result.weaponSlots = (def.qualityList || []).map((range, i) => {
+  // Weapon yang ability-nya berupa buff (tanpa statKey) sudah diwakili buffSlots;
+  // qualityList-nya sama dengan buff, jadi jangan dihitung dua kali.
+  const abilityIsBuff = !def.ability?.stat && (def.buffList || []).length > 0;
+  result.weaponSlots = abilityIsBuff ? [] : (def.qualityList || []).map((range, i) => {
     const value = card.descPcts[i] ?? null;
     const quality = invertQuality(value, range);
     if (quality == null) result.warnings.push('Stat senjata tidak terbaca dari kartu; memakai kualitas rata-rata.');
