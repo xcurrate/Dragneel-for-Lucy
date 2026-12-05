@@ -52,6 +52,35 @@ function componentCustomIds(components = [], out = []) {
   return out;
 }
 
+function findButtonEmoji(components, customId) {
+  for (const raw of components || []) {
+    const component = raw?.data && raw.data.type ? raw.data : raw;
+    if (!component || typeof component !== 'object') continue;
+    const id = component.custom_id || component.customId;
+    if (id === customId && component.emoji) {
+      if (component.emoji.id) return `<${component.emoji.animated ? 'a' : ''}:${component.emoji.name}:${component.emoji.id}>`;
+      if (component.emoji.name) return component.emoji.name;
+    }
+    const nested = nestedComponents(raw, component);
+    if (nested.length) {
+      const found = findButtonEmoji(nested, customId);
+      if (found) return found;
+    }
+  }
+  return null;
+}
+
+function componentEmojiTokens(components = [], out = []) {
+  for (const raw of components || []) {
+    const component = raw?.data && raw.data.type ? raw.data : raw;
+    if (!component || typeof component !== 'object') continue;
+    if (component.emoji?.id) out.push(`<${component.emoji.animated ? 'a' : ''}:${component.emoji.name}:${component.emoji.id}>`);
+    const nested = nestedComponents(raw, component);
+    if (nested.length) componentEmojiTokens(nested, out);
+  }
+  return out;
+}
+
 function isRerollCard(message) {
   if (!message || message.author?.id !== LUCY_BOT_ID) return false;
   const joined = componentTexts(message.components).join('\n');
@@ -107,6 +136,7 @@ function parseRerollCard(message) {
   const newText = texts.find(text => /\*\*\[NEW\]\*\*/.test(text));
   if (!currentText || !newText) return null;
   return {
+    shardEmoji: findButtonEmoji(message.components, 'rr_shards'),
     shards: firstNumber(joined, [/(\d+)\s+Weapon Shards/i]),
     changes: firstNumber(joined, [/Reroll Changes:\s*(\d+)/i]),
     attempts: firstNumber(joined, [/Reroll Attempts:\s*(\d+)/i]),
@@ -189,6 +219,7 @@ function resolveEmoji(token) {
 }
 
 function resolveCardEmojis(card) {
+  card.shardEmoji = resolveEmoji(card.shardEmoji);
   for (const block of [card.current, card.new]) {
     block.emoji = resolveEmoji(block.emoji);
     for (const passive of block.passives) passive.emoji = resolveEmoji(passive.emoji);
@@ -196,11 +227,22 @@ function resolveCardEmojis(card) {
   return card;
 }
 
-function passiveBreakdownLines(list = []) {
-  return list.map(passive => {
+function passiveBreakdownLines(list = [], compareList = []) {
+  return list.map((passive, index) => {
     const range = statRange(passivesData.get(passive.name));
     const percentile = valuePercentile(passive.value, range);
-    return `${passive.emoji} **${passive.name}:** ${passive.value ?? '?'}% (range ${rangeText(range)}${percentile != null ? ` → ${Math.round(percentile)}%` : ''})`;
+    const previous = compareList[index];
+    let delta = '';
+    if (previous) {
+      const previousRange = statRange(passivesData.get(previous.name));
+      const previousPercentile = valuePercentile(previous.value, previousRange);
+      delta = deltaEmoji(
+        percentile != null ? percentile : passive.value,
+        previousPercentile != null ? previousPercentile : previous.value,
+      );
+    }
+    const prefix = delta ? delta + ' ' : '';
+    return `${prefix}${passive.emoji} **${passive.name}:** ${passive.value ?? '?'}% (range ${rangeText(range)}${percentile != null ? ` → ${Math.round(percentile)}%` : ''})`;
   }).join('\n') || '-';
 }
 
@@ -208,22 +250,23 @@ function buildPanelEmbed(card) {
   const current = card.current;
   const next = card.new;
   const qualityDelta = deltaEmoji(next.quality, current.quality);
-  const passiveDelta = deltaEmoji(bestPercentile(next.passives), bestPercentile(current.passives));
   const color = qualityDelta === UP ? 0x57F287 : qualityDelta === DOWN ? 0xED4245 : 0xFEE75C;
   const weapon = owo.findWeapon(current.name);
+  const weaponEmoji = current.emoji || (weapon ? battleEmoji.weaponEmoji(weapon.id, current.quality) : '');
+  const currentRank = Number.isFinite(current.quality) ? battleEmoji.rankEmoji(current.quality) : '';
+  const nextRank = Number.isFinite(next.quality) ? battleEmoji.rankEmoji(next.quality) : '';
   return new EmbedBuilder()
-    .setTitle(`**Weapon Reroll**｜${current.emoji || ''} ${current.name || 'Weapon'} (\`${current.id || '?'}\`)`)
+    .setTitle(`**Weapon Reroll**｜${weaponEmoji} ${current.name || 'Weapon'} (\`${current.id || '?'}\`)`)
     .setColor(color)
     .setDescription([
-      `**Shards spent:** ${card.shards ?? '?'}`,
-      `**Reroll:** Changes ${card.changes ?? '?'} • Attempts ${card.attempts ?? '?'}`,
+      `**Weapon Shards terpakai:** ${card.shards ?? '?'}${card.shardEmoji ? ' ' + card.shardEmoji : ''}`,
+      `**Reroll:** Perubahan ${card.changes ?? '?'} • Percobaan ${card.attempts ?? '?'}`,
     ].join('\n'))
     .addFields(
-      { name: 'Quality', value: `${qualityDelta} **${current.quality ?? '?'}% → ${next.quality ?? '?'}%**`, inline: true },
-      { name: 'Weapon cost', value: `${current.cost ?? '?'} → ${next.cost ?? '?'}`, inline: true },
+      { name: 'Quality', value: `${qualityDelta} ${currentRank} **${current.quality ?? '?'}%** → ${nextRank} **${next.quality ?? '?'}%**`, inline: true },
       { name: 'Breakdown', value: breakdownLines(next, weapon), inline: false },
       { name: 'Current passive', value: passiveBreakdownLines(current.passives), inline: false },
-      { name: 'New passive', value: `${passiveDelta}\n${passiveBreakdownLines(next.passives)}`.trim(), inline: false },
+      { name: 'New passive', value: passiveBreakdownLines(next.passives, current.passives), inline: false },
     )
     .setFooter({ text: `Weapon ID ${current.id || '?'} • ${current.wear || ''}`.trim() });
 }
@@ -247,7 +290,10 @@ async function handleReaction(reaction, user) {
     if (message?.partial) message = await message.fetch().catch(() => null);
     const card = parseRerollCard(message);
     if (!card) return false;
-    const tokens = [...new Set([...componentTexts(message.components).join('\n').matchAll(/<a?:\w+:\d+>/g)].map(match => match[0]))];
+    const tokens = [...new Set([
+      ...[...componentTexts(message.components).join('\n').matchAll(/<a?:\w+:\d+>/g)].map(match => match[0]),
+      ...componentEmojiTokens(message.components),
+    ])];
     await animalDex.mirrorEmojiTokens(tokens).catch(() => {});
     resolveCardEmojis(card);
     const key = keyOf(message);
@@ -276,7 +322,10 @@ async function handleUpdate(message) {
     if (!existing?.messageId) return false;
     const card = parseRerollCard(message);
     if (!card) return false;
-    const tokens = [...new Set([...componentTexts(message.components).join('\n').matchAll(/<a?:\w+:\d+>/g)].map(match => match[0]))];
+    const tokens = [...new Set([
+      ...[...componentTexts(message.components).join('\n').matchAll(/<a?:\w+:\d+>/g)].map(match => match[0]),
+      ...componentEmojiTokens(message.components),
+    ])];
     await animalDex.mirrorEmojiTokens(tokens).catch(() => {});
     resolveCardEmojis(card);
     const panel = await message.channel?.messages?.fetch?.(existing.messageId).catch(() => null);
@@ -292,6 +341,7 @@ module.exports = {
   LUCY_BOT_ID, REROLL_EMOJI, UP, DOWN, EQUAL, panels,
   isRerollCard, parseRerollCard, parseBlock, buildPanelEmbed,
   deltaEmoji, passivePercentile, componentTexts, componentCustomIds, nestedComponents, resolveEmoji, resolveCardEmojis,
+  findButtonEmoji, componentEmojiTokens,
   statRange, rangeText, valuePercentile, breakdownLines, passiveBreakdownLines,
   handleMessage, handleReaction, handleUpdate,
 };
