@@ -650,3 +650,26 @@ describe('family 100 autoStart', () => {
     assert.equal(await svc.autoStart(client), 0);
   });
 });
+
+describe('family 100 hint developer', () => {
+  it('mengirim semua jawaban ke DM dalam V2 tanpa reaksi', async () => {
+    const svc = require('../src/services/family100');
+    const { updateGuildSettings } = require('../src/utils/storage');
+    updateGuildSettings('guild1', s => ({ ...s, prefix: '!' }));
+    await svc.handleMessage(makeMessage('!f100'));
+    const session = svc.sessions.get('guild1');
+    const dms = [];
+    const hint = makeMessage('!f100 hint', { dev: true });
+    hint.author.send = async payload => { dms.push(payload); };
+    let reacted = false;
+    hint.react = async () => { reacted = true; };
+    assert.equal(await svc.handleMessage(hint), true);
+    assert.equal(reacted, false);
+    assert.equal(dms.length, 1);
+    assert.ok(dms[0].flags & 32768);
+    const content = dms[0].components[0].toJSON().components[0].content;
+    for (const answer of session.question.answers) {
+      assert.ok(content.includes('`' + answer.text + '`'), 'jawaban inline code: ' + answer.text);
+    }
+  });
+});

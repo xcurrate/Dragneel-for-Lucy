@@ -4,7 +4,7 @@
 // Bot mendengarkan semua pesan di channel itu dan mencocokkannya dengan daftar
 // jawaban tersembunyi (lihat family100Match). Poin memakai skema total 100 per
 // soal (family100Score), tanpa bonus penutup ronde.
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits } = require('discord.js');
+const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, ContainerBuilder, TextDisplayBuilder, MessageFlags } = require('discord.js');
 const { commandHelpEmbed } = require('../ui/commandHelp');
 const { getGuildSettings, updateGuildSettings, DEFAULT_PREFIX, matchPrefix } = require('../utils/storage');
 const bank = require('../data/family100Bank');
@@ -451,7 +451,7 @@ async function handleCommand(message) {
     return true;
   }
 
-  if (sub === 'clue' || sub === 'petunjuk' || sub === 'hint') {
+  if (sub === 'clue' || sub === 'petunjuk') {
     const session = sessions.get(message.guildId);
     if (!session || session.ended) {
       await message.reply('Tidak ada ronde Family 100 yang aktif. Mulai dengan `' + prefix + 'f100`.');
@@ -479,6 +479,32 @@ async function handleCommand(message) {
       ? `🔎 Clue dipakai. Sisa jatah kamu: **${left}/${CLUE_MAX}**.`
       : `🔎 Clue dipakai. Jatah clue kamu sudah habis (${CLUE_MAX}/${CLUE_MAX}).`).catch(() => {});
     await postBoard(message.client, session, { replyTo: message, finished: session.ended === true });
+    return true;
+  }
+
+  // Hint developer: semua jawaban soal aktif dikirim ke DM (Components V2),
+  // tanpa reaksi dan tidak terlihat di channel.
+  if (sub === 'hint' || sub === 'dm' || sub === 'jawaban') {
+    const session = sessions.get(message.guildId);
+    if (!session || session.ended) {
+      await message.author?.send?.('Tidak ada ronde Family 100 yang aktif.').catch(() => {});
+      return true;
+    }
+    if (!isDeveloper(message)) {
+      await message.reply({ content: 'Skill ini khusus developer bot.', allowedMentions: { parse: [] } }).catch(() => {});
+      return true;
+    }
+    const answers = session.question.answers
+      .map((answer, index) => `**${index + 1}.** \`${answer.text}\``)
+      .join('\n');
+    const container = new ContainerBuilder()
+      .setAccentColor(0xEB459E)
+      .addTextDisplayComponents(new TextDisplayBuilder().setContent(
+        `## 🔎 Hint Family 100\n${answers}\n\n-# ${session.question.answers.length} jawaban • hanya kamu (DM)`,
+      ));
+    try {
+      await message.author.send({ components: [container], flags: MessageFlags.IsComponentsV2 });
+    } catch { /* DM tertutup */ }
     return true;
   }
 
@@ -560,6 +586,7 @@ function helpSections(prefix) {
     {
       name: '⚙️ Moderator & Developer',
       value: [
+        `\`${prefix}f100 hint\` — kirim semua jawaban ke DM (khusus developer)`,
         `\`${prefix}f100 reveal\` — tampilkan semua jawaban ${REVEAL_MS / 1000} detik lalu hilang (khusus developer)`,
         `\`${prefix}f100 stop\` — hentikan ronde (moderator/admin/developer)`,
         `\`${prefix}f100 on|off\` — aktifkan/matikan (moderator/admin/developer)`,
