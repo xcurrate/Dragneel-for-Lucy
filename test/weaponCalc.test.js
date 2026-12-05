@@ -175,3 +175,22 @@ describe('efek pasif tanpa tanda persen', () => {
     assert.equal(Math.round(result.average), 28);
   });
 });
+
+describe('autoRespond freshness', () => {
+  it('tidak mengirim calc untuk kartu lama, tapi mengirim untuk kartu baru', async () => {
+    const sent = [];
+    const old = weaponMessage();
+    old.id = 'old-card';
+    old.createdTimestamp = Date.now() - 60 * 60 * 1000;
+    old.channel = { send: async payload => { sent.push(payload); return { id: 'm-old', edit: async () => {} }; } };
+    assert.equal(await calc.autoRespond(old), false);
+    assert.equal(sent.length, 0);
+
+    const fresh = weaponMessage();
+    fresh.id = 'fresh-card';
+    fresh.createdTimestamp = Date.now();
+    fresh.channel = { send: async payload => { sent.push(payload); return { id: 'm-fresh', edit: async () => {} }; } };
+    assert.equal(await calc.autoRespond(fresh), true);
+    assert.equal(sent.length, 1);
+  });
+});
