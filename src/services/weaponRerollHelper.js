@@ -16,6 +16,12 @@ function keyOf(message) {
   return `${message?.guildId || ''}:${message?.channelId || ''}:${message?.id || ''}`;
 }
 
+function nestedComponents(raw, component) {
+  if (Array.isArray(component?.components)) return component.components;
+  if (Array.isArray(raw?.components)) return raw.components;
+  return [];
+}
+
 function componentTexts(components = [], out = []) {
   for (const raw of components || []) {
     const component = raw?.data && raw.data.type ? raw.data : raw;
@@ -24,7 +30,8 @@ function componentTexts(components = [], out = []) {
     if (component.type === 12 && Array.isArray(component.items)) {
       for (const item of component.items) if (typeof item?.description === 'string') out.push(item.description);
     }
-    if (Array.isArray(component.components)) componentTexts(component.components, out);
+    const nested = nestedComponents(raw, component);
+    if (nested.length) componentTexts(nested, out);
   }
   return out;
 }
@@ -35,7 +42,8 @@ function componentCustomIds(components = [], out = []) {
     if (!component || typeof component !== 'object') continue;
     if (typeof component.custom_id === 'string') out.push(component.custom_id);
     if (typeof component.customId === 'string') out.push(component.customId);
-    if (Array.isArray(component.components)) componentCustomIds(component.components, out);
+    const nested = nestedComponents(raw, component);
+    if (nested.length) componentCustomIds(nested, out);
   }
   return out;
 }
@@ -215,6 +223,6 @@ async function handleUpdate(message) {
 module.exports = {
   LUCY_BOT_ID, REROLL_EMOJI, UP, DOWN, EQUAL, panels,
   isRerollCard, parseRerollCard, parseBlock, buildPanelEmbed,
-  deltaEmoji, passivePercentile, componentTexts, componentCustomIds,
+  deltaEmoji, passivePercentile, componentTexts, componentCustomIds, nestedComponents,
   handleMessage, handleReaction, handleUpdate,
 };

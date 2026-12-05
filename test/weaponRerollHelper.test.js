@@ -69,19 +69,12 @@ describe('weapon reroll helper', () => {
 });
 
 describe('weapon reroll helper — komponen discord.js', () => {
-  it('mendeteksi kartu dari customId pada komponen class', () => {
-    const raw = cardMessage().components;
-    const wrapped = raw.map(container => ({
-      data: container,
-      components: (container.components || []).map(child => ({
-        data: child,
-        components: (child.components || []).map(grand => ({
-          data: grand,
-          customId: grand.custom_id,
-          components: (grand.components || []).map(leaf => ({ data: leaf, customId: leaf.custom_id })),
-        })),
-      })),
-    }));
-    assert.equal(helper.isRerollCard({ author: { id: helper.LUCY_BOT_ID }, components: wrapped }), true);
+  it('mendeteksi kartu dari komponen class (data tanpa components)', () => {
+    const classLike = component => {
+      const { components = [], ...data } = component;
+      return { data, components: components.map(classLike) };
+    };
+    const comps = cardMessage().components.map(classLike);
+    assert.equal(helper.isRerollCard({ author: { id: helper.LUCY_BOT_ID }, components: comps }), true);
   });
 });
