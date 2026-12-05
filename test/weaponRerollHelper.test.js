@@ -45,13 +45,18 @@ describe('weapon reroll helper', () => {
     const embed = helper.buildPanelEmbed(helper.parseRerollCard(cardMessage()));
     const data = embed.data;
     assert.match(data.title, /Resurrection Staff/);
-    assert.match(data.fields.find(f => f.name === 'Quality').value, /91% → 71%/);
+    const quality = data.fields.find(f => f.name === 'Quality').value;
+    assert.match(quality, /91%/);
+    assert.match(quality, /71%/);
+    assert.match(quality, /<:/, 'rank emoji dipakai');
+    assert.equal(data.fields.find(f => f.name === 'Weapon cost'), undefined);
     const breakdown = data.fields.find(f => f.name === 'Breakdown').value;
     assert.match(breakdown, /range 60–90/);
     assert.match(data.fields.find(f => f.name === 'Current passive').value, /Mana Tap/);
     const newPassive = data.fields.find(f => f.name === 'New passive').value;
     assert.match(newPassive, /Snail/);
     assert.match(newPassive, /range 5–15/);
+    assert.ok(newPassive.split('\n').filter(line => line.includes('**')).every(line => line.includes(helper.DOWN)), 'delta per pasif');
   });
 
   it('reaction 📊 membuat panel lalu update saat kartu diedit', async () => {
