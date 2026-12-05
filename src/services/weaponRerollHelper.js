@@ -2,6 +2,7 @@
 // current vs new (quality/passive) yang ikut ter-update setiap kartu diedit.
 const { EmbedBuilder } = require('discord.js');
 const passivesData = require('../data/owoPassives');
+const owo = require('../data/owoBattle');
 
 const LUCY_BOT_ID = process.env.LUCY_BOT_ID || '1438615298012872817';
 const REROLL_EMOJI = '📊';
@@ -142,6 +143,41 @@ function bestPercentile(list = []) {
   return values.length ? Math.max(...values) : null;
 }
 
+function statRange(entry) {
+  const list = entry?.qualityList;
+  if (!Array.isArray(list) || !list.length) return null;
+  const [a, b] = list[0];
+  const lo = Math.min(Number(a), Number(b));
+  const hi = Math.max(Number(a), Number(b));
+  return Number.isFinite(lo) && Number.isFinite(hi) ? [lo, hi] : null;
+}
+
+function rangeText(range) {
+  return range ? `${range[0]}–${range[1]}` : '?';
+}
+
+function valuePercentile(value, range) {
+  if (!Number.isFinite(value) || !range) return null;
+  const [lo, hi] = range;
+  if (hi === lo) return 100;
+  return Math.max(0, Math.min(100, ((value - lo) / (hi - lo)) * 100));
+}
+
+function breakdownLines(block, weapon) {
+  const lines = [];
+  const abilityRange = statRange(weapon);
+  if (block.descriptionValue != null) {
+    const percentile = valuePercentile(block.descriptionValue, abilityRange);
+    lines.push(`**Ability:** ${block.descriptionValue}% (range ${rangeText(abilityRange)}${percentile != null ? ` → ${Math.round(percentile)}%` : ''})`);
+  }
+  for (const passive of block.passives) {
+    const range = statRange(passivesData.get(passive.name));
+    const percentile = valuePercentile(passive.value, range);
+    lines.push(`${passive.emoji} **${passive.name}:** ${passive.value ?? '?'}% (range ${rangeText(range)}${percentile != null ? ` → ${Math.round(percentile)}%` : ''})`);
+  }
+  return lines.join('\n') || '-';
+}
+
 function buildPanelEmbed(card) {
   const current = card.current;
   const next = card.new;
@@ -149,6 +185,7 @@ function buildPanelEmbed(card) {
   const descriptionDelta = deltaEmoji(next.descriptionValue, current.descriptionValue);
   const passiveDelta = deltaEmoji(bestPercentile(next.passives), bestPercentile(current.passives));
   const color = qualityDelta === UP ? 0x57F287 : qualityDelta === DOWN ? 0xED4245 : 0xFEE75C;
+  const weapon = owo.findWeapon(current.name);
   return new EmbedBuilder()
     .setTitle(`**Weapon Reroll**｜${current.emoji || ''} ${current.name || 'Weapon'} (\`${current.id || '?'}\`)`)
     .setColor(color)
@@ -160,8 +197,8 @@ function buildPanelEmbed(card) {
       { name: 'Quality', value: `${qualityDelta} **${current.quality ?? '?'}% → ${next.quality ?? '?'}%**`, inline: true },
       { name: 'Weapon cost', value: `${current.cost ?? '?'} → ${next.cost ?? '?'}`, inline: true },
       { name: 'Description', value: `${descriptionDelta} ${current.descriptionValue ?? '?'}% → ${next.descriptionValue ?? '?'}%`, inline: true },
-      { name: 'Current passive', value: passiveLines(current.passives), inline: false },
-      { name: 'New passive', value: `${passiveDelta}\n${passiveLines(next.passives)}`.trim(), inline: false },
+      { name: 'Current breakdown', value: breakdownLines(current, weapon), inline: false },
+      { name: 'New breakdown', value: `${passiveDelta}\n${breakdownLines(next, weapon)}`.trim(), inline: false },
     )
     .setFooter({ text: `Weapon ID ${current.id || '?'} • ${current.wear || ''}`.trim() });
 }
@@ -224,5 +261,6 @@ module.exports = {
   LUCY_BOT_ID, REROLL_EMOJI, UP, DOWN, EQUAL, panels,
   isRerollCard, parseRerollCard, parseBlock, buildPanelEmbed,
   deltaEmoji, passivePercentile, componentTexts, componentCustomIds, nestedComponents,
+  statRange, rangeText, valuePercentile, breakdownLines,
   handleMessage, handleReaction, handleUpdate,
 };

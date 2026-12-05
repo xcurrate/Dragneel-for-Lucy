@@ -22,6 +22,9 @@ const DETAIL_PREFIX = 'weapon_detail:';
 const ACCENT = 0x3498db; // garis container biru
 const EXPIRED_ACCENT = 0x4f545c; // abu-abu gelap saat kedaluwarsa
 const EXPIRE_MS = Math.max(1, Number(process.env.WEAPON_CALC_EXPIRE_MINUTES || 15)) * 60 * 1000;
+// Hanya merespons kartu yang baru muncul; mencegah pesan calc telat untuk kartu lama
+// (mis. setelah restart, MessageUpdate pada kartu yang sudah lama tertimbun).
+const FRESH_WINDOW_MS = Math.max(1, Number(process.env.WEAPON_CALC_FRESH_MINUTES || 2)) * 60 * 1000;
 const expiryTimers = new Map(); // cardId -> timer
 
 // Ambang rank sama dengan battleEmoji: common → fabled.
@@ -489,6 +492,8 @@ async function autoRespond(message) {
   if (!message || message.author?.id !== LUCY_BOT_ID) return false;
   const card = parseWeaponCard(message);
   if (!card) return false;
+  const created = Number(message.createdTimestamp);
+  if (Number.isFinite(created) && created > 0 && Date.now() - created > FRESH_WINDOW_MS) return false;
   const cardId = card.messageId || message.id;
   const now = Date.now();
   pruneResponded(now);

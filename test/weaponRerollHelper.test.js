@@ -46,8 +46,12 @@ describe('weapon reroll helper', () => {
     const data = embed.data;
     assert.match(data.title, /Resurrection Staff/);
     assert.match(data.fields.find(f => f.name === 'Quality').value, /91% → 71%/);
-    assert.match(data.fields.find(f => f.name === 'Current passive').value, /Mana Tap/);
-    assert.match(data.fields.find(f => f.name === 'New passive').value, /Snail/);
+    const currentBreakdown = data.fields.find(f => f.name === 'Current breakdown').value;
+    assert.match(currentBreakdown, /range 60–90/);
+    assert.match(currentBreakdown, /Mana Tap/);
+    const newBreakdown = data.fields.find(f => f.name === 'New breakdown').value;
+    assert.match(newBreakdown, /Snail/);
+    assert.match(newBreakdown, /range 5–15/);
   });
 
   it('reaction 📊 membuat panel lalu update saat kartu diedit', async () => {
