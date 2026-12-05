@@ -233,3 +233,25 @@ At the start of the turn, apply <:ttether:4> **Thorn Tether** to your allies for
     assert.equal(helper.isRerollCard(message), false);
   });
 });
+
+describe('weapon reroll helper — passive tanpa %', () => {
+  it('Energize **32.6** dibaca 32.6, bukan ?%', () => {
+    const block = helper.parseBlock(`<:ebhstaff:1> **[NEW]** Briar-Heart Staff
+**ID:** \`34IP\`
+**Kualitas:** <:epic:2> 70%
+**Biaya WP:** 170 <:wp:3>
+**Deskripsi:** Di awal giliran, berikan **Thorn Tether** kepada sekutumu selama 2 giliran.
+
+<:ewgen:4> **Energize** - Pulihkan **32.6** <:wp:3>WP setelah setiap giliran
+<:renrage:5> **Enrage** - Setiap 10% HP yang hilang memberikan damage +**3.62%**`);
+    const energize = block.entries.find(entry => entry.name === 'Energize');
+    const enrage = block.entries.find(entry => entry.name === 'Enrage');
+    assert.equal(energize.value, 32.6);
+    assert.equal(energize.percent, false);
+    assert.equal(enrage.value, 3.62);
+    assert.equal(enrage.percent, true);
+    const lines = helper.passiveBreakdownLines([{ ...energize, ranges: [[20, 40]] }]);
+    assert.match(lines, /Energize:\*\* 32\.6 \(range 20–40: .*63%\)/);
+    assert.doesNotMatch(lines, /\?/);
+  });
+});

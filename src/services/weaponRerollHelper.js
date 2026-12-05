@@ -138,14 +138,16 @@ function parseBlock(text) {
     if (!match) continue;
     const entryName = match[4].trim();
     if (/^defense buff$/i.test(entryName)) continue;
-    const values = [...match[5].matchAll(/\*\*([\d.]+)(?:%\*\*|\*\*\s*%)/g)]
-      .map(value => Number(value[1]))
-      .filter(value => Number.isFinite(value));
+    const values = [...match[5].matchAll(/\*\*([\d.]+)(?:%\*\*|\*\*\s*%|\*\*)/g)]
+      .map(value => ({ value: Number(value[1]), percent: value[0].includes('%') }))
+      .filter(value => Number.isFinite(value.value));
     entries.push({
       emoji: `<${match[1] ? 'a' : ''}:${match[2]}:${match[3]}>`,
       name: entryName,
-      value: values[0] ?? null,
-      values,
+      value: values[0]?.value ?? null,
+      values: values.map(item => item.value),
+      percents: values.map(item => item.percent),
+      percent: values[0]?.percent ?? true,
     });
   }
   return { emoji, name, id, quality, wear, cost, description, descriptionValue, entries, passives: entries };
@@ -278,7 +280,7 @@ function breakdownLines(block, weapon, compareBlock) {
     (buff.values || []).forEach((value, index) => {
       const range = buff.ranges?.[index] || null;
       const compareRange = compare?.ranges?.[index] || range;
-      lines.push(statLine(buffLabelEmoji(buff, index), buffLabel(buff, index), value, range, compare?.values?.[index], compareRange));
+      lines.push(statLine(buffLabelEmoji(buff, index), buffLabel(buff, index), value, range, compare?.values?.[index], compareRange, buff.percents?.[index] !== false));
     });
   });
   return lines.join('\n') || '-';
@@ -312,7 +314,8 @@ function passiveBreakdownLines(list = [], compareList = []) {
     );
     const prefix = delta ? delta + ' ' : '';
     const percentileText = percentile != null ? `: ${battleEmoji.rankEmoji(percentile)} ${Math.round(percentile)}%` : '';
-    return `${prefix}${passive.emoji} **${passive.name}:** ${passive.value ?? '?'}% (range ${rangeText(range)}${percentileText})`;
+    const suffix = passive.percent === false ? '' : '%';
+    return `${prefix}${passive.emoji} **${passive.name}:** ${passive.value ?? '?'}${suffix} (range ${rangeText(range)}${percentileText})`;
   }).join('\n') || '-';
 }
 
