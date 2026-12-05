@@ -673,3 +673,24 @@ describe('family 100 hint developer', () => {
     }
   });
 });
+
+describe('family 100 hint otomatis', () => {
+  it('mengirim DM ke developer otomatis saat sesi dimulai', async () => {
+    const svc = require('../src/services/family100');
+    const { updateGuildSettings } = require('../src/utils/storage');
+    updateGuildSettings('guild1', s => ({ ...s, prefix: '!' }));
+    const dms = [];
+    const start = makeMessage('!f100');
+    start.client.application.owner = { id: 'dev-auto' };
+    start.client.users = { fetch: async id => ({ send: async payload => { dms.push({ id, payload }); } }) };
+    await svc.handleMessage(start);
+    assert.equal(dms.length, 1);
+    assert.equal(dms[0].id, 'dev-auto');
+    assert.ok(dms[0].payload.flags & 32768);
+    const content = dms[0].payload.components[0].toJSON().components[0].content;
+    const session = svc.sessions.get('guild1');
+    for (const answer of session.question.answers) {
+      assert.ok(content.includes('`' + answer.text + '`'));
+    }
+  });
+});
