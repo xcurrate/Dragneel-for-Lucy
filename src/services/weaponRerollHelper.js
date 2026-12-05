@@ -8,7 +8,6 @@ const animalDex = require('./animalDex');
 const dexStore = require('../utils/animalDexStorage');
 
 const LUCY_BOT_ID = process.env.LUCY_BOT_ID || '1438615298012872817';
-const WW_BOT_ID = process.env.WW_BOT_ID || '408785106942164992';
 const REROLL_EMOJI = '📊';
 const UP = '<:up:1578887891201958068>';
 const DOWN = '<:down:1578887648246894622>';
@@ -83,7 +82,7 @@ function componentEmojiTokens(components = [], out = []) {
 }
 
 function isRerollCard(message) {
-  if (!message || ![LUCY_BOT_ID, WW_BOT_ID].includes(message.author?.id)) return false;
+  if (!message || message.author?.id !== LUCY_BOT_ID) return false;
   const joined = componentTexts(message.components).join('\n');
   if (!/\*\*\s*`?\[CURRENT\]`?\s*\*\*/.test(joined) || !/\*\*\s*`?\[NEW\]`?\s*\*\*/.test(joined)) return false;
   const ids = componentCustomIds(message.components);
@@ -392,7 +391,7 @@ async function handleUpdate(message) {
 }
 
 module.exports = {
-  LUCY_BOT_ID, WW_BOT_ID, REROLL_EMOJI, UP, DOWN, EQUAL, panels,
+  LUCY_BOT_ID, REROLL_EMOJI, UP, DOWN, EQUAL, panels,
   isRerollCard, parseRerollCard, parseBlock, buildPanelEmbed,
   deltaEmoji, passivePercentile, componentTexts, componentCustomIds, nestedComponents, resolveEmoji, resolveCardEmojis,
   findButtonEmoji, componentEmojiTokens, classifyEntries, statLine, buffLabel, buffLabelEmoji,

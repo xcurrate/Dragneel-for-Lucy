@@ -819,6 +819,7 @@ Port dari `battle/` OwO. Beberapa perilaku **tidak** boleh "dirapikan" karena me
 - Belum diimplementasikan; jangan dicampur ke PR #10, buat PR terpisah.
 
 ## Weapon reroll (ww/lw)
+- **Dragneel hanya memproses kartu dari bot Lucy** (`LUCY_BOT_ID`). Kartu dari bot lain (mis. `ww`/OwO) **tidak** diproses/direaksi.
 - `ww` = owo weapon, `lw` = lucy weapon, `rr` = reroll, `p` = passive, `s` = stat.
 - Contoh: `ww rr <id> p` (reroll passive), `ww rr <id> s` (reroll stat).
 - Kartu reroll memakai `[CURRENT]`/`[NEW]` (kadang dibungkus backtick: `**\`[CURRENT]\`**`).

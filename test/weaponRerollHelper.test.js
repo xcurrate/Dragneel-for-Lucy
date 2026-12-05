@@ -146,7 +146,7 @@ describe('weapon reroll helper — format newline Lucy', () => {
   });
 });
 
-describe('weapon reroll helper — stat reroll (ww)', () => {
+describe('weapon reroll helper — stat reroll (format Lucy)', () => {
   const CURRENT = `### <:rbhstaff:1> **\`[CURRENT]\`** Briar-Heart Staff
 **ID:** \`G9WZU0\`
 **Quality:** <:rare:2> 45%
@@ -174,7 +174,7 @@ At the start of the turn, apply <:ttether:4> **Thorn Tether** to your allies for
   function statMessage() {
     return {
       id: 'stat1', guildId: 'g', channelId: 'c',
-      author: { id: helper.WW_BOT_ID },
+      author: { id: helper.LUCY_BOT_ID },
       components: [{ type: 17, components: [
         { type: 10, content: '### pa spent 100 <:weaponshard:9> Weapon Shards to reroll!' },
         { type: 10, content: CURRENT },
@@ -217,5 +217,11 @@ At the start of the turn, apply <:ttether:4> **Thorn Tether** to your allies for
     const newPassive = embed.data.fields.find(f => f.name === 'New passive').value;
     assert.match(newPassive, /Weapon Point:\*\* 26\.2% \(range 10–30 → 81%\)/);
     assert.match(embed.data.description, /100 <:weaponshard:9>/);
+  });
+
+  it('tidak memproses kartu dari bot selain Lucy', () => {
+    const message = statMessage();
+    message.author = { id: '408785106942164992' };
+    assert.equal(helper.isRerollCard(message), false);
   });
 });
