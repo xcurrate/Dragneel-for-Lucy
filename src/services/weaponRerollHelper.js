@@ -15,6 +15,24 @@ const EQUAL = '<:equal:1578887452343406633>';
 
 // `${guildId}:${channelId}:${cardId}` -> { channelId, messageId }
 const panels = new Map();
+const rerollModes = new Map();
+const MODE_TTL = 30 * 60 * 1000;
+
+function modeKey(message, weaponId) {
+  return `${message?.guildId || ''}:${message?.channelId || ''}:${String(weaponId || '').toUpperCase()}`;
+}
+
+function parseRerollCommand(content) {
+  const match = /(?:^|\s)(?:lw|lucy\s+weapon)\s+rr\s+([a-z0-9]+)\s*([sp])?\b/i.exec(String(content || ''));
+  if (!match) return null;
+  return { id: match[1].toUpperCase(), mode: (match[2] || 'p').toLowerCase() === 's' ? 'stat' : 'passive' };
+}
+
+function pruneModes(now = Date.now()) {
+  for (const [key, value] of rerollModes) {
+    if (now - value.at > MODE_TTL) rerollModes.delete(key);
+  }
+}
 
 function keyOf(message) {
   return `${message?.guildId || ''}:${message?.channelId || ''}:${message?.id || ''}`;
@@ -296,7 +314,7 @@ function passiveBreakdownLines(list = [], compareList = []) {
   }).join('\n') || '-';
 }
 
-function buildPanelEmbed(card) {
+function buildPanelEmbed(card, mode) {
   const current = card.current;
   const next = card.new;
   const qualityDelta = deltaEmoji(next.quality, current.quality);
@@ -304,12 +322,13 @@ function buildPanelEmbed(card) {
   const weapon = owo.findWeapon(current.name);
   const currentClass = classifyEntries(current, weapon);
   const nextClass = classifyEntries(next, weapon);
-  const isStat = nextClass.buffs.length > 0;
+  const isStat = mode === 'stat' || nextClass.buffs.length > 0;
+  const titleKind = isStat ? 'Stat' : (mode === 'passive' ? 'Passive' : 'Weapon');
   const weaponEmoji = current.emoji || (weapon ? battleEmoji.weaponEmoji(weapon.id, current.quality) : '');
   const currentRank = Number.isFinite(current.quality) ? battleEmoji.rankEmoji(current.quality) : '';
   const nextRank = Number.isFinite(next.quality) ? battleEmoji.rankEmoji(next.quality) : '';
   return new EmbedBuilder()
-    .setTitle(`**${isStat ? 'Stat' : 'Weapon'} Reroll**｜${weaponEmoji} ${current.name || 'Weapon'} (\`${current.id || '?'}\`)`)
+    .setTitle(`**${titleKind} Reroll**｜${weaponEmoji} ${current.name || 'Weapon'} (\`${current.id || '?'}\`)`)
     .setColor(color)
     .setDescription([
       `**Weapon Shards terpakai:** ${card.shards ?? '?'}${card.shardEmoji ? ' ' + card.shardEmoji : ''}`,
@@ -325,6 +344,12 @@ function buildPanelEmbed(card) {
 }
 
 async function handleMessage(message) {
+  pruneModes();
+  const command = parseRerollCommand(message?.content);
+  if (command && !message.author?.bot) {
+    rerollModes.set(modeKey(message, command.id), { mode: command.mode, at: Date.now() });
+    return false;
+  }
   if (!isRerollCard(message)) return false;
   try {
     const already = message.reactions?.cache?.some?.(reaction =>
@@ -349,9 +374,10 @@ async function handleReaction(reaction, user) {
     ])];
     await animalDex.mirrorEmojiTokens(tokens).catch(() => {});
     resolveCardEmojis(card);
+    const mode = rerollModes.get(modeKey(message, card.current.id))?.mode;
     const key = keyOf(message);
     const existing = panels.get(key);
-    const payload = { embeds: [buildPanelEmbed(card)], allowedMentions: { repliedUser: false } };
+    const payload = { embeds: [buildPanelEmbed(card, mode)], allowedMentions: { repliedUser: false } };
     if (existing?.messageId) {
       const panel = await message.channel?.messages?.fetch?.(existing.messageId).catch(() => null);
       if (panel?.edit) {
@@ -381,9 +407,10 @@ async function handleUpdate(message) {
     ])];
     await animalDex.mirrorEmojiTokens(tokens).catch(() => {});
     resolveCardEmojis(card);
+    const mode = rerollModes.get(modeKey(message, card.current.id))?.mode;
     const panel = await message.channel?.messages?.fetch?.(existing.messageId).catch(() => null);
     if (!panel?.edit) return false;
-    await panel.edit({ embeds: [buildPanelEmbed(card)], allowedMentions: { repliedUser: false } });
+    await panel.edit({ embeds: [buildPanelEmbed(card, mode)], allowedMentions: { repliedUser: false } });
     return true;
   } catch {
     return false;
@@ -391,7 +418,7 @@ async function handleUpdate(message) {
 }
 
 module.exports = {
-  LUCY_BOT_ID, REROLL_EMOJI, UP, DOWN, EQUAL, panels,
+  LUCY_BOT_ID, REROLL_EMOJI, UP, DOWN, EQUAL, panels, rerollModes, parseRerollCommand, modeKey,
   isRerollCard, parseRerollCard, parseBlock, buildPanelEmbed,
   deltaEmoji, passivePercentile, componentTexts, componentCustomIds, nestedComponents, resolveEmoji, resolveCardEmojis,
   findButtonEmoji, componentEmojiTokens, classifyEntries, statLine, buffLabel, buffLabelEmoji,
