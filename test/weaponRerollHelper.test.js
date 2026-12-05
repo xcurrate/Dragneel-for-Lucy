@@ -132,6 +132,14 @@ describe('weapon reroll helper — format newline Lucy', () => {
     assert.equal(embed.data.fields.find(f => f.name === 'Description'), undefined);
   });
 
+  it('command lw rr ... s/p menentukan judul', () => {
+    assert.deepEqual(helper.parseRerollCommand('lw rr 3Z7R s'), { id: '3Z7R', mode: 'stat' });
+    assert.deepEqual(helper.parseRerollCommand('lw rr 3Z7R p'), { id: '3Z7R', mode: 'passive' });
+    const card = helper.parseRerollCard(message());
+    assert.match(helper.buildPanelEmbed(card, 'stat').data.title, /Stat Reroll/);
+    assert.match(helper.buildPanelEmbed(card, 'passive').data.title, /Passive Reroll/);
+  });
+
   it('resolveCardEmojis memakai token mirror', () => {
     const dexStore = require('../src/utils/animalDexStorage');
     const original = dexStore.getEmojiToken;
