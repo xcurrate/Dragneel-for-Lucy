@@ -1,5 +1,6 @@
 const $ = id => document.getElementById(id);
 let guildId = null;
+let allGuilds = [];
 let latestLogId = 0;
 let logRows = [];
 let dashboardToken = sessionStorage.getItem('lucy-dashboard-token') || '';
@@ -14,6 +15,23 @@ function setStatus(message, bad = false) {
   $('save-status').textContent = message;
   $('save-status').style.color = bad ? '#ff7777' : '';
 }
+function populateGuildSelect(filter = '') {
+  const select = $('guild-select');
+  if (!select) return '';
+  const current = select.value;
+  const query = String(filter || '').trim().toLowerCase();
+  const matches = allGuilds.filter(guild =>
+    !query
+    || String(guild.name || '').toLowerCase().includes(query)
+    || String(guild.id || '').includes(query));
+  select.replaceChildren();
+  for (const guild of matches) select.add(new Option(guild.name, guild.id));
+  const empty = $('guild-search-empty');
+  if (empty) empty.hidden = matches.length > 0;
+  if (current && matches.some(guild => guild.id === current)) select.value = current;
+  return select.value;
+}
+
 function selectOptions(select, rows, placeholder, selected) {
   select.replaceChildren(new Option(placeholder, ''));
   for (const row of rows) select.add(new Option(row.name, row.id));
@@ -519,9 +537,18 @@ async function openDashboard(token) {
       setStatus('Bot belum tergabung di server mana pun.', true);
       return;
     }
+    allGuilds = data.guilds;
     const select = $('guild-select');
-    select.replaceChildren();
-    for (const guild of data.guilds) select.add(new Option(guild.name, guild.id));
+    populateGuildSelect();
+    const search = $('guild-search');
+    if (search) {
+      search.value = '';
+      search.oninput = () => {
+        const before = select.value;
+        const after = populateGuildSelect(search.value);
+        if (after && after !== before) loadGuild(after).catch(e => setStatus(e.message, true));
+      };
+    }
     await loadGuild(select.value);
     await loadDonation();
     select.addEventListener('change', () => loadGuild(select.value).catch(e => setStatus(e.message, true)));
@@ -564,3 +591,62 @@ $('message-debug-download-txt').addEventListener('click', () => downloadMessageD
 $('message-debug-clear').addEventListener('click', () => clearMessageDebug().catch(error => messageDebugStatus(error.message, true)));
 $('family100-scope').addEventListener('change', () => loadFamily100Board());
 boot();
+
+
+// Sidebar: hamburger toggle (collapse di desktop, drawer di mobile).
+const sidebarToggle = $('sidebar-toggle');
+const sidebarOverlay = $('sidebar-overlay');
+const shellEl = document.querySelector('.shell');
+const mobileSidebar = window.matchMedia('(max-width: 900px)');
+
+function syncSidebarA11y() {
+  if (!sidebarToggle || !shellEl) return;
+  const expanded = mobileSidebar.matches
+    ? shellEl.classList.contains('sidebar-open')
+    : !shellEl.classList.contains('sidebar-collapsed');
+  sidebarToggle.setAttribute('aria-expanded', String(Boolean(expanded)));
+}
+
+function applySidebarState() {
+  if (!shellEl) return;
+  if (mobileSidebar.matches) {
+    shellEl.classList.remove('sidebar-collapsed');
+  } else {
+    shellEl.classList.remove('sidebar-open');
+    if (sidebarOverlay) sidebarOverlay.hidden = true;
+    let collapsed = false;
+    try { collapsed = localStorage.getItem('lucy-sidebar-collapsed') === '1'; } catch { collapsed = false; }
+    shellEl.classList.toggle('sidebar-collapsed', collapsed);
+  }
+  syncSidebarA11y();
+}
+
+if (sidebarToggle) {
+  sidebarToggle.addEventListener('click', () => {
+    if (mobileSidebar.matches) {
+      const open = shellEl.classList.toggle('sidebar-open');
+      if (sidebarOverlay) sidebarOverlay.hidden = !open;
+    } else {
+      const collapsed = shellEl.classList.toggle('sidebar-collapsed');
+      try { localStorage.setItem('lucy-sidebar-collapsed', collapsed ? '1' : '0'); } catch { /* ignore */ }
+    }
+    syncSidebarA11y();
+  });
+}
+if (sidebarOverlay) {
+  sidebarOverlay.addEventListener('click', () => {
+    shellEl?.classList.remove('sidebar-open');
+    sidebarOverlay.hidden = true;
+    syncSidebarA11y();
+  });
+}
+document.querySelectorAll('.sidebar .nav').forEach(link => {
+  link.addEventListener('click', () => {
+    if (!mobileSidebar.matches) return;
+    shellEl?.classList.remove('sidebar-open');
+    if (sidebarOverlay) sidebarOverlay.hidden = true;
+    syncSidebarA11y();
+  });
+});
+mobileSidebar.addEventListener?.('change', applySidebarState);
+applySidebarState();

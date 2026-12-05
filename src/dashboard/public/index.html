@@ -25,9 +25,13 @@
       <a class="nav" href="#logs">▤ <span>System Logs</span></a>
       <div class="sidebar-bottom"><span class="live-dot"></span> Local runtime monitor <span class="muted">●</span></div>
     </aside>
+    <div id="sidebar-overlay" class="sidebar-overlay" hidden></div>
     <main class="main">
       <header class="topbar">
-        <div><div class="eyebrow">LOCAL DEVELOPER / ADMINISTRATION</div><h1>Control dashboard</h1></div>
+        <div class="topbar-left">
+          <button id="sidebar-toggle" class="hamburger" type="button" aria-label="Buka atau tutup menu" aria-expanded="true">☰</button>
+          <div><div class="eyebrow">LOCAL DEVELOPER / ADMINISTRATION</div><h1>Control dashboard</h1></div>
+        </div>
         <div class="user-area"><span id="user-name">Developer lokal</span></div>
       </header>
       <section id="token-view" class="login-card">
@@ -44,7 +48,10 @@
       <div id="app-view" class="hidden">
         <section id="overview" class="overview-grid">
           <div class="welcome"><div class="eyebrow">OVERVIEW</div><h2>Semua kontrol, satu dashboard.</h2><p>Pilih server untuk mengelola fitur Lucy. Perubahan disimpan ke konfigurasi server.</p>
+            <label for="guild-search">CARI SERVER</label>
+            <input id="guild-search" type="search" placeholder="Cari nama atau ID server…" autocomplete="off">
             <label for="guild-select">SERVER DISCORD</label><select id="guild-select"></select>
+            <small id="guild-search-empty" class="muted" hidden>Tidak ada server yang cocok.</small>
           </div>
           <div class="stat-card"><span class="stat-icon">🐉</span><span class="stat-label">BOSS TRACKER</span><strong id="boss-state">—</strong><small id="boss-detail">Status fitur</small></div>
           <div class="stat-card"><span class="stat-icon">🧵</span><span class="stat-label">AUTO THREAD REP</span><strong id="rep-state">—</strong><small id="rep-detail">Status otomatisasi</small></div>
