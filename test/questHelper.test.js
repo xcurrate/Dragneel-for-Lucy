@@ -119,7 +119,7 @@ test('cookie sukses dari balasan Lucy menambah progres target', async () => {
   store.upsertCard('guild-1', 'quest-channel', OWNER, 'msg-1', [{
     type: 'cookie', text: 'terima cookie dari 2 teman', target: 2, progress: 0, command: `lucy cookie ${OWNER}`,
   }]);
-  const message = lucyHelp(`**<a:cookieeat:1525252081932435536> | <@${HELPER}>**! Kamu dapat cookie dari **<@${OWNER}>**! *nom nom nom c:<*`);
+  const message = lucyHelp(`**<a:cookieeat:1525252081932435536> | <@${OWNER}>**! Kamu dapat cookie dari **<@${HELPER}>**! *nom nom nom c:<*`);
   assert.equal(await helper.handleMessage(message), true);
   assert.equal(store.getGuild('guild-1').quests[OWNER].quests[0].progress, 1);
 });
@@ -295,4 +295,18 @@ test('quest selesai tidak muncul lagi walau kartu lama masih incomplete', () => 
   const tomorrow = Date.now() + 24 * 60 * 60 * 1000;
   store.upsertCard('guild-2', 'quest-2', OWNER, 'msg-2', [{ ...quest, progress: 1 }], tomorrow);
   assert.equal(store.allQuests('guild-2', 'quest-2').length, 1);
+});
+
+
+test('cookie English "You got a cookie from" terbaca', async () => {
+  store.setChannel('guild-1', 'quest-channel');
+  const RECEIVER = '1324249950460186715';
+  const GIVER = '524978440143896596';
+  store.upsertCard('guild-1', 'quest-channel', RECEIVER, 'msg-cookie', [{
+    type: 'cookie', text: 'terima cookie dari 2 teman', target: 2, progress: 0, command: `lucy cookie ${RECEIVER}`,
+  }]);
+  const message = lucyHelp(`**<a:cookieeat:1525252081932435536> | <@${RECEIVER}>**! You got a cookie from **<@${GIVER}>**! *nom nom nom c:<*`);
+  assert.equal(await helper.handleMessage(message), true);
+  assert.equal(store.getGuild('guild-1').quests[RECEIVER].quests[0].progress, 1);
+  assert.equal(store.leaderboard('guild-1')[0].userId, GIVER);
 });
