@@ -63,10 +63,17 @@ describe('petTracker parse', () => {
   });
 
   it('memakai rank Fanny dari database dex, bukan awalan huruf f', () => {
-    const finds = tracker.parseFoundList('<:fanny:1578081855880568842>');
-    assert.equal(finds[0].petName, 'Fanny');
-    assert.equal(finds[0].rank, 'cpatreon');
-    assert.equal(tracker.rankFromName('fanny'), 'cpatreon');
+    const dexStore = require('../src/utils/animalDexStorage');
+    const original = dexStore.resolveAnimal;
+    dexStore.resolveAnimal = name => (String(name).toLowerCase() === 'fanny' ? { rank: 'cpatreon' } : original.call(dexStore, name));
+    try {
+      const finds = tracker.parseFoundList('<:fanny:1578081855880568842>');
+      assert.equal(finds[0].petName, 'Fanny');
+      assert.equal(finds[0].rank, 'cpatreon');
+      assert.equal(tracker.rankFromName('fanny'), 'cpatreon');
+    } finally {
+      dexStore.resolveAnimal = original;
+    }
   });
 
   it('nama pet baru yang belum ada di dex tidak ditebak sebagai fabled', () => {
