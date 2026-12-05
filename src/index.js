@@ -16,6 +16,7 @@ const { startDashboard } = require('./dashboard/server');
 const lucyCounter = require('./services/lucyCounter');
 const family100 = require('./services/family100');
 const nameHistory = require('./utils/nameHistoryStorage');
+const weaponRerollHelper = require('./services/weaponRerollHelper');
 const mathRace = require('./services/mathRace');
 const lucyReminder = require('./services/lucyReminder');
 const bossRewards = require('./services/bossRewardNotifications');
@@ -143,6 +144,7 @@ client.on(Events.UserUpdate, (oldUser, newUser) => {
 client.on(Events.MessageCreate, async message => {
   messageDebug.handleCreate(message).catch(e => console.error('[MessageDebug] create:', e));
   try { nameHistory.recordMessage(message); } catch (e) { console.error('[NameHistory]', e.message); }
+  weaponRerollHelper.handleMessage(message).catch(e => console.error('[WeaponRerollHelper] create:', e));
   autoDelete.handleMessage(message).catch(e => console.error('[AutoDelete]', e));
   crateReact.autoReact(message).catch(e => console.error('[CrateReact]', e));
   petTracker.handleMessage(message).catch(e => console.error('[PetTracker]', e));
@@ -200,6 +202,8 @@ client.on(Events.MessageReactionAdd, async (reaction, user) => {
     try { await minesHint.handleReaction(reaction, user); }
     catch (e) { console.error('[MinesHint] reaction:', e); }
   }
+  try { await weaponRerollHelper.handleReaction(reaction, user); }
+  catch (e) { console.error('[WeaponRerollHelper] reaction:', e); }
 });
 client.on(Events.MessageUpdate, async (oldMessage, message) => {
   try {
@@ -216,6 +220,7 @@ client.on(Events.MessageUpdate, async (oldMessage, message) => {
     crateReact.autoReact(message).catch(e => console.error('[CrateReact] update:', e));
     petTracker.handleMessage(message).catch(e => console.error('[PetTracker] update:', e));
     questHelper.handleUpdate(message).catch(e => console.error('[QuestHelper] update:', e));
+    weaponRerollHelper.handleUpdate(message).catch(e => console.error('[WeaponRerollHelper] update:', e));
   } catch (e) { console.error('[MessageUpdate]', e.message); }
 });
 client.on(Events.MessageDelete, async message => {
