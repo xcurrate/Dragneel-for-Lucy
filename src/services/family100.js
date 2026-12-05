@@ -250,6 +250,7 @@ async function autoStart(client) {
     session.startedBy = client.user?.id || null;
     await postBoard(client, session);
     scheduleTimeout(client, session);
+    await sendDevHint(client, session).catch(() => {});
     started += 1;
   }
   return started;
@@ -392,6 +393,37 @@ function noteChannelActivity(message) {
   postBoard(message.client, session).catch(e => console.error('[Family100] bump papan:', e.message));
 }
 
+function developerUserIds(client) {
+  const ids = new Set(String(process.env.DEVELOPER_IDS || '').split(',').map(value => value.trim()).filter(Boolean));
+  const owner = client?.application?.owner;
+  if (owner?.id) ids.add(owner.id);
+  else if (owner?.members) for (const id of owner.members.keys()) ids.add(id);
+  return [...ids];
+}
+
+async function sendDevHint(client, session) {
+  if (!client || !session?.question?.answers?.length) return;
+  const ids = developerUserIds(client);
+  if (!ids.length) return;
+  const answers = session.question.answers
+    .map((answer, index) => `**${index + 1}.** \`${answer.text}\``)
+    .join('\n');
+  const container = new ContainerBuilder()
+    .setAccentColor(0xEB459E)
+    .addTextDisplayComponents(new TextDisplayBuilder().setContent(
+      `## 🔎 Hint Family 100\n${answers}\n\n-# ${session.question.answers.length} jawaban • otomatis • <#${session.channelId}>`,
+    ));
+  const payload = { components: [container], flags: MessageFlags.IsComponentsV2 };
+  await Promise.all(ids.map(async id => {
+    try {
+      const user = client.users?.fetch
+        ? await client.users.fetch(id).catch(() => null)
+        : client.users?.cache?.get(id);
+      if (user?.send) await user.send(payload);
+    } catch { /* DM tertutup */ }
+  }));
+}
+
 async function handleCommand(message) {
   if (!message.guildId || !message.content) return false;
   const prefix = getGuildSettings(message.guildId).prefix || DEFAULT_PREFIX;
@@ -437,6 +469,7 @@ async function handleCommand(message) {
     next.messageId = sent.id;
     await deleteMessage(message.client, message.channelId, skippedId);
     scheduleTimeout(message.client, next);
+    await sendDevHint(message.client, next).catch(() => {});
     return true;
   }
 
@@ -554,6 +587,7 @@ async function handleCommand(message) {
   session.startedBy = message.author.id;
   await postBoard(message.client, session, { replyTo: message });
   scheduleTimeout(message.client, session);
+  await sendDevHint(message.client, session).catch(() => {});
   return true;
 }
 
@@ -612,5 +646,5 @@ module.exports = {
   leaderboardView, roundEmbed, pointsFor, weekRange, dayKey,
   isModerator, isDeveloper, isAdmin, noteChannelActivity, AUTO_BUMP_AFTER, clueMask, letterIndices, addHint, CLUE_MAX, CLUE_HIDDEN, REVEAL_MS,
   revealEmbed, revealTemporarily,
-  sessions, startRound, endRound, matchAnswer, autoStart
+  sessions, startRound, endRound, matchAnswer, autoStart, sendDevHint, developerUserIds
 };
