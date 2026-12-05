@@ -1,8 +1,22 @@
 {
-  "generatedAt": "2026-12-01T19:05:22.058Z",
+  "generatedAt": "2026-12-05T07:05:02.465Z",
   "source": "animal-dex.db (2026-12-01)",
-  "count": 242,
+  "count": 304,
   "animals": [
+    {
+      "key": "2026march miku",
+      "name": "2026march_miku",
+      "rank": "special",
+      "emojiName": "2026march_miku",
+      "stats": {
+        "hp": 5,
+        "attack": 1,
+        "protection": 9,
+        "wisdom": 1,
+        "magic": 1,
+        "mr": 3
+      }
+    },
     {
       "key": "2026march_miku",
       "name": "2026march_miku",
@@ -15,6 +29,62 @@
         "wisdom": 1,
         "magic": 1,
         "mr": 3
+      }
+    },
+    {
+      "key": "2026nov kitsune",
+      "name": "2026nov_kitsune",
+      "rank": "special",
+      "emojiName": "2026nov_kitsune",
+      "stats": {
+        "hp": 3,
+        "attack": 1,
+        "protection": 2,
+        "wisdom": 1,
+        "magic": 10,
+        "mr": 3
+      }
+    },
+    {
+      "key": "2026nov leon",
+      "name": "2026nov_leon",
+      "rank": "special",
+      "emojiName": "2026nov_leon",
+      "stats": {
+        "hp": 3,
+        "attack": 8,
+        "protection": 2,
+        "wisdom": 5,
+        "magic": 1,
+        "mr": 1
+      }
+    },
+    {
+      "key": "2026nov lumi",
+      "name": "2026nov_lumi",
+      "rank": "special",
+      "emojiName": "2026nov_lumi",
+      "stats": {
+        "hp": 5,
+        "attack": 1,
+        "protection": 2,
+        "wisdom": 1,
+        "magic": 7,
+        "mr": 4
+      }
+    },
+    {
+      "key": "2026nov pooh",
+      "name": "2026nov_pooh",
+      "rank": "special",
+      "emojiName": "2026nov_pooh",
+      "stats": {
+        "hp": 6,
+        "attack": 2,
+        "protection": 5,
+        "wisdom": 1,
+        "magic": 2,
+        "mr": 4
       }
     },
     {
@@ -74,6 +144,48 @@
       }
     },
     {
+      "key": "2026octo pumpkinbat",
+      "name": "2026octo_pumpkinbat",
+      "rank": "special",
+      "emojiName": "2026octo_pumpkinbat",
+      "stats": {
+        "hp": 1,
+        "attack": 0,
+        "protection": 1,
+        "wisdom": 6,
+        "magic": 13,
+        "mr": 1
+      }
+    },
+    {
+      "key": "2026octo pumpkincat",
+      "name": "2026octo_pumpkincat",
+      "rank": "special",
+      "emojiName": "2026octo_pumpkincat",
+      "stats": {
+        "hp": 11,
+        "attack": 1,
+        "protection": 5,
+        "wisdom": 5,
+        "magic": 0,
+        "mr": 0
+      }
+    },
+    {
+      "key": "2026octo thering",
+      "name": "2026octo_thering",
+      "rank": "special",
+      "emojiName": "2026octo_thering",
+      "stats": {
+        "hp": 0,
+        "attack": 13,
+        "protection": 0,
+        "wisdom": 2,
+        "magic": 5,
+        "mr": 2
+      }
+    },
+    {
       "key": "2026octo_pumpkinbat",
       "name": "2026octo_pumpkinbat",
       "rank": "special",
@@ -113,244 +225,6 @@
         "wisdom": 2,
         "magic": 5,
         "mr": 2
-      }
-    },
-    {
-      "key": "baby_chick",
-      "name": "Chick",
-      "rank": "uncommon",
-      "emojiName": null,
-      "stats": {
-        "hp": 3,
-        "attack": 2,
-        "protection": 3,
-        "wisdom": 3,
-        "magic": 3,
-        "mr": 2
-      }
-    },
-    {
-      "key": "bee",
-      "name": "Bee",
-      "rank": "common",
-      "emojiName": null,
-      "stats": {
-        "hp": 1,
-        "attack": 5,
-        "protection": 2,
-        "wisdom": 3,
-        "magic": 3,
-        "mr": 1
-      }
-    },
-    {
-      "key": "beetle",
-      "name": "Beetle",
-      "rank": "common",
-      "emojiName": null,
-      "stats": {
-        "hp": 4,
-        "attack": 2,
-        "protection": 2,
-        "wisdom": 3,
-        "magic": 2,
-        "mr": 2
-      }
-    },
-    {
-      "key": "bug",
-      "name": "Bug",
-      "rank": "common",
-      "emojiName": null,
-      "stats": {
-        "hp": 3,
-        "attack": 2,
-        "protection": 2,
-        "wisdom": 4,
-        "magic": 2,
-        "mr": 2
-      }
-    },
-    {
-      "key": "cow2",
-      "name": "Cow",
-      "rank": "rare",
-      "emojiName": null,
-      "stats": {
-        "hp": 5,
-        "attack": 4,
-        "protection": 3,
-        "wisdom": 1,
-        "magic": 1,
-        "mr": 3
-      }
-    },
-    {
-      "key": "dove",
-      "name": "Bird",
-      "rank": "mythic",
-      "emojiName": null,
-      "stats": {
-        "hp": 4,
-        "attack": 4,
-        "protection": 4,
-        "wisdom": 2,
-        "magic": 1,
-        "mr": 4
-      }
-    },
-    {
-      "key": "dragon",
-      "name": "Dragon",
-      "rank": "mythic",
-      "emojiName": null,
-      "stats": {
-        "hp": 4,
-        "attack": 8,
-        "protection": 1,
-        "wisdom": 3,
-        "magic": 1,
-        "mr": 2
-      }
-    },
-    {
-      "key": "elephant",
-      "name": "Elephant",
-      "rank": "epic",
-      "emojiName": null,
-      "stats": {
-        "hp": 5,
-        "attack": 5,
-        "protection": 3,
-        "wisdom": 1,
-        "magic": 1,
-        "mr": 3
-      }
-    },
-    {
-      "key": "ghost",
-      "name": "Monster",
-      "rank": "mythic",
-      "emojiName": null,
-      "stats": {
-        "hp": 2,
-        "attack": 2,
-        "protection": 8,
-        "wisdom": 3,
-        "magic": 3,
-        "mr": 1
-      }
-    },
-    {
-      "key": "pig2",
-      "name": "Pig",
-      "rank": "rare",
-      "emojiName": null,
-      "stats": {
-        "hp": 4,
-        "attack": 2,
-        "protection": 3,
-        "wisdom": 2,
-        "magic": 2,
-        "mr": 4
-      }
-    },
-    {
-      "key": "rabbit2",
-      "name": "Rabbit",
-      "rank": "uncommon",
-      "emojiName": null,
-      "stats": {
-        "hp": 3,
-        "attack": 4,
-        "protection": 2,
-        "wisdom": 3,
-        "magic": 2,
-        "mr": 2
-      }
-    },
-    {
-      "key": "sheep",
-      "name": "Sheep",
-      "rank": "rare",
-      "emojiName": null,
-      "stats": {
-        "hp": 5,
-        "attack": 2,
-        "protection": 2,
-        "wisdom": 3,
-        "magic": 1,
-        "mr": 4
-      }
-    },
-    {
-      "key": "snail",
-      "name": "Snail",
-      "rank": "common",
-      "emojiName": null,
-      "stats": {
-        "hp": 8,
-        "attack": 1,
-        "protection": 2,
-        "wisdom": 3,
-        "magic": 5,
-        "mr": 1
-      }
-    },
-    {
-      "key": "snowman2",
-      "name": "Snowman2",
-      "rank": "mythic",
-      "emojiName": null,
-      "stats": {
-        "hp": 3,
-        "attack": 2,
-        "protection": 1,
-        "wisdom": 8,
-        "magic": 3,
-        "mr": 2
-      }
-    },
-    {
-      "key": "tiger2",
-      "name": "Tiger",
-      "rank": "epic",
-      "emojiName": null,
-      "stats": {
-        "hp": 4,
-        "attack": 6,
-        "protection": 2,
-        "wisdom": 1,
-        "magic": 3,
-        "mr": 2
-      }
-    },
-    {
-      "key": "unicorn",
-      "name": "Unicorn",
-      "rank": "mythic",
-      "emojiName": null,
-      "stats": {
-        "hp": 2,
-        "attack": 1,
-        "protection": 2,
-        "wisdom": 6,
-        "magic": 6,
-        "mr": 2
-      }
-    },
-    {
-      "key": "whale",
-      "name": "Whale",
-      "rank": "epic",
-      "emojiName": null,
-      "stats": {
-        "hp": 7,
-        "attack": 1,
-        "protection": 3,
-        "wisdom": 1,
-        "magic": 2,
-        "mr": 4
       }
     },
     {
@@ -396,6 +270,20 @@
       }
     },
     {
+      "key": "alpha wolf",
+      "name": "Alpha_wolf",
+      "rank": "cpatreon",
+      "emojiName": "alpha_wolf",
+      "stats": {
+        "hp": 10,
+        "attack": 0,
+        "protection": 2,
+        "wisdom": 8,
+        "magic": 0,
+        "mr": 2
+      }
+    },
+    {
       "key": "alpha_wolf",
       "name": "Alpha_wolf",
       "rank": "cpatreon",
@@ -407,6 +295,20 @@
         "wisdom": 8,
         "magic": 0,
         "mr": 2
+      }
+    },
+    {
+      "key": "alya",
+      "name": "Alya",
+      "rank": "cpatreon",
+      "emojiName": "alya",
+      "stats": {
+        "hp": 12,
+        "attack": 1,
+        "protection": 3,
+        "wisdom": 2,
+        "magic": 1,
+        "mr": 3
       }
     },
     {
@@ -435,6 +337,20 @@
         "wisdom": 5,
         "magic": 2,
         "mr": 2
+      }
+    },
+    {
+      "key": "angela",
+      "name": "Angela",
+      "rank": "cpatreon",
+      "emojiName": "angela",
+      "stats": {
+        "hp": 10,
+        "attack": 0,
+        "protection": 6,
+        "wisdom": 0,
+        "magic": 0,
+        "mr": 6
       }
     },
     {
@@ -482,7 +398,7 @@
     {
       "key": "astraea",
       "name": "Astraea",
-      "rank": "celestiallegends",
+      "rank": "Celestial Legends",
       "emojiName": "astraea",
       "stats": {
         "hp": 2,
@@ -510,7 +426,7 @@
     {
       "key": "aurelius",
       "name": "Aurelius",
-      "rank": "celestiallegends",
+      "rank": "Celestial Legends",
       "emojiName": "aurelius",
       "stats": {
         "hp": 7,
@@ -536,6 +452,34 @@
       }
     },
     {
+      "key": "baby chick chick",
+      "name": ":baby_chick: chick",
+      "rank": "uncommon",
+      "emojiName": "baby chick chick",
+      "stats": {
+        "hp": 3,
+        "attack": 2,
+        "protection": 3,
+        "wisdom": 3,
+        "magic": 3,
+        "mr": 2
+      }
+    },
+    {
+      "key": "baby_chick",
+      "name": "Chick",
+      "rank": "uncommon",
+      "emojiName": null,
+      "stats": {
+        "hp": 3,
+        "attack": 2,
+        "protection": 3,
+        "wisdom": 3,
+        "magic": 3,
+        "mr": 2
+      }
+    },
+    {
       "key": "baphovier",
       "name": "Baphovier",
       "rank": "cpatreon",
@@ -552,7 +496,7 @@
     {
       "key": "bdino",
       "name": "Bdino",
-      "rank": "botrank",
+      "rank": "bot",
       "emojiName": "bdino",
       "stats": {
         "hp": 13,
@@ -564,9 +508,65 @@
       }
     },
     {
+      "key": "bee",
+      "name": "Bee",
+      "rank": "common",
+      "emojiName": null,
+      "stats": {
+        "hp": 1,
+        "attack": 5,
+        "protection": 2,
+        "wisdom": 3,
+        "magic": 3,
+        "mr": 1
+      }
+    },
+    {
+      "key": "bee bee",
+      "name": ":bee: bee",
+      "rank": "common",
+      "emojiName": "bee bee",
+      "stats": {
+        "hp": 1,
+        "attack": 5,
+        "protection": 2,
+        "wisdom": 3,
+        "magic": 3,
+        "mr": 1
+      }
+    },
+    {
+      "key": "beetle",
+      "name": "Beetle",
+      "rank": "common",
+      "emojiName": null,
+      "stats": {
+        "hp": 4,
+        "attack": 2,
+        "protection": 2,
+        "wisdom": 3,
+        "magic": 2,
+        "mr": 2
+      }
+    },
+    {
+      "key": "beetle beetle",
+      "name": ":beetle: beetle",
+      "rank": "common",
+      "emojiName": "beetle beetle",
+      "stats": {
+        "hp": 4,
+        "attack": 2,
+        "protection": 2,
+        "wisdom": 3,
+        "magic": 2,
+        "mr": 2
+      }
+    },
+    {
       "key": "beru",
       "name": "Beru",
-      "rank": "shadowmonarch",
+      "rank": "Shadow Monarch",
       "emojiName": "beru",
       "stats": {
         "hp": 2,
@@ -580,7 +580,7 @@
     {
       "key": "bgiraff",
       "name": "Bgiraff",
-      "rank": "botrank",
+      "rank": "bot",
       "emojiName": "bgiraff",
       "stats": {
         "hp": 12,
@@ -594,7 +594,7 @@
     {
       "key": "bhedge",
       "name": "Bhedge",
-      "rank": "botrank",
+      "rank": "bot",
       "emojiName": "bhedge",
       "stats": {
         "hp": 7,
@@ -622,7 +622,7 @@
     {
       "key": "blob",
       "name": "Blob",
-      "rank": "botrank",
+      "rank": "bot",
       "emojiName": "blob",
       "stats": {
         "hp": 14,
@@ -631,6 +631,20 @@
         "wisdom": 1,
         "magic": 0,
         "mr": 3
+      }
+    },
+    {
+      "key": "broly ssl",
+      "name": "Broly_ssl",
+      "rank": "cpatreon",
+      "emojiName": "broly_ssl",
+      "stats": {
+        "hp": 4,
+        "attack": 10,
+        "protection": 3,
+        "wisdom": 3,
+        "magic": 1,
+        "mr": 1
       }
     },
     {
@@ -650,7 +664,7 @@
     {
       "key": "bsloth",
       "name": "Bsloth",
-      "rank": "botrank",
+      "rank": "bot",
       "emojiName": "bsloth",
       "stats": {
         "hp": 9,
@@ -658,6 +672,34 @@
         "protection": 2,
         "wisdom": 8,
         "magic": 0,
+        "mr": 2
+      }
+    },
+    {
+      "key": "bug",
+      "name": "Bug",
+      "rank": "common",
+      "emojiName": null,
+      "stats": {
+        "hp": 3,
+        "attack": 2,
+        "protection": 2,
+        "wisdom": 4,
+        "magic": 2,
+        "mr": 2
+      }
+    },
+    {
+      "key": "bug bug",
+      "name": ":bug: bug",
+      "rank": "common",
+      "emojiName": "bug bug",
+      "stats": {
+        "hp": 3,
+        "attack": 2,
+        "protection": 2,
+        "wisdom": 4,
+        "magic": 2,
         "mr": 2
       }
     },
@@ -701,6 +743,20 @@
         "wisdom": 2,
         "magic": 1,
         "mr": 2
+      }
+    },
+    {
+      "key": "chrollo",
+      "name": "Chrollo",
+      "rank": "cpatreon",
+      "emojiName": "chrollo",
+      "stats": {
+        "hp": 0,
+        "attack": 0,
+        "protection": 0,
+        "wisdom": 2,
+        "magic": 20,
+        "mr": 0
       }
     },
     {
@@ -757,6 +813,34 @@
         "wisdom": 3,
         "magic": 6,
         "mr": 2
+      }
+    },
+    {
+      "key": "cow2",
+      "name": "Cow",
+      "rank": "rare",
+      "emojiName": null,
+      "stats": {
+        "hp": 5,
+        "attack": 4,
+        "protection": 3,
+        "wisdom": 1,
+        "magic": 1,
+        "mr": 3
+      }
+    },
+    {
+      "key": "cow2 cow",
+      "name": ":cow2: cow",
+      "rank": "rare",
+      "emojiName": "cow2 cow",
+      "stats": {
+        "hp": 5,
+        "attack": 4,
+        "protection": 3,
+        "wisdom": 1,
+        "magic": 1,
+        "mr": 3
       }
     },
     {
@@ -900,6 +984,48 @@
       }
     },
     {
+      "key": "dove",
+      "name": "Bird",
+      "rank": "mythic",
+      "emojiName": null,
+      "stats": {
+        "hp": 4,
+        "attack": 4,
+        "protection": 4,
+        "wisdom": 2,
+        "magic": 1,
+        "mr": 4
+      }
+    },
+    {
+      "key": "dove bird",
+      "name": ":dove: bird",
+      "rank": "mythical",
+      "emojiName": "dove bird",
+      "stats": {
+        "hp": 4,
+        "attack": 4,
+        "protection": 4,
+        "wisdom": 2,
+        "magic": 1,
+        "mr": 4
+      }
+    },
+    {
+      "key": "dowan ha",
+      "name": "Dowan_ha",
+      "rank": "cpatreon",
+      "emojiName": "dowan_ha",
+      "stats": {
+        "hp": 13,
+        "attack": 0,
+        "protection": 2,
+        "wisdom": 4,
+        "magic": 0,
+        "mr": 2
+      }
+    },
+    {
       "key": "dowan_ha",
       "name": "Dowan_ha",
       "rank": "cpatreon",
@@ -914,6 +1040,48 @@
       }
     },
     {
+      "key": "dragon",
+      "name": "Dragon",
+      "rank": "mythic",
+      "emojiName": null,
+      "stats": {
+        "hp": 4,
+        "attack": 8,
+        "protection": 1,
+        "wisdom": 3,
+        "magic": 1,
+        "mr": 2
+      }
+    },
+    {
+      "key": "dragon dragon",
+      "name": ":dragon: dragon",
+      "rank": "mythical",
+      "emojiName": "dragon dragon",
+      "stats": {
+        "hp": 4,
+        "attack": 8,
+        "protection": 1,
+        "wisdom": 3,
+        "magic": 1,
+        "mr": 2
+      }
+    },
+    {
+      "key": "dtank",
+      "name": "Dtank",
+      "rank": "cpatreon",
+      "emojiName": "dtank",
+      "stats": {
+        "hp": 5,
+        "attack": 0,
+        "protection": 8,
+        "wisdom": 1,
+        "magic": 0,
+        "mr": 8
+      }
+    },
+    {
       "key": "dustinessfordlalatina",
       "name": "Dustinessfordlalatina",
       "rank": "cpatreon",
@@ -925,6 +1093,20 @@
         "wisdom": 2,
         "magic": 0,
         "mr": 7
+      }
+    },
+    {
+      "key": "dyno ndut",
+      "name": "Dyno_ndut",
+      "rank": "cpatreon",
+      "emojiName": "dyno_ndut",
+      "stats": {
+        "hp": 5,
+        "attack": 8,
+        "protection": 2,
+        "wisdom": 2,
+        "magic": 1,
+        "mr": 3
       }
     },
     {
@@ -967,6 +1149,34 @@
         "wisdom": 2,
         "magic": 15,
         "mr": 1
+      }
+    },
+    {
+      "key": "elephant",
+      "name": "Elephant",
+      "rank": "epic",
+      "emojiName": null,
+      "stats": {
+        "hp": 5,
+        "attack": 5,
+        "protection": 3,
+        "wisdom": 1,
+        "magic": 1,
+        "mr": 3
+      }
+    },
+    {
+      "key": "elephant elephant",
+      "name": ":elephant: elephant",
+      "rank": "epic",
+      "emojiName": "elephant elephant",
+      "stats": {
+        "hp": 5,
+        "attack": 5,
+        "protection": 3,
+        "wisdom": 1,
+        "magic": 1,
+        "mr": 3
       }
     },
     {
@@ -1068,6 +1278,20 @@
       }
     },
     {
+      "key": "elyra syth",
+      "name": "Elyra_syth",
+      "rank": "cpatreon",
+      "emojiName": "elyra_syth",
+      "stats": {
+        "hp": 19,
+        "attack": 0,
+        "protection": 1,
+        "wisdom": 2,
+        "magic": 0,
+        "mr": 0
+      }
+    },
+    {
       "key": "elyra_syth",
       "name": "Elyra_syth",
       "rank": "cpatreon",
@@ -1077,6 +1301,20 @@
         "attack": 0,
         "protection": 1,
         "wisdom": 2,
+        "magic": 0,
+        "mr": 0
+      }
+    },
+    {
+      "key": "elyris sakuya",
+      "name": "Elyris_sakuya",
+      "rank": "cpatreon",
+      "emojiName": "elyris_sakuya",
+      "stats": {
+        "hp": 19,
+        "attack": 0,
+        "protection": 3,
+        "wisdom": 0,
         "magic": 0,
         "mr": 0
       }
@@ -1093,6 +1331,20 @@
         "wisdom": 0,
         "magic": 0,
         "mr": 0
+      }
+    },
+    {
+      "key": "fanny",
+      "name": "Fanny",
+      "rank": "cpatreon",
+      "emojiName": "fanny",
+      "stats": {
+        "hp": 17,
+        "attack": 0,
+        "protection": 2,
+        "wisdom": 1,
+        "magic": 0,
+        "mr": 2
       }
     },
     {
@@ -1264,6 +1516,62 @@
       }
     },
     {
+      "key": "gflamingo",
+      "name": "Gflamingo",
+      "rank": "distorted",
+      "emojiName": "gflamingo",
+      "stats": {
+        "hp": 3,
+        "attack": 9,
+        "protection": 2,
+        "wisdom": 4,
+        "magic": 1,
+        "mr": 2
+      }
+    },
+    {
+      "key": "ghost",
+      "name": "Monster",
+      "rank": "mythic",
+      "emojiName": null,
+      "stats": {
+        "hp": 2,
+        "attack": 2,
+        "protection": 8,
+        "wisdom": 3,
+        "magic": 3,
+        "mr": 1
+      }
+    },
+    {
+      "key": "ghost busted",
+      "name": "Ghost_busted",
+      "rank": "cpatreon",
+      "emojiName": "ghost_busted",
+      "stats": {
+        "hp": 2,
+        "attack": 1,
+        "protection": 2,
+        "wisdom": 2,
+        "magic": 13,
+        "mr": 2
+      }
+    },
+    {
+      "key": "ghost monster",
+      "name": ":ghost: monster",
+      "rank": "mythical",
+      "emojiName": "ghost monster",
+      "stats": {
+        "hp": 2,
+        "attack": 2,
+        "protection": 8,
+        "wisdom": 3,
+        "magic": 3,
+        "mr": 1
+      }
+    },
+    {
       "key": "ghost_busted",
       "name": "Ghost_busted",
       "rank": "cpatreon",
@@ -1275,6 +1583,20 @@
         "wisdom": 2,
         "magic": 13,
         "mr": 2
+      }
+    },
+    {
+      "key": "giyu tamioka",
+      "name": "Giyu_tamioka",
+      "rank": "cpatreon",
+      "emojiName": "giyu_tamioka",
+      "stats": {
+        "hp": 1,
+        "attack": 14,
+        "protection": 5,
+        "wisdom": 1,
+        "magic": 0,
+        "mr": 0
       }
     },
     {
@@ -1308,7 +1630,7 @@
     {
       "key": "glodia",
       "name": "Glodia",
-      "rank": "celestiallegends",
+      "rank": "Celestial Legends",
       "emojiName": "glodia",
       "stats": {
         "hp": 4,
@@ -1558,6 +1880,20 @@
       }
     },
     {
+      "key": "hhisoka",
+      "name": "Hhisoka",
+      "rank": "cpatreon",
+      "emojiName": "hhisoka",
+      "stats": {
+        "hp": 5,
+        "attack": 0,
+        "protection": 0,
+        "wisdom": 1,
+        "magic": 16,
+        "mr": 0
+      }
+    },
+    {
       "key": "hisoka",
       "name": "Hisoka",
       "rank": "cpatreon",
@@ -1656,6 +1992,20 @@
       }
     },
     {
+      "key": "ichigo kurosaki",
+      "name": "Ichigo_kurosaki",
+      "rank": "cpatreon",
+      "emojiName": "ichigo_kurosaki",
+      "stats": {
+        "hp": 2,
+        "attack": 14,
+        "protection": 3,
+        "wisdom": 1,
+        "magic": 1,
+        "mr": 1
+      }
+    },
+    {
       "key": "ichigo_kurosaki",
       "name": "Ichigo_kurosaki",
       "rank": "cpatreon",
@@ -1686,7 +2036,7 @@
     {
       "key": "igris",
       "name": "Igris",
-      "rank": "shadowmonarch",
+      "rank": "Shadow Monarch",
       "emojiName": "igris",
       "stats": {
         "hp": 4,
@@ -1796,9 +2146,23 @@
       }
     },
     {
+      "key": "jyumeko",
+      "name": "Jyumeko",
+      "rank": "cpatreon",
+      "emojiName": "jyumeko",
+      "stats": {
+        "hp": 5,
+        "attack": 16,
+        "protection": 0,
+        "wisdom": 1,
+        "magic": 0,
+        "mr": 0
+      }
+    },
+    {
       "key": "kaisel",
       "name": "Kaisel",
-      "rank": "shadowmonarch",
+      "rank": "Shadow Monarch",
       "emojiName": "kaisel",
       "stats": {
         "hp": 12,
@@ -1960,6 +2324,20 @@
         "protection": 1,
         "wisdom": 3,
         "magic": 14,
+        "mr": 2
+      }
+    },
+    {
+      "key": "layla",
+      "name": "Layla",
+      "rank": "cpatreon",
+      "emojiName": "layla",
+      "stats": {
+        "hp": 3,
+        "attack": 0,
+        "protection": 1,
+        "wisdom": 1,
+        "magic": 15,
         "mr": 2
       }
     },
@@ -2132,6 +2510,20 @@
       }
     },
     {
+      "key": "mel imup",
+      "name": "Mel_imup",
+      "rank": "cpatreon",
+      "emojiName": "mel_imup",
+      "stats": {
+        "hp": 2,
+        "attack": 13,
+        "protection": 3,
+        "wisdom": 1,
+        "magic": 1,
+        "mr": 2
+      }
+    },
+    {
       "key": "mel_imup",
       "name": "Mel_imup",
       "rank": "cpatreon",
@@ -2185,6 +2577,34 @@
         "wisdom": 1,
         "magic": 0,
         "mr": 7
+      }
+    },
+    {
+      "key": "muigoku",
+      "name": "Muigoku",
+      "rank": "cpatreon",
+      "emojiName": "muigoku",
+      "stats": {
+        "hp": 12,
+        "attack": 3,
+        "protection": 3,
+        "wisdom": 2,
+        "magic": 1,
+        "mr": 1
+      }
+    },
+    {
+      "key": "my pet sudin",
+      "name": "My_pet_sudin",
+      "rank": "cpatreon",
+      "emojiName": "my_pet_sudin",
+      "stats": {
+        "hp": 14,
+        "attack": 0,
+        "protection": 3,
+        "wisdom": 2,
+        "magic": 0,
+        "mr": 3
       }
     },
     {
@@ -2288,7 +2708,7 @@
     {
       "key": "noctis",
       "name": "Noctis",
-      "rank": "celestiallegends",
+      "rank": "Celestial Legends",
       "emojiName": "noctis",
       "stats": {
         "hp": 4,
@@ -2384,6 +2804,20 @@
       }
     },
     {
+      "key": "paulbremer",
+      "name": "Paulbremer",
+      "rank": "cpatreon",
+      "emojiName": "paulbremer",
+      "stats": {
+        "hp": 0,
+        "attack": 21,
+        "protection": 0,
+        "wisdom": 1,
+        "magic": 0,
+        "mr": 0
+      }
+    },
+    {
       "key": "pbird",
       "name": "Pbird",
       "rank": "patreon",
@@ -2426,6 +2860,20 @@
       }
     },
     {
+      "key": "peliharaan gusdit",
+      "name": "Peliharaan_gusdit",
+      "rank": "cpatreon",
+      "emojiName": "peliharaan_gusdit",
+      "stats": {
+        "hp": 2,
+        "attack": 13,
+        "protection": 3,
+        "wisdom": 1,
+        "magic": 1,
+        "mr": 2
+      }
+    },
+    {
       "key": "peliharaan_gusdit",
       "name": "Peliharaan_gusdit",
       "rank": "cpatreon",
@@ -2437,6 +2885,20 @@
         "wisdom": 1,
         "magic": 1,
         "mr": 2
+      }
+    },
+    {
+      "key": "pham hanni",
+      "name": "Pham_hanni",
+      "rank": "cpatreon",
+      "emojiName": "pham_hanni",
+      "stats": {
+        "hp": 4,
+        "attack": 10,
+        "protection": 8,
+        "wisdom": 0,
+        "magic": 0,
+        "mr": 0
       }
     },
     {
@@ -2454,6 +2916,20 @@
       }
     },
     {
+      "key": "pharsa peony",
+      "name": "Pharsa_peony",
+      "rank": "cpatreon",
+      "emojiName": "pharsa_peony",
+      "stats": {
+        "hp": 2,
+        "attack": 18,
+        "protection": 0,
+        "wisdom": 2,
+        "magic": 0,
+        "mr": 0
+      }
+    },
+    {
       "key": "pharsa_peony",
       "name": "Pharsa_peony",
       "rank": "cpatreon",
@@ -2465,6 +2941,34 @@
         "wisdom": 2,
         "magic": 0,
         "mr": 0
+      }
+    },
+    {
+      "key": "pig2",
+      "name": "Pig",
+      "rank": "rare",
+      "emojiName": null,
+      "stats": {
+        "hp": 4,
+        "attack": 2,
+        "protection": 3,
+        "wisdom": 2,
+        "magic": 2,
+        "mr": 4
+      }
+    },
+    {
+      "key": "pig2 pig",
+      "name": ":pig2: pig",
+      "rank": "rare",
+      "emojiName": "pig2 pig",
+      "stats": {
+        "hp": 4,
+        "attack": 2,
+        "protection": 3,
+        "wisdom": 2,
+        "magic": 2,
+        "mr": 4
       }
     },
     {
@@ -2538,6 +3042,20 @@
       }
     },
     {
+      "key": "prince jinwoo",
+      "name": "Prince_jinwoo",
+      "rank": "cpatreon",
+      "emojiName": "prince_jinwoo",
+      "stats": {
+        "hp": 5,
+        "attack": 15,
+        "protection": 0,
+        "wisdom": 1,
+        "magic": 0,
+        "mr": 1
+      }
+    },
+    {
       "key": "prince_jinwoo",
       "name": "Prince_jinwoo",
       "rank": "cpatreon",
@@ -2594,6 +3112,34 @@
       }
     },
     {
+      "key": "rabbit2",
+      "name": "Rabbit",
+      "rank": "uncommon",
+      "emojiName": null,
+      "stats": {
+        "hp": 3,
+        "attack": 4,
+        "protection": 2,
+        "wisdom": 3,
+        "magic": 2,
+        "mr": 2
+      }
+    },
+    {
+      "key": "rabbit2 rabbit",
+      "name": ":rabbit2: rabbit",
+      "rank": "uncommon",
+      "emojiName": "rabbit2 rabbit",
+      "stats": {
+        "hp": 3,
+        "attack": 4,
+        "protection": 2,
+        "wisdom": 3,
+        "magic": 2,
+        "mr": 2
+      }
+    },
+    {
       "key": "rasheed",
       "name": "Rasheed",
       "rank": "cpatreon",
@@ -2624,7 +3170,7 @@
     {
       "key": "rebellion",
       "name": "Rebellion",
-      "rank": "shadowmonarch",
+      "rank": "Shadow Monarch",
       "emojiName": "rebellion",
       "stats": {
         "hp": 14,
@@ -2790,6 +3336,20 @@
       }
     },
     {
+      "key": "scarlet veyr",
+      "name": "Scarlet_veyr",
+      "rank": "cpatreon",
+      "emojiName": "scarlet_veyr",
+      "stats": {
+        "hp": 20,
+        "attack": 0,
+        "protection": 1,
+        "wisdom": 1,
+        "magic": 0,
+        "mr": 0
+      }
+    },
+    {
       "key": "scarlet_veyr",
       "name": "Scarlet_veyr",
       "rank": "cpatreon",
@@ -2815,6 +3375,34 @@
         "wisdom": 6,
         "magic": 8,
         "mr": 2
+      }
+    },
+    {
+      "key": "sheep",
+      "name": "Sheep",
+      "rank": "rare",
+      "emojiName": null,
+      "stats": {
+        "hp": 5,
+        "attack": 2,
+        "protection": 2,
+        "wisdom": 3,
+        "magic": 1,
+        "mr": 4
+      }
+    },
+    {
+      "key": "sheep sheep",
+      "name": ":sheep: sheep",
+      "rank": "rare",
+      "emojiName": "sheep sheep",
+      "stats": {
+        "hp": 5,
+        "attack": 2,
+        "protection": 2,
+        "wisdom": 3,
+        "magic": 1,
+        "mr": 4
       }
     },
     {
@@ -2857,6 +3445,34 @@
         "wisdom": 1,
         "magic": 0,
         "mr": 7
+      }
+    },
+    {
+      "key": "snail",
+      "name": "Snail",
+      "rank": "common",
+      "emojiName": null,
+      "stats": {
+        "hp": 8,
+        "attack": 1,
+        "protection": 2,
+        "wisdom": 3,
+        "magic": 5,
+        "mr": 1
+      }
+    },
+    {
+      "key": "snail snail",
+      "name": ":snail: snail",
+      "rank": "common",
+      "emojiName": "snail snail",
+      "stats": {
+        "hp": 8,
+        "attack": 1,
+        "protection": 2,
+        "wisdom": 3,
+        "magic": 5,
+        "mr": 1
       }
     },
     {
@@ -2916,9 +3532,37 @@
       }
     },
     {
+      "key": "snowman2",
+      "name": "Snowman2",
+      "rank": "mythic",
+      "emojiName": null,
+      "stats": {
+        "hp": 3,
+        "attack": 2,
+        "protection": 1,
+        "wisdom": 8,
+        "magic": 3,
+        "mr": 2
+      }
+    },
+    {
+      "key": "snowman2 snowman2",
+      "name": ":snowman2: snowman2",
+      "rank": "mythical",
+      "emojiName": "snowman2 snowman2",
+      "stats": {
+        "hp": 3,
+        "attack": 2,
+        "protection": 1,
+        "wisdom": 8,
+        "magic": 3,
+        "mr": 2
+      }
+    },
+    {
       "key": "solarius",
       "name": "Solarius",
-      "rank": "celestiallegends",
+      "rank": "Celestial Legends",
       "emojiName": "solarius",
       "stats": {
         "hp": 5,
@@ -2926,6 +3570,20 @@
         "protection": 4,
         "wisdom": 5,
         "magic": 3,
+        "mr": 1
+      }
+    },
+    {
+      "key": "stewiegriffin buff",
+      "name": "Stewiegriffin_buff",
+      "rank": "cpatreon",
+      "emojiName": "stewiegriffin_buff",
+      "stats": {
+        "hp": 1,
+        "attack": 9,
+        "protection": 1,
+        "wisdom": 3,
+        "magic": 7,
         "mr": 1
       }
     },
@@ -3028,6 +3686,48 @@
       }
     },
     {
+      "key": "tiger2",
+      "name": "Tiger",
+      "rank": "epic",
+      "emojiName": null,
+      "stats": {
+        "hp": 4,
+        "attack": 6,
+        "protection": 2,
+        "wisdom": 1,
+        "magic": 3,
+        "mr": 2
+      }
+    },
+    {
+      "key": "tiger2 tiger",
+      "name": ":tiger2: tiger",
+      "rank": "epic",
+      "emojiName": "tiger2 tiger",
+      "stats": {
+        "hp": 4,
+        "attack": 6,
+        "protection": 2,
+        "wisdom": 1,
+        "magic": 3,
+        "mr": 2
+      }
+    },
+    {
+      "key": "toshiro hitsugaya",
+      "name": "Toshiro_hitsugaya",
+      "rank": "cpatreon",
+      "emojiName": "toshiro_hitsugaya",
+      "stats": {
+        "hp": 0,
+        "attack": 21,
+        "protection": 0,
+        "wisdom": 1,
+        "magic": 0,
+        "mr": 0
+      }
+    },
+    {
       "key": "toshiro_hitsugaya",
       "name": "Toshiro_hitsugaya",
       "rank": "cpatreon",
@@ -3044,7 +3744,7 @@
     {
       "key": "tusk",
       "name": "Tusk",
-      "rank": "shadowmonarch",
+      "rank": "Shadow Monarch",
       "emojiName": "tusk",
       "stats": {
         "hp": 2,
@@ -3053,6 +3753,20 @@
         "wisdom": 7,
         "magic": 13,
         "mr": 2
+      }
+    },
+    {
+      "key": "two brother",
+      "name": "Two_brother",
+      "rank": "cpatreon",
+      "emojiName": "two_brother",
+      "stats": {
+        "hp": 1,
+        "attack": 20,
+        "protection": 0,
+        "wisdom": 1,
+        "magic": 0,
+        "mr": 0
       }
     },
     {
@@ -3067,6 +3781,20 @@
         "wisdom": 1,
         "magic": 0,
         "mr": 0
+      }
+    },
+    {
+      "key": "uciha itachi",
+      "name": "Uciha_itachi",
+      "rank": "cpatreon",
+      "emojiName": "uciha_itachi",
+      "stats": {
+        "hp": 3,
+        "attack": 0,
+        "protection": 1,
+        "wisdom": 5,
+        "magic": 12,
+        "mr": 1
       }
     },
     {
@@ -3154,6 +3882,48 @@
       }
     },
     {
+      "key": "unicorn",
+      "name": "Unicorn",
+      "rank": "mythic",
+      "emojiName": null,
+      "stats": {
+        "hp": 2,
+        "attack": 1,
+        "protection": 2,
+        "wisdom": 6,
+        "magic": 6,
+        "mr": 2
+      }
+    },
+    {
+      "key": "unicorn unicorn",
+      "name": ":unicorn: unicorn",
+      "rank": "mythical",
+      "emojiName": "unicorn unicorn",
+      "stats": {
+        "hp": 2,
+        "attack": 1,
+        "protection": 2,
+        "wisdom": 6,
+        "magic": 6,
+        "mr": 2
+      }
+    },
+    {
+      "key": "veilled crown",
+      "name": "Veilled_crown",
+      "rank": "cpatreon",
+      "emojiName": "veilled_crown",
+      "stats": {
+        "hp": 2,
+        "attack": 0,
+        "protection": 9,
+        "wisdom": 1,
+        "magic": 0,
+        "mr": 10
+      }
+    },
+    {
       "key": "veilled_crown",
       "name": "Veilled_crown",
       "rank": "cpatreon",
@@ -3179,6 +3949,20 @@
         "wisdom": 2,
         "magic": 0,
         "mr": 0
+      }
+    },
+    {
+      "key": "viper",
+      "name": "Viper",
+      "rank": "cpatreon",
+      "emojiName": "viper",
+      "stats": {
+        "hp": 2,
+        "attack": 1,
+        "protection": 1,
+        "wisdom": 2,
+        "magic": 14,
+        "mr": 2
       }
     },
     {
@@ -3308,6 +4092,34 @@
       }
     },
     {
+      "key": "whale",
+      "name": "Whale",
+      "rank": "epic",
+      "emojiName": null,
+      "stats": {
+        "hp": 7,
+        "attack": 1,
+        "protection": 3,
+        "wisdom": 1,
+        "magic": 2,
+        "mr": 4
+      }
+    },
+    {
+      "key": "whale whale",
+      "name": ":whale: whale",
+      "rank": "epic",
+      "emojiName": "whale whale",
+      "stats": {
+        "hp": 7,
+        "attack": 1,
+        "protection": 3,
+        "wisdom": 1,
+        "magic": 2,
+        "mr": 4
+      }
+    },
+    {
       "key": "xeaan",
       "name": "Xeaan",
       "rank": "cpatreon",
@@ -3350,6 +4162,20 @@
       }
     },
     {
+      "key": "yoriichi tsugikuni",
+      "name": "Yoriichi_tsugikuni",
+      "rank": "cpatreon",
+      "emojiName": "yoriichi_tsugikuni",
+      "stats": {
+        "hp": 2,
+        "attack": 1,
+        "protection": 1,
+        "wisdom": 3,
+        "magic": 13,
+        "mr": 2
+      }
+    },
+    {
       "key": "yoriichi_tsugikuni",
       "name": "Yoriichi_tsugikuni",
       "rank": "cpatreon",
@@ -3361,6 +4187,20 @@
         "wisdom": 3,
         "magic": 13,
         "mr": 2
+      }
+    },
+    {
+      "key": "zed",
+      "name": "Zed",
+      "rank": "cpatreon",
+      "emojiName": "zed",
+      "stats": {
+        "hp": 1,
+        "attack": 0,
+        "protection": 1,
+        "wisdom": 1,
+        "magic": 18,
+        "mr": 1
       }
     },
     {
@@ -3389,6 +4229,34 @@
         "wisdom": 3,
         "magic": 1,
         "mr": 2
+      }
+    },
+    {
+      "key": "zex",
+      "name": "Zex",
+      "rank": "cpatreon",
+      "emojiName": "zex",
+      "stats": {
+        "hp": 9,
+        "attack": 0,
+        "protection": 6,
+        "wisdom": 1,
+        "magic": 0,
+        "mr": 6
+      }
+    },
+    {
+      "key": "zor",
+      "name": "Zor",
+      "rank": "cpatreon",
+      "emojiName": "zor",
+      "stats": {
+        "hp": 1,
+        "attack": 0,
+        "protection": 1,
+        "wisdom": 1,
+        "magic": 18,
+        "mr": 1
       }
     }
   ]
