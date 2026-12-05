@@ -124,5 +124,19 @@ describe('weapon reroll helper — format newline Lucy', () => {
     assert.match(breakdown, /WP:\*\* 312 \(range 400–300 → 88%\)/);
     const newPassive = embed.data.fields.find(f => f.name === 'New passive').value;
     assert.match(newPassive, /Safeguard:\*\* 25\.6% \(range 20–40 → 28%\)/);
+    assert.equal(embed.data.fields.find(f => f.name === 'Description'), undefined);
+  });
+
+  it('resolveCardEmojis memakai token mirror', () => {
+    const dexStore = require('../src/utils/animalDexStorage');
+    const original = dexStore.getEmojiToken;
+    dexStore.getEmojiToken = id => (String(id) === '11' ? '<:cconser_mirror:999>' : original.call(dexStore, id));
+    try {
+      const card = helper.parseRerollCard(message());
+      helper.resolveCardEmojis(card);
+      assert.equal(card.new.passives.find(p => p.name === 'Safeguard').emoji, '<:cconser_mirror:999>');
+    } finally {
+      dexStore.getEmojiToken = original;
+    }
   });
 });
