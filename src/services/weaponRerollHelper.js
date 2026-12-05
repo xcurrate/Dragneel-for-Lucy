@@ -4,6 +4,8 @@ const { EmbedBuilder } = require('discord.js');
 const passivesData = require('../data/owoPassives');
 const owo = require('../data/owoBattle');
 const battleEmoji = require('./battleEmoji');
+const animalDex = require('./animalDex');
+const dexStore = require('../utils/animalDexStorage');
 
 const LUCY_BOT_ID = process.env.LUCY_BOT_ID || '1438615298012872817';
 const REROLL_EMOJI = '📊';
@@ -180,6 +182,20 @@ function breakdownLines(block, weapon) {
   return lines.join('\n') || '-';
 }
 
+function resolveEmoji(token) {
+  const id = /:(\d+)>/.exec(token || '')?.[1];
+  if (!id) return token;
+  try { return dexStore.getEmojiToken(id) || token; } catch { return token; }
+}
+
+function resolveCardEmojis(card) {
+  for (const block of [card.current, card.new]) {
+    block.emoji = resolveEmoji(block.emoji);
+    for (const passive of block.passives) passive.emoji = resolveEmoji(passive.emoji);
+  }
+  return card;
+}
+
 function passiveBreakdownLines(list = []) {
   return list.map(passive => {
     const range = statRange(passivesData.get(passive.name));
@@ -192,7 +208,6 @@ function buildPanelEmbed(card) {
   const current = card.current;
   const next = card.new;
   const qualityDelta = deltaEmoji(next.quality, current.quality);
-  const descriptionDelta = deltaEmoji(next.descriptionValue, current.descriptionValue);
   const passiveDelta = deltaEmoji(bestPercentile(next.passives), bestPercentile(current.passives));
   const color = qualityDelta === UP ? 0x57F287 : qualityDelta === DOWN ? 0xED4245 : 0xFEE75C;
   const weapon = owo.findWeapon(current.name);
@@ -206,7 +221,6 @@ function buildPanelEmbed(card) {
     .addFields(
       { name: 'Quality', value: `${qualityDelta} **${current.quality ?? '?'}% → ${next.quality ?? '?'}%**`, inline: true },
       { name: 'Weapon cost', value: `${current.cost ?? '?'} → ${next.cost ?? '?'}`, inline: true },
-      { name: 'Description', value: `${descriptionDelta} ${current.descriptionValue ?? '?'}% → ${next.descriptionValue ?? '?'}%`, inline: true },
       { name: 'Breakdown', value: breakdownLines(next, weapon), inline: false },
       { name: 'Current passive', value: passiveBreakdownLines(current.passives), inline: false },
       { name: 'New passive', value: `${passiveDelta}\n${passiveBreakdownLines(next.passives)}`.trim(), inline: false },
@@ -233,6 +247,9 @@ async function handleReaction(reaction, user) {
     if (message?.partial) message = await message.fetch().catch(() => null);
     const card = parseRerollCard(message);
     if (!card) return false;
+    const tokens = [...new Set([...componentTexts(message.components).join('\n').matchAll(/<a?:\w+:\d+>/g)].map(match => match[0]))];
+    await animalDex.mirrorEmojiTokens(tokens).catch(() => {});
+    resolveCardEmojis(card);
     const key = keyOf(message);
     const existing = panels.get(key);
     const payload = { embeds: [buildPanelEmbed(card)], allowedMentions: { repliedUser: false } };
@@ -259,6 +276,9 @@ async function handleUpdate(message) {
     if (!existing?.messageId) return false;
     const card = parseRerollCard(message);
     if (!card) return false;
+    const tokens = [...new Set([...componentTexts(message.components).join('\n').matchAll(/<a?:\w+:\d+>/g)].map(match => match[0]))];
+    await animalDex.mirrorEmojiTokens(tokens).catch(() => {});
+    resolveCardEmojis(card);
     const panel = await message.channel?.messages?.fetch?.(existing.messageId).catch(() => null);
     if (!panel?.edit) return false;
     await panel.edit({ embeds: [buildPanelEmbed(card)], allowedMentions: { repliedUser: false } });
@@ -271,7 +291,7 @@ async function handleUpdate(message) {
 module.exports = {
   LUCY_BOT_ID, REROLL_EMOJI, UP, DOWN, EQUAL, panels,
   isRerollCard, parseRerollCard, parseBlock, buildPanelEmbed,
-  deltaEmoji, passivePercentile, componentTexts, componentCustomIds, nestedComponents,
+  deltaEmoji, passivePercentile, componentTexts, componentCustomIds, nestedComponents, resolveEmoji, resolveCardEmojis,
   statRange, rangeText, valuePercentile, breakdownLines, passiveBreakdownLines,
   handleMessage, handleReaction, handleUpdate,
 };
