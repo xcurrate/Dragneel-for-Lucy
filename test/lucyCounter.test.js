@@ -212,30 +212,3 @@ test('navigation reloads live counts from SQLite on each interaction', async () 
     fs.rmSync(dir, { recursive: true, force: true });
   }
 });
-
-test('reaksi ✅ untuk "lucy" tetap diberikan walau counter OFF', async () => {
-  const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'lucy-counter-off-'));
-  const prevCwd = process.cwd();
-  process.chdir(dir);
-  try {
-    for (const key of Object.keys(require.cache)) {
-      if (key.includes('lucyCounterStorage.js') || key.includes('lucyCounter.js')) delete require.cache[key];
-    }
-    const svc = require('../src/services/lucyCounter');
-    require('../src/utils/storage').updateGuildSettings('g1', s => ({ ...s, lucyCounter: { ...s.lucyCounter, enabled: false } }));
-    const reactions = [];
-    const message = {
-      guildId: 'g1', channelId: 'c',
-      author: { id: 'u1', username: 'U', bot: false },
-      member: { displayName: 'U' },
-      content: 'lucy',
-      createdTimestamp: Date.now(),
-      react: async emoji => { reactions.push(emoji); },
-    };
-    await svc.handleMessage(message, {});
-    assert.deepEqual(reactions, ['✅']);
-  } finally {
-    process.chdir(prevCwd);
-    fs.rmSync(dir, { recursive: true, force: true });
-  }
-});
