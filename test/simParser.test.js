@@ -102,6 +102,19 @@ describe('blueprint tim', () => {
     assert.equal(result.blueprint, '50 snail gsword crit mtap, 50 snail aegis 100,50 sac');
   });
 
+  it('mengekspor slot stat manual sebagai koefisien 6 angka', () => {
+    const result = blueprint.teamToBlueprint({
+      slots: [{ slot: 2, custom: { hp: 14, att: 6, pr: 2, wp: 3, mag: 0, mr: 1 }, level: 50, weaponId: 1 }],
+    });
+    assert.ok(!result.error, result.error);
+    assert.equal(result.blueprint, '50 14,6,2,3,0,1 gsword');
+  });
+
+  it('menyimpan stat final ke payload finalStats', () => {
+    const slots = blueprint.specsToSlots([{ level: 50, finalStats: { hp: 100, hpCurrent: 100, att: 10, pr: 20, wp: 30, mag: 40, mr: 50 } }]);
+    assert.deepEqual(slots[0].finalStats, { hp: 100, hpCurrent: 100, att: 10, pr: 20, wp: 30, mag: 40, mr: 50 });
+  });
+
   it('mengubah spec menjadi payload slot dan bisa dibaca balik', () => {
     const parsed = parser.parseInlineSide(['50', 'snail', 'gsword', '100', 'crit', 'mtap']);
     assert.ok(!parsed.error, parsed.error);

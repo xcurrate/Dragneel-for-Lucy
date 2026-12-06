@@ -26,17 +26,22 @@ function teamToBlueprint(team) {
 
   const units = [];
   for (const slot of slots) {
-    const animal = slot.animalKey ? dexStore.resolveAnimal(slot.animalKey) : null;
-    const animalName = animal?.name || slot.animalKey || slot.label;
-    const known = data.findAnimal(animalName) || animal || dexStore.resolveAnimal(animalName);
-    if (!animalName || !known) {
-      return { error: `Slot ${slot.slot} memakai stat manual/nama hewan yang tidak dikenal; blueprint hanya mendukung hewan dari data battle atau dex.` };
-    }
+    let text;
     if (slot.custom) {
-      return { error: `Slot ${slot.slot} memakai stat manual; blueprint tidak menyimpan stat manual.` };
+      const c = slot.custom;
+      text = `${slot.level || data.DEFAULT_LEVEL} ${c.hp},${c.att},${c.pr},${c.wp},${c.mag},${c.mr}`;
+    } else if (slot.finalStats) {
+      const f = slot.finalStats;
+      text = `${slot.level || data.DEFAULT_LEVEL} ~${f.hpCurrent ?? f.hp}/${f.hp},${f.att},${f.pr},${f.wp},${f.mag},${f.mr}`;
+    } else {
+      const animal = slot.animalKey ? dexStore.resolveAnimal(slot.animalKey) : null;
+      const animalName = animal?.name || slot.animalKey || slot.label;
+      const known = data.findAnimal(animalName) || animal || dexStore.resolveAnimal(animalName);
+      if (!animalName || !known) {
+        return { error: `Slot ${slot.slot} memakai nama hewan yang tidak dikenal; blueprint hanya mendukung hewan dari data battle atau dex.` };
+      }
+      text = `${slot.level || data.DEFAULT_LEVEL} ${animalName}`;
     }
-
-    let text = `${slot.level || data.DEFAULT_LEVEL} ${animalName}`;
     if (slot.weaponId) {
       const weapon = data.weapons().find(w => w.id === slot.weaponId);
       if (!weapon) return { error: `Slot ${slot.slot}: senjata #${slot.weaponId} tidak dikenal.` };
@@ -75,7 +80,8 @@ function specsToSlots(specs) {
       weaponQuality: spec.weapon?.quality ?? null,
       passives: spec.weapon?.passives ?? null,
     };
-    if (dexAnimal) payload.animalKey = dexAnimal.nameKey;
+    if (spec.finalStats) payload.finalStats = spec.finalStats;
+    else if (dexAnimal) payload.animalKey = dexAnimal.nameKey;
     else payload.custom = spec.coeffs;
     return payload;
   });
