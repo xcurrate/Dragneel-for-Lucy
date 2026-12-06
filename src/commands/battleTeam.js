@@ -143,6 +143,8 @@ function parseWeaponArgs(args, prefix = 'd') {
   }
 
   const passives = [];
+  const warnings = [];
+  let pendingCount = 0;
   while (tokens.length) {
     const token = tokens.shift();
     let id;
@@ -157,7 +159,10 @@ function parseWeaponArgs(args, prefix = 'd') {
       } else {
         const pendingPassive = passiveData.findPending(token);
         if (pendingPassive) {
-          return { error: `Pasif **${pendingPassive.name}** belum punya mekanik simulasi.` };
+          warnings.push(`Pasif **${pendingPassive.name}** belum punya mekanik simulasi; diabaikan.`);
+          pendingCount += 1;
+          if (tokens.length && (NUMBER.test(tokens[0]) || NUMBER_LIST.test(tokens[0]))) tokens.shift();
+          continue;
         }
         return { error: `Pasif \`${token}\` tidak dikenal. Contoh: ${passiveNames()}.` };
       }
@@ -173,10 +178,10 @@ function parseWeaponArgs(args, prefix = 'd') {
   }
 
   const weaponDef = data.weapons().find(w => w.id === weapon.weaponId);
-  const countError = validatePassiveCount(weaponDef, passives.map(passiveIdOf), prefix);
+  const countError = validatePassiveCount(weaponDef, Array(passives.length + pendingCount).fill(null), prefix);
   if (countError) return { error: countError };
 
-  return { slot, weaponId: weapon.weaponId, weaponQuality, passives };
+  return { slot, weaponId: weapon.weaponId, weaponQuality, passives, pendingCount, warnings };
 }
 
 // Senjata punya `passiveCount` pasif bawaan dan kini boleh ditambah sampai
@@ -458,12 +463,16 @@ function handleAdd(message, rest, prefix, send, userId) {
     if (countError) return say(send, message, `❌ ${countError}`);
   }
 
+  // Mengganti pet di slot yang sudah punya senjata tidak boleh menghapus
+  // senjatanya. Senjata hanya diganti kalau user menyebut `weapon=`.
+  const previous = team.slots.find(s => s.slot === slot);
+  const keepWeapon = !weapon.weaponId && previous?.weaponId;
   const payload = {
     level,
     label: options.label || null,
-    weaponId: weapon.weaponId,
-    weaponQuality: quality ?? null,
-    passives: passives || null,
+    weaponId: weapon.weaponId ?? (keepWeapon ? previous.weaponId : null),
+    weaponQuality: quality ?? (keepWeapon ? previous.weaponQuality : null),
+    passives: passives ?? (keepWeapon ? previous.passives : null),
   };
 
   // Format stat manual: mengandung '=' atau tepat 6 angka.
@@ -506,13 +515,14 @@ function handleWeaponCommand(message, rest, prefix, send, userId) {
   }
 
   const weapon = data.weapons().find(w => w.id === parsed.weaponId);
-  const passiveIds = parsed.passives.map(passiveIdOf);
-  // Pasif yang diminta harus didukung; kalau tidak, senjata tetap dipasang
-  // dengan pasif roll seperti biasa supaya user tidak kehilangan progres.
-  const unsupported = passiveIds.filter(id => !passiveData.hasMechanic(id));
+  // Pasif yang belum punya mekanik (mis. Conservation/Conserve) tetap boleh
+  // dipasang, tetapi diabaikan di simulasi supaya senjata tidak gagal dipasang.
+  const supported = parsed.passives.filter(passive => passiveData.hasMechanic(passiveIdOf(passive)));
+  const unsupported = parsed.passives.filter(passive => !passiveData.hasMechanic(passiveIdOf(passive)));
+  const warnings = [...(parsed.warnings || [])];
   if (unsupported.length) {
-    const names = unsupported.map(id => passiveData.get(id)?.name || `#${id}`).join(', ');
-    return say(send, message, `❌ Pasif ${names} belum punya mekanik simulasi. Pakai salah satu: ${passiveNames()}.`);
+    const names = unsupported.map(passive => passiveData.get(passiveIdOf(passive))?.name || `#${passiveIdOf(passive)}`).join(', ');
+    warnings.push(`Pasif ${names} belum punya mekanik simulasi; diabaikan.`);
   }
 
   // Quality slot dipertahankan saat mengganti senjata, supaya tier yang sudah
@@ -521,7 +531,7 @@ function handleWeaponCommand(message, rest, prefix, send, userId) {
   const result = store.setWeapon(userId, team.name, parsed.slot, {
     weaponId: parsed.weaponId,
     weaponQuality: parsed.weaponQuality ?? previous?.weaponQuality ?? null,
-    passives: parsed.passives.length ? parsed.passives : null,
+    passives: supported.length ? supported : null,
   });
   if (result.error) return say(send, message, `❌ ${result.error}`);
 
@@ -532,8 +542,8 @@ function handleWeaponCommand(message, rest, prefix, send, userId) {
     : quality;
   const icon = emoji.weaponEmoji(parsed.weaponId, rankQuality);
   const rank = emoji.rankEmoji(rankQuality);
-  const passiveText = parsed.passives.length
-    ? parsed.passives.map(passive => {
+  const passiveText = supported.length
+    ? supported.map(passive => {
       const id = passiveIdOf(passive);
       const passiveQuality = passive && typeof passive === 'object' && passive.quality != null
         ? passive.quality
@@ -542,8 +552,9 @@ function handleWeaponCommand(message, rest, prefix, send, userId) {
     }).join(', ')
     : 'tanpa pasif (senjata ini memang tidak punya pasif)';
 
+  const warningText = warnings.length ? `\n⚠️ ${warnings.join(' ')}` : '';
   return say(send, message, `✅ Slot ${parsed.slot} tim **${team.name}**: ${rank}${icon} **${weapon.name}**\n` +
-    `Pasif: ${passiveText}`);
+    `Pasif: ${passiveText}${warningText}`);
 }
 
 // Klik tombol pemilih tim. Hanya pemilik panel yang boleh memakainya.
