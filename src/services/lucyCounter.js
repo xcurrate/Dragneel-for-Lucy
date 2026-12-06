@@ -4,6 +4,7 @@ const store = require('../utils/lucyCounterStorage');
 const trigger = require('../utils/lucyTrigger');
 
 const WIB = 'Asia/Jakarta';
+const offCooldowns = new Map();
 const DEFAULT_TARGET_MESSAGE = '🎉 Target Lucy tercapai!';
 const DEFAULT_TARGET_START = '12:00';
 const DEFAULT_TARGET_STOP = '10:00';
@@ -555,8 +556,21 @@ async function handleMessage(message, { onCounted } = {}) {
   // penjaga ini setiap pesan apa pun dianggap "Lucy terdeteksi".
   if (!countLucy(message.content)) return;
   if (!config.enabled) {
-    // Counter off: tidak menghitung, tapi pengingat "Say Lucy" tetap punya
-    // aturan sendiri (`lreminder`) sehingga hook tetap dipanggil.
+    // Counter off: tidak menghitung, tetapi "Say Lucy" tetap diberi reaksi ✅
+    // sebagai konfirmasi (dengan cooldown yang sama).
+    const messageTime = message.createdTimestamp || Date.now();
+    const key = `${message.guildId}:${message.author.id}`;
+    const lastLucyAt = offCooldowns.get(key) || 0;
+    if (messageTime - lastLucyAt >= 10000) {
+      offCooldowns.set(key, messageTime);
+      if (offCooldowns.size > 1000) {
+        for (const [k, v] of offCooldowns) if (messageTime - v > 60000) offCooldowns.delete(k);
+      }
+      try { await message.react('✅'); } catch (error) {
+        console.warn('[LucyCounter] Gagal memberi reaksi verifikasi:', error.message);
+      }
+    }
+    // Pengingat "Say Lucy" tetap punya aturan sendiri (`lreminder`).
     notifyCounted(message, message.member?.displayName || message.author.username, onCounted);
     return;
   }
