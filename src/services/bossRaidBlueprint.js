@@ -1,10 +1,10 @@
-// Membaca kartu raid OwO menjadi komposisi inline untuk `d sim`.
+// Membaca kartu raid Lucy menjadi komposisi inline untuk `d sim`.
 // OCR hanya untuk teks; senjata/pasif memakai fingerprint ikon.
 const fs = require('node:fs');
 const { PNG } = require('pngjs');
 const { createWorker } = require('tesseract.js');
 const fingerprintData = require('../data/battleIconFingerprints.json');
-const battleData = require('../data/owoBattle');
+const battleData = require('../data/battleData');
 const dexStore = require('../utils/animalDexStorage');
 
 const ICON_SIZE = 16;
@@ -90,7 +90,7 @@ function colorDistance(a, b) {
   return (Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) + Math.abs(a[2] - b[2])) / 255;
 }
 
-// Tujuh varian ikon mengikuti urutan rank OwO: Common → Fabled. Kartu raid
+// Tujuh varian ikon mengikuti urutan rank Lucy: Common → Fabled. Kartu raid
 // hanya menampilkan ikon, jadi rank inilah yang bisa dipakai sebagai quality
 // perkiraan saat blueprint dibuat.
 const RANK_QUALITY = [10, 30, 50, 70, 87, 96, 100];
@@ -538,7 +538,7 @@ async function parseBossRaidImage(input) {
   try {
     image = PNG.sync.read(buffer);
   } catch {
-    return { error: 'Gambar tidak bisa dibaca. Kirim screenshot PNG kartu raid OwO.' };
+    return { error: 'Gambar tidak bisa dibaca. Kirim screenshot PNG kartu raid Lucy.' };
   }
   if (image.width < 300 || image.height < 150) {
     return { error: 'Gambar terlalu kecil. Kirim kartu raid dengan resolusi asli.' };

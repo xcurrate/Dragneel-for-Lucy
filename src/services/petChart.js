@@ -1,8 +1,8 @@
-// Chart perbandingan stat hewan berdasarkan level (rumus OwO yang sudah ada).
+// Chart perbandingan stat hewan berdasarkan level (rumus Lucy yang sudah ada).
 // X = level, Y = stat. Garis melengkung + band bottleneck (selisih tertinggi
 // vs terendah) dan penanda level saat selisih mencapai 10%.
 const { createCanvas } = require('@napi-rs/canvas');
-const owoBattle = require('../data/owoBattle');
+const battleData = require('../data/battleData');
 const staticDex = require('../data/animalRanks.json');
 
 const staticIndex = new Map();
@@ -62,7 +62,7 @@ function parseChartArgs(tokens = []) {
   }
   if (!animals.length) return { error: 'Sebutkan minimal satu hewan.' };
   if (!stat) return { error: 'Sebutkan stat: -hp, -att, -pr, -wp, -mag, -mr.' };
-  const max = owoBattle.MAX_LEVEL || 1000;
+  const max = battleData.MAX_LEVEL || 1000;
   start = Math.max(1, Math.min(start, max));
   end = Math.max(start, Math.min(end, max));
   return { animals, stat, start, end };
@@ -101,19 +101,19 @@ function resolvePet(name) {
       },
     };
   }
-  const owo = owoBattle.findAnimal(name);
-  if (owo) {
+  const animal = battleData.findAnimal(name);
+  if (animal) {
     return {
-      name: owo.name || name,
-      source: 'owo',
-      coeffs: { hp: owo.hp, att: owo.att, pr: owo.pr, wp: owo.wp, mag: owo.mag, mr: owo.mr },
+      name: animal.name || name,
+      source: 'lucy',
+      coeffs: { hp: animal.hp, att: animal.att, pr: animal.pr, wp: animal.wp, mag: animal.mag, mr: animal.mr },
     };
   }
   return null;
 }
 
 function statAt(coeffs, stat, level) {
-  const stats = owoBattle.baseStats(coeffs, level);
+  const stats = battleData.baseStats(coeffs, level);
   if (stat === 'pr' || stat === 'mr') {
     // Tampilkan sebagai persen mitigasi (0–80%), bukan nilai resistance mentah.
     const res = Number(stats[stat]) || 0;
@@ -355,7 +355,7 @@ function renderPetChart({ series, stat, start, end }) {
 
   const formula = ['pr', 'mr'].includes(stat)
     ? '(res / (100 + res)) × 80%  •  res = 25 + lvl × ' + stat + 'r × 2'
-    : owoBattle.formulas?.[stat];
+    : battleData.formulas?.[stat];
   ctx.fillStyle = THEME.muted;
   ctx.font = '12px sans-serif';
   if (formula) ctx.fillText('Rumus: ' + formula, plot.x, HEIGHT - 24);

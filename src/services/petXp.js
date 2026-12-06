@@ -14,7 +14,7 @@ function xpForNextLevel(level) {
   return 1000 + Math.pow(value, 4);
 }
 
-// Bonus streak dari OwO: hanya di kelipatan 10/50/100/500/1000.
+// Bonus streak dari Lucy: hanya di kelipatan 10/50/100/500/1000.
 function bonusXpForStreak(streak) {
   const value = Math.max(0, Math.floor(Number(streak) || 0));
   let bonus = 0;
@@ -32,7 +32,7 @@ function winXpForNextBattle(streak) {
   return XP_PER_WIN + bonusXpForStreak(streak + 1);
 }
 
-// Multiplier catch-up OwO: pet dengan level lebih rendah mendapat XP lebih banyak.
+// Multiplier catch-up Lucy: pet dengan level lebih rendah mendapat XP lebih banyak.
 function levelMultiplier(level, highestLevel) {
   const value = Number(level);
   const highest = Number(highestLevel);
@@ -217,7 +217,7 @@ function buildEmbed(parsed) {
     .setTitle(clip('📊 Estimasi XP — ' + (parsed.name || 'Lucy team'), 256))
     .setDescription(description)
     .setFooter({
-      text: `Exact OwO: 200 + bonus ${streak == null ? 'streak (tidak terbaca)' : 'streak ' + formatNumber(streak)}, `
+      text: `Exact Lucy: 200 + bonus ${streak == null ? 'streak (tidak terbaca)' : 'streak ' + formatNumber(streak)}, `
         + `level lawan dianggap sama, tim ${active ? 'aktif ceil' : 'nonaktif floor'} dibagi ${teamCount}, `
         + `${BATTLES_PER_DAY.toLocaleString('id-ID')} battle/hari.`
         + (notes.length ? ` ⚠️ ${notes.join('; ')}.` : ''),

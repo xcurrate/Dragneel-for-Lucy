@@ -1,0 +1,6 @@
+{
+  "note": "Senjata dan pasif yang sudah ada nama/alias/emoji-nya tetapi mekaniknya belum tersedia. Disimpan di sini supaya alias tetap dikenali dan pesan errornya jelas, bukan \"tidak dikenal\". Pindahkan ke battleData.json / passiveData.json setelah qualityList, ability, dan hook-nya terverifikasi.",
+  "source": "Daftar nama/alias dari data sebelumnya.",
+  "weapons": [],
+  "passives": []
+}

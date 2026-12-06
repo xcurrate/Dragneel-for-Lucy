@@ -586,7 +586,7 @@ function extractFlags(input) {
 // kartu dex, emoji seperti ini ikut terbawa dan harus diabaikan sebagai query.
 const DECORATIVE_EMOJI = new Set(['blank']);
 
-// Tier/rank OwO juga tersalin sebagai emoji saat user menempel zoo. Token tier
+// Tier/rank Lucy juga tersalin sebagai emoji saat user menempel zoo. Token tier
 // bukan nama hewan: satu `:hidden:` dulu memunculkan semua hewan hidden.
 // Rank tetap bisa dicari lewat kata biasa, mis. `d dex fabled`.
 const TIER_EMOJI = new Set([

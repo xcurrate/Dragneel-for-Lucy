@@ -1,7 +1,7 @@
 // Penyimpanan tim kustom untuk simulasi battle.
 //
 // Satu tim = satu baris `teams`; isi slot ada di `team_slots` (maks 3 per tim,
-// mengikuti batas OwO). Tim bersifat global per user: tim yang sama dipakai di
+// mengikuti batas Lucy). Tim bersifat global per user: tim yang sama dipakai di
 // server mana pun. Kolom `guild_id` masih ada demi kompatibilitas skema lama,
 // tetapi selalu diisi string kosong dan tidak pernah dipakai untuk memfilter.
 const fs = require('node:fs');

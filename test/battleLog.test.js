@@ -261,7 +261,7 @@ describe('battle log page', () => {
     assert.ok(size >= 64, `avatar minimal 64px agar gambarnya jelas, dapat ${size}px`);
 
     // Regresi: turn 1 adalah "start battle" (roster HP penuh), bukan aksi.
-    // OwO menomori begitu — `logs[0]` baru terisi sesudah turn pertama jalan,
+    // Lucy menomori begitu — `logs[0]` baru terisi sesudah turn pertama jalan,
     // dan battleDisplayUtil menampilkan "Turn 1" untuk state sebelum itu.
     assert.match(js, /startStep/, 'pemutar harus punya langkah pembuka "mulai"');
     assert.match(js, /displayTurn/, 'nomor turn tampilan harus digeser dari nomor mesin');

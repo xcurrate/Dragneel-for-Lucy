@@ -63,7 +63,7 @@ function prefixForGuild(guildId) {
 async function syncAnimalDexEmojis() {
   try { await animalDex.mirrorEmojiTokens(animalDex.allEmojiTokens()); }
   catch (e) { console.error('[AnimalDex] mirror emoji:', e.message); }
-  // Emoji senjata & pasif battle berasal dari aplikasi OwO, jadi perlu
+  // Emoji senjata & pasif battle berasal dari aplikasi Lucy, jadi perlu
   // di-mirror juga agar `d team` dan `d sim` tampil dengan ikon.
   try { await battleEmoji.syncEmojis(); }
   catch (e) { console.error('[Battle] mirror emoji:', e.message); }

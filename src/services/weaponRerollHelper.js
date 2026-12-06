@@ -1,8 +1,8 @@
 // Helper reroll weapon Lucy: reaksi 📊 pada kartu reroll, lalu panel ringkasan
 // current vs new (quality/passive) yang ikut ter-update setiap kartu diedit.
 const { EmbedBuilder } = require('discord.js');
-const passivesData = require('../data/owoPassives');
-const owo = require('../data/owoBattle');
+const passivesData = require('../data/passiveData');
+const battleData = require('../data/battleData');
 const battleEmoji = require('./battleEmoji');
 const animalDex = require('./animalDex');
 const dexStore = require('../utils/animalDexStorage');
@@ -222,7 +222,7 @@ function valuePercentile(value, range) {
 function classifyEntries(block, weapon) {
   const buffMap = new Map();
   for (const id of weapon?.buffList || []) {
-    const buff = owo.buffById(id);
+    const buff = battleData.buffById(id);
     if (buff) buffMap.set(String(buff.name).toLowerCase(), buff);
   }
   const buffs = [];
@@ -324,7 +324,7 @@ function buildPanelEmbed(card, mode) {
   const next = card.new;
   const qualityDelta = deltaEmoji(next.quality, current.quality);
   const color = qualityDelta === UP ? 0x57F287 : qualityDelta === DOWN ? 0xED4245 : 0xFEE75C;
-  const weapon = owo.findWeapon(current.name);
+  const weapon = battleData.findWeapon(current.name);
   const currentClass = classifyEntries(current, weapon);
   const nextClass = classifyEntries(next, weapon);
   const isStat = mode === 'stat' || nextClass.buffs.length > 0;

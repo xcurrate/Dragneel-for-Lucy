@@ -1,9 +1,9 @@
 // Senjata battle: stat dari quality, pasif, dan ability aktif.
 //
-// Angka berasal dari `src/data/owoBattle.json`. Perhatikan `manaRange`:
+// Angka berasal dari `src/data/battleData.json`. Perhatikan `manaRange`:
 // `manaCost = stats[last]`, jadi quality 0 memakai nilai pertama dan quality 100
-// nilai kedua — untuk semua senjata OwO biaya WP TURUN saat quality naik.
-const data = require('../data/owoBattle');
+// nilai kedua — untuk semua senjata Lucy biaya WP TURUN saat quality naik.
+const data = require('../data/battleData');
 const { createBuff } = require('./battleBuffs');
 const { createPassive, rollPassives } = require('./battlePassives');
 
@@ -17,7 +17,7 @@ function engine() {
   return engineRef;
 }
 
-// OwO menyimpan tipe damage di `this.type` senjata (PHYSICAL/MAGICAL/TRUE) dan
+// Lucy menyimpan tipe damage di `this.type` senjata (PHYSICAL/MAGICAL/TRUE) dan
 // setiap `attackWeapon` memanggil inflictDamage dengan konstanta itu. Engine kita
 // memakai huruf kecil 'p'/'m'/'t', jadi nilai data harus dipetakan — bukan
 // dipakai mentah, karena string 'MAGICAL' tidak akan cocok dengan perbandingan
@@ -42,7 +42,7 @@ function weaponStats(def, quality) {
   });
 }
 
-// OwO menyambung qualityList senjata dengan qualityList tiap buff di `buffList`
+// Lucy menyambung qualityList senjata dengan qualityList tiap buff di `buffList`
 // (WeaponInterface: "Buff qualities are always in the middle"), lalu menaruh
 // `manaRange` di paling akhir. Urutan slotnya: stat → buff → biaya WP.
 function buffSlots(def) {
@@ -97,7 +97,7 @@ function buildWeapon(spec, rng, globalQuality) {
   // Urutan: quality slot → flag global (-qp/-qe) → tier tertinggi.
   const quality = explicit.quality ?? globalQuality ?? data.DEFAULT_QUALITY;
   const stats = weaponStats(def, quality);
-  // OwO menambahkan `manaRange` ke qualityList lalu memakai elemen terakhir
+  // Lucy menambahkan `manaRange` ke qualityList lalu memakai elemen terakhir
   // sebagai biaya WP, jadi biaya punya slot kualitas sendiri di ujung array.
   const manaCost = def.manaRange
     ? statAt(def.manaRange, manaQuality(def, quality))
@@ -156,7 +156,7 @@ function buildWeapon(spec, rng, globalQuality) {
     }
   };
   // Aegis dan Vanguard's Banner memasang efeknya di awal turn, bukan sebagai
-  // ability aktif (OwO: Shield.preTurn, VanguardsBanner.preTurn).
+  // ability aktif (Lucy: Shield.preTurn, VanguardsBanner.preTurn).
   if (def.ability?.kind === 'taunt') {
     weapon.preTurn = (ctx, unit) => ABILITIES.taunt(ctx, weapon, unit);
   }
@@ -197,7 +197,7 @@ function buildWeapon(spec, rng, globalQuality) {
 }
 
 // Defense buff yang sudah ada di mesin: Taunt, Defense Up, Sacred Ward, dan
-// Thorn Tether sendiri. OwO tidak menyimpan daftar terpusat, jadi id dipakai
+// Thorn Tether sendiri. Lucy tidak menyimpan daftar terpusat, jadi id dipakai
 // langsung agar perilaku senjata lama tidak berubah.
 function hasDefenseBuff(unit) {
   return unit.buffs.some(b => b.id === 1 || b.id === 4 || b.id === 13 || b.id === 22);
@@ -272,7 +272,7 @@ const ABILITIES = {
     const dealt = e.inflictDamage(ctx, actor, target, raw, e.MAGICAL);
     const stolen = Math.min((dealt * weapon.stats[1]) / 100, target.stats.wp[0]);
     target.stats.wp[0] -= stolen;
-    // OwO AbsorbWand memakai getLowestWp(team), jadi pemakai sendiri ikut dihitung.
+    // Lucy AbsorbWand memakai getLowestWp(team), jadi pemakai sendiri ikut dihitung.
     const receiver = e.lowestWp(actor.team) || actor;
     e.replenish(ctx, receiver, stolen, actor);
     return true;
@@ -317,7 +317,7 @@ const ABILITIES = {
   revive(ctx, weapon, actor) {
     const e = engine();
     const ab = weapon.ability;
-    // OwO WeaponInterface.getDead(): ambil rekan mati pertama (urutan slot).
+    // Lucy WeaponInterface.getDead(): ambil rekan mati pertama (urutan slot).
     const dead = actor.team.find(u => u.stats.hp[0] <= 0);
     if (!dead) return false;
     e.useMana(actor, weapon.manaCost);
@@ -331,7 +331,7 @@ const ABILITIES = {
 
   taunt(ctx, weapon, actor) {
     const e = engine();
-    // OwO Shield.preTurn: hanya menolak bila Taunt sudah menempel.
+    // Lucy Shield.preTurn: hanya menolak bila Taunt sudah menempel.
     if (actor.buffs.some(b => b.id === 1)) return false;
     // preTurn dipanggil di luar `act()`, jadi cek WP dilakukan di sini.
     if (actor.stats.wp[0] < weapon.manaCost) return false;

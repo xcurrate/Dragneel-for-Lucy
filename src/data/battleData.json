@@ -1,7 +1,7 @@
 {
   "source": "https://github.com/ChristopherBThai/Discord-OwO-Bot",
   "sourceLicense": "CC BY-NC-SA 4.0",
-  "note": "Data battle OwO hasil pembacaan kode (animals, weapons, buffs). Angka divalidasi dengan menjalankan class asli. Stat hewan skala kecil (0-8); kekuatan berasal dari level. Tiga rune (Forgotten/Celebration/Luck) bertanda disabled=true di OwO: tidak bisa di-roll baru, tapi tetap berfungsi di battle.",
+  "note": "Data battle Lucy hasil pembacaan kode (animals, weapons, buffs). Angka divalidasi dengan menjalankan class asli. Stat hewan skala kecil (0-8); kekuatan berasal dari level. Tiga rune (Forgotten/Celebration/Luck) bertanda disabled=true di Lucy: tidak bisa di-roll baru, tapi tetap berfungsi di battle.",
   "passiveBonus": 1,
   "passiveBonusNote": "Setiap senjata boleh memakai pasif bawaan `passiveCount` sampai `passiveCount + passiveBonus`. Senjata bisa menimpa lewat field `passiveBonus` sendiri (Rune of the Forgotten: 2, karena 0+1 masih dianggap terlalu sempit untuk rune ber-stat TRUE).",
   "formulas": {
@@ -689,8 +689,8 @@
         "awand",
         "absorbwand"
       ],
-      "owoId": 109,
-      "owoIdNote": "ID resmi OwO. `id` internal tidak diubah karena dipakai kode & tes.",
+      "lucyId": 109,
+      "lucyIdNote": "ID resmi Lucy. `id` internal tidak diubah karena dipakai kode & tes.",
       "type": "MAGICAL",
       "qualityList": [
         [
@@ -740,8 +740,8 @@
         "flame",
         "flamestaff"
       ],
-      "owoId": 110,
-      "owoIdNote": "ID resmi OwO. `id` internal tidak diubah karena dipakai kode & tes.",
+      "lucyId": 110,
+      "lucyIdNote": "ID resmi Lucy. `id` internal tidak diubah karena dipakai kode & tes.",
       "type": "MAGICAL",
       "qualityList": [
         [
@@ -809,8 +809,8 @@
         "target": "all_enemies"
       },
       "manaCostNote": "manaCost = stats[last] dari quality manaRange; q0 = nilai pertama, q100 = nilai kedua (biaya TURUN saat quality naik)",
-      "owoId": 111,
-      "owoIdNote": "ID resmi OwO. `id` internal tidak diubah karena dipakai kode & tes.",
+      "lucyId": 111,
+      "lucyIdNote": "ID resmi Lucy. `id` internal tidak diubah karena dipakai kode & tes.",
       "pristineEmojis": [
         "<:pcestaff:1541867900627845170>",
         "<:puestaff:1541867982249263274>",
@@ -978,8 +978,8 @@
         "axe",
         "glacialaxe"
       ],
-      "owoId": 115,
-      "owoIdNote": "ID resmi OwO. `id` internal tidak diubah karena dipakai kode & tes.",
+      "lucyId": 115,
+      "lucyIdNote": "ID resmi Lucy. `id` internal tidak diubah karena dipakai kode & tes.",
       "type": "PHYSICAL",
       "qualityList": [
         [
@@ -1222,8 +1222,8 @@
         "lsy",
         "leechscythe"
       ],
-      "owoId": 120,
-      "owoIdNote": "ID resmi OwO. `id` internal tidak diubah karena dipakai kode & tes.",
+      "lucyId": 120,
+      "lucyIdNote": "ID resmi Lucy. `id` internal tidak diubah karena dipakai kode & tes.",
       "type": "PHYSICAL",
       "qualityList": [
         [
@@ -1278,8 +1278,8 @@
         "foul",
         "foulfish"
       ],
-      "owoId": 121,
-      "owoIdNote": "ID resmi OwO. `id` internal tidak diubah karena dipakai kode & tes.",
+      "lucyId": 121,
+      "lucyIdNote": "ID resmi Lucy. `id` internal tidak diubah karena dipakai kode & tes.",
       "type": "PHYSICAL",
       "qualityList": [
         [
@@ -1452,7 +1452,7 @@
     {
       "id": 123,
       "name": "Bleeding Gaze",
-      "owoId": 123,
+      "lucyId": 123,
       "emojis": [
         "<:cbgaze:1550293795525107762>",
         "<:ubgaze:1550294757874606131>",
@@ -1496,7 +1496,7 @@
     {
       "id": 124,
       "name": "Conduit Claw",
-      "owoId": 124,
+      "lucyId": 124,
       "emojis": [
         "<:ccclaw:1550496878523711599>",
         "<:ucclaw:1550496898786529311>",
@@ -1538,7 +1538,7 @@
     {
       "id": 125,
       "name": "Staff of Corruption",
-      "owoId": 125,
+      "lucyId": 125,
       "emojis": [
         "<:ccorstaff:1550629532824764446>",
         "<:ucorstaff:1550629551120580719>",
@@ -1578,7 +1578,7 @@
     {
       "id": 131,
       "name": "Scepter of Celebrations",
-      "owoId": 131,
+      "lucyId": 131,
       "emojis": [
         "<:ccscept:1570878664332284045>",
         "<:ucscept:1570878686696181833>",
@@ -1613,7 +1613,7 @@
     {
       "id": 129,
       "name": "Wounding Crossbow",
-      "owoId": 129,
+      "lucyId": 129,
       "emojis": [
         "<:cwcross:1552772849398186025>",
         "<:uwcross:1552772874190979112>",
@@ -1659,7 +1659,7 @@
     {
       "id": 126,
       "name": "Soul Tithe",
-      "owoId": 126,
+      "lucyId": 126,
       "aliases": [
         "stithe",
         "soul",
@@ -1700,7 +1700,7 @@
     {
       "id": 127,
       "name": "Briar-Heart Staff",
-      "owoId": 127,
+      "lucyId": 127,
       "aliases": [
         "bhstaff",
         "briarheart",
@@ -1747,7 +1747,7 @@
     {
       "id": 128,
       "name": "Arbiter's Edge",
-      "owoId": 128,
+      "lucyId": 128,
       "aliases": [
         "aedge",
         "edge",

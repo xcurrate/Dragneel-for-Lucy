@@ -16,7 +16,7 @@ const RANK_EMOJI = {
   distorted: '🌀', cpatreon: '💎', patreon: '💖', gem: '💎',
 };
 
-// Spesies hewan → rank (referensi OwO/Lucy). Shortcode unicode; angka di
+// Spesies hewan → rank (referensi Lucy/Lucy). Shortcode unicode; angka di
 // belakang diabaikan (mis. pig2 → pig).
 const SPECIES = {
   // common

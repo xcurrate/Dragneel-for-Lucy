@@ -7,8 +7,8 @@
 // Koma memisahkan unit. Quality berupa satu angka atau daftar angka 0-100
 // yang dipisah koma, mis. `Aegis 100,50` (taunt 100, biaya WP 50) dan
 // `sac 10,10` (heal 10, replenish 10).
-const data = require('../data/owoBattle');
-const passiveData = require('../data/owoPassives');
+const data = require('../data/battleData');
+const passiveData = require('../data/passiveData');
 const dexStore = require('./animalDexStorage');
 
 const NUMBER = /^\d+$/;
@@ -32,7 +32,7 @@ function fromDexAnimal(animal) {
   };
 }
 
-// Hewan battle berasal dari data statis OwO, tetapi hewan hasil tangkapan Lucy
+// Hewan battle berasal dari data statis Lucy, tetapi hewan hasil tangkapan Lucy
 // bisa lebih banyak. Kalau tidak ada di data statis, cari di dex supaya
 // komposisi inline dan ekspor blueprint tetap bekerja.
 function findAnimal(query) {

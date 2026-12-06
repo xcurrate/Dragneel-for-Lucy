@@ -4,15 +4,15 @@
 // dengan informasi senjata (bukan ephemeral, bukan reply).
 //
 // Kualitas tiap slot dibaca dari nilai efek yang tertulis di kartu lalu
-// dibalik memakai rentang di `owoBattle.json` / `owoPassives.json`:
+// dibalik memakai rentang di `battleData.json` / `passiveData.json`:
 //   quality = (nilai - min) / (max - min) * 100
 // "Kualitas: X%" di kartu adalah rata-rata seluruh slot (senjata + pasif).
 const {
   ContainerBuilder, TextDisplayBuilder, SectionBuilder, ThumbnailBuilder,
   ActionRowBuilder, ButtonBuilder, ButtonStyle, MessageFlags,
 } = require('discord.js');
-const owo = require('../data/owoBattle');
-const passiveData = require('../data/owoPassives');
+const battleData = require('../data/battleData');
+const passiveData = require('../data/passiveData');
 const battleEmoji = require('./battleEmoji');
 const dexStore = require('../utils/animalDexStorage');
 const animalDex = require('./animalDex');
@@ -162,7 +162,7 @@ function parseWeaponCard(message) {
 
 // Hitung quality tiap slot dari nilai yang tertulis di kartu.
 function calculate(card) {
-  const def = owo.findWeapon(card.name);
+  const def = battleData.findWeapon(card.name);
   const result = {
     card,
     def,
@@ -183,7 +183,7 @@ function calculate(card) {
     return result;
   }
 
-  const fallback = card.quality ?? owo.DEFAULT_QUALITY;
+  const fallback = card.quality ?? battleData.DEFAULT_QUALITY;
   // Weapon yang ability-nya berupa buff (tanpa statKey) sudah diwakili buffSlots;
   // qualityList-nya sama dengan buff, jadi jangan dihitung dua kali.
   const abilityIsBuff = !def.ability?.stat && (def.buffList || []).length > 0;
@@ -192,7 +192,7 @@ function calculate(card) {
     const quality = invertQuality(value, range);
     if (quality == null) result.warnings.push('Stat senjata tidak terbaca dari kartu; memakai kualitas rata-rata.');
     return {
-      statKey: def.ability?.stat || owo.statOrder?.[i + 1] || 'att',
+      statKey: def.ability?.stat || battleData.statOrder?.[i + 1] || 'att',
       value,
       range,
       quality: quality ?? fallback,
@@ -200,7 +200,7 @@ function calculate(card) {
   });
 
   for (const id of def.buffList || []) {
-    const bdef = owo.buffById(id);
+    const bdef = battleData.buffById(id);
     if (!bdef) continue;
     const line = card.lines.find(item => item.name.toLowerCase() === bdef.name.toLowerCase());
     const values = line ? effectValues(line.desc) : [];
@@ -267,7 +267,7 @@ function qualityText(values) {
 }
 
 function isDefaultQuality(values) {
-  return values.length > 0 && values.every(value => Math.round(value) === owo.DEFAULT_QUALITY);
+  return values.length > 0 && values.every(value => Math.round(value) === battleData.DEFAULT_QUALITY);
 }
 
 function buildBlueprint(def, weaponValues, passiveSlots) {

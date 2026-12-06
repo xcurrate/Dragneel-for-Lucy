@@ -1,8 +1,8 @@
 // Blueprint tim = komposisi inline yang dipakai `d sim`, mis.
 //   snail sword crit mtap, snail Aegis 100,50 sac 10,10
 // Modul ini menghubungkan tim tersimpan dengan format tersebut.
-const data = require('../data/owoBattle');
-const passiveData = require('../data/owoPassives');
+const data = require('../data/battleData');
+const passiveData = require('../data/passiveData');
 const dexStore = require('./animalDexStorage');
 
 function aliasOf(entry) {

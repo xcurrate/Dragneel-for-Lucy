@@ -1,20 +1,20 @@
 // Emoji untuk tampilan battle: hewan, senjata, pasif, dan stat.
 //
-// Token emoji OwO berasal dari aplikasi lain, jadi tidak bisa dirender bot ini
+// Token emoji Lucy berasal dari aplikasi lain, jadi tidak bisa dirender bot ini
 // sebelum di-mirror ke aplikasi bot (mekanismenya sama dengan dex, lihat
 // `services/animalDex.js`). Mirror dijalankan sekali saat start; render hanya
 // membaca cache supaya tetap sinkron.
-const data = require('../data/owoBattle');
-const passiveData = require('../data/owoPassives.json');
+const data = require('../data/battleData');
+const passiveData = require('../data/passiveData.json');
 const dexStore = require('../utils/animalDexStorage');
 const dex = require('./animalDex');
 
-// Ambang rank OwO: 7 tingkat (common → fabled). Emoji senjata/pasif disusun
+// Ambang rank Lucy: 7 tingkat (common → fabled). Emoji senjata/pasif disusun
 // mengikuti urutan ini, jadi index-nya ditentukan dari quality.
 const RANK_THRESHOLDS = [0.2, 0.2, 0.2, 0.2, 0.14, 0.05, 0.01];
 const RANK_NAMES = ['Common', 'Uncommon', 'Rare', 'Epic', 'Mythical', 'Legendary', 'Fabled'];
 
-// Token asli OwO; setelah mirror, `resolve` mengembalikan token aplikasi bot.
+// Token asli Lucy; setelah mirror, `resolve` mengembalikan token aplikasi bot.
 const RANK_TOKENS = [
   '<:common:1521986808169369700>',
   '<:uncommon:1521986825307029614>',
@@ -47,7 +47,7 @@ function rankEmoji(quality) {
   return resolve(RANK_TOKENS[index], RANK_FALLBACK[index]);
 }
 
-// Token hasil mirror bila sudah ada. Token asli OwO dipakai apa adanya kalau bot
+// Token hasil mirror bila sudah ada. Token asli Lucy dipakai apa adanya kalau bot
 // ternyata punya akses ke emoji itu (emoji guild milik bot sendiri); selain itu
 // pakai emoji unicode supaya tampilan tidak menampilkan teks mentah `<:nama:id>`.
 function resolve(token, fallback) {

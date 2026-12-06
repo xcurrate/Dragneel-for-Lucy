@@ -15,7 +15,7 @@ const { averageQuality } = require('../services/battleWeapon');
 const { createRng, randomSeed } = require('../services/battleRng');
 const globalSim = require('../services/globalSim');
 const battleLogStore = require('../utils/battleLogStorage');
-const data = require('../data/owoBattle');
+const data = require('../data/battleData');
 const donor = require('../utils/donor');
 const {
   simEmbed, simProgressEmbed, renderMatchup, duelEmbed, usageEmbed, errorEmbed, warnEmbed,
@@ -1118,7 +1118,7 @@ async function handleRaidBlueprint(message, args, prefix, deps = {}) {
   }
   const image = await raidImageFromMessage(message);
   if (!image) {
-    return sendEmbed(message, errorEmbed('Kirim/balas gambar kartu raid OwO. Contoh: `d sim raid` sebagai balasan gambar boss.'));
+    return sendEmbed(message, errorEmbed('Kirim/balas gambar kartu raid Lucy. Contoh: `d sim raid` sebagai balasan gambar boss.'));
   }
   const isDev = deps.isDeveloper ? deps.isDeveloper(message) : false;
   const donorActive = isDonorMessage(message, deps);
