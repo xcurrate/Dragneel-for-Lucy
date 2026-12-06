@@ -1,14 +1,14 @@
-// Mesin simulasi battle. Meniru mekanik OwO, tapi deterministik: semua
+// Mesin simulasi battle. Meniru mekanik Lucy, tapi deterministik: semua
 // randomness lewat RNG ber-seed supaya hasil bisa direproduksi dan diuji.
 //
-// Layout stat sengaja sama persis dengan OwO supaya port pasif/senjata tidak
+// Layout stat sengaja sama persis dengan Lucy supaya port pasif/senjata tidak
 // perlu diterjemahkan:
 //   hp/wp         : [current, base, prev, bonus] → maksimum = base + bonus
 //   att/mag/pr/mr : [base, bonus]                → nilai efektif = base + bonus
 //
-// Perbedaan yang disengaja dari OwO: `Math.random` diganti RNG ber-seed, dan
+// Perbedaan yang disengaja dari Lucy: `Math.random` diganti RNG ber-seed, dan
 // wear/takedown/XP tidak disimulasikan karena tidak memengaruhi hasil battle.
-const data = require('../data/owoBattle');
+const data = require('../data/battleData');
 const { createRng } = require('./battleRng');
 const { buildWeapon, weaponAbility } = require('./battleWeapon');
 const { stackOf } = require('./battleBuffs');
@@ -36,7 +36,7 @@ function maxWp(unit) { return unit.stats.wp[1] + unit.stats.wp[3]; }
 function isAlive(unit) { return unit.stats.hp[0] > 0; }
 function aliveOf(team) { return team.filter(isAlive); }
 
-// Penanda anti-rekursi, pengganti `tags.has(...)` OwO. Contoh: lifesteal yang
+// Penanda anti-rekursi, pengganti `tags.has(...)` Lucy. Contoh: lifesteal yang
 // memicu lifesteal lagi, atau thorns yang memantulkan damage pantulan.
 function tagged(ctx, tag, unit) { return ctx.tags.has(`${tag}:${unit.pid}`); }
 
@@ -118,7 +118,7 @@ function chooseTarget(attacker, allies, enemies, rng, { hasBuff, excludeBuffId, 
   return pickRandom(pool, rng);
 }
 
-// Satu-satunya jalur damage. Urutan hook mengikuti inflictDamage OwO:
+// Satu-satunya jalur damage. Urutan hook mengikuti inflictDamage Lucy:
 // attacked (penerima) → attack (penyerang) → kurangi HP → postAttacked → postAttack.
 function inflictDamage(ctx, attacker, target, rawDamage, type, { bypassRes = false } = {}) {
   let amount = rawDamage;
@@ -155,7 +155,7 @@ function inflictDamage(ctx, attacker, target, rawDamage, type, { bypassRes = fal
   return Math.round(total);
 }
 
-// `revive` membolehkan target ber-HP 0 ikut disembuhkan. OwO memanggil heal
+// `revive` membolehkan target ber-HP 0 ikut disembuhkan. Lucy memanggil heal
 // setelah menyetel `hp[0] = 0`, jadi jalur revive memang lewat sini.
 function heal(ctx, target, amount, from, { overheal = false, revive = false } = {}) {
   if (!target) return 0;
@@ -198,7 +198,7 @@ function heal(ctx, target, amount, from, { overheal = false, revive = false } = 
   return Math.round(total);
 }
 
-// `overreplenish` mengizinkan WP melewati maksimum hingga 150% (OwO: Arcane Scepter).
+// `overreplenish` mengizinkan WP melewati maksimum hingga 150% (Lucy: Arcane Scepter).
 function replenish(ctx, target, amount, from, { overreplenish = false } = {}) {
   if (!target || !isAlive(target)) return 0;
   const cap = maxWp(target) * (overreplenish ? 1.5 : 1);
@@ -251,7 +251,7 @@ function buildStats(base) {
 }
 
 function buildUnit(spec, rng, quality) {
-  // `coeffs` adalah stat skala kecil (0-8 untuk hewan OwO, 0-14 untuk dex Lucy).
+  // `coeffs` adalah stat skala kecil (0-8 untuk hewan Lucy, 0-14 untuk dex Lucy).
   // Keduanya koefisien, bukan HP final — kekuatan berasal dari level.
   const base = spec.finalStats ? null : data.baseStats(spec.coeffs, spec.level);
   const finalHp = spec.finalStats ? spec.finalStats.hp : null;
@@ -314,7 +314,7 @@ function bindBuff(ctx, target, buff) {
   if (rule.kind === 'independent') { target.buffs.push(buff); ctx.log?.buff(target, buff); return; }
 
   if (rule.kind === 'replace') {
-    // Flame: instance lama meledak lalu dibuang. OwO menghitung ledakan dari
+    // Flame: instance lama meledak lalu dibuang. Lucy menghitung ledakan dari
     // buff yang BARU menempel (`this.stats[1]`), bukan dari yang lama.
     for (const old of target.buffs.filter(same)) {
       old.explode?.(ctx, target, buff);
@@ -363,7 +363,7 @@ function runTurn(ctx, player, enemy) {
     }
   }
 
-  // OwO selalu memberi giliran pertama ke tim pemain (`executeTurn` dipanggil
+  // Lucy selalu memberi giliran pertama ke tim pemain (`executeTurn` dipanggil
   // dengan tim pemain sebagai `team`). Simulasi mengikuti itu apa adanya: yang
   // diukur adalah peluang menang tim ini di battle sungguhan, jadi keuntungan
   // giliran pertama memang bagian dari hasil, bukan noise yang perlu dibuang.
@@ -382,10 +382,10 @@ function runTurn(ctx, player, enemy) {
       allies = second; foes = first;
     }
     if (!actor || !isAlive(actor)) continue;
-    // OwO Shield.attackWeapon: setelah Taunt baru dipasang di preTurn, unit
+    // Lucy Shield.attackWeapon: setelah Taunt baru dipasang di preTurn, unit
     // melewati serangan pada turn itu.
     if (actor.skippedAttack) { ctx.log?.act(actor, 'skip'); ctx.log?.action(actor); continue; }
-    // OwO memanggil canAttack semua buff (tidak berhenti di yang pertama),
+    // Lucy memanggil canAttack semua buff (tidak berhenti di yang pertama),
     // karena buff bisa mengubah durasinya sendiri di sini. Freeze hanya boleh
     // menghabiskan SATU stack per giliran ("remove a stack after triggering"),
     // jadi stack lain pada unit yang sama tidak ikut ditembak di giliran ini.
@@ -461,7 +461,7 @@ function basicAttack(ctx, actor, allies, foes) {
   if (!target) return;
   ctx.log?.act(actor, 'attack');
   // Sebagian senjata mengganti serangan dasarnya, bukan menambah ability aktif
-  // (OwO: override attackPhysical). Bentuknya `basicAttack` di data.
+  // (Lucy: override attackPhysical). Bentuknya `basicAttack` di data.
   const weapon = actor.weapon;
   const override = weapon && weapon.def && weapon.def.basicAttack;
   if (override && override.kind === 'mixed_true') {

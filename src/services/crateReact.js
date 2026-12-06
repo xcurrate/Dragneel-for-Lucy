@@ -1,7 +1,7 @@
 // Reaksi otomatis untuk pesan buka Weapon Crate dari Lucy. Bot membaca emoji
 // senjata yang ditemukan, menentukan rank tertinggi, lalu memberi reaksi berupa
 // emoji rank itu sendiri — kecuali Epic yang memakai 👎 (bukan emoji Epic).
-const owo = require('../data/owoBattle');
+const battleData = require('../data/battleData');
 const battleEmoji = require('./battleEmoji');
 
 const LUCY_BOT_ID = process.env.LUCY_BOT_ID || '1438615298012872817';
@@ -16,7 +16,7 @@ const UNICODE_FALLBACK = ['⚪', '🟢', '🔵', '🟣', '🟠', '🟡', '🔴']
 
 // ID emoji senjata → index rank. Mencakup varian biasa dan pristine.
 const rankById = new Map();
-for (const weapon of owo.weapons()) {
+for (const weapon of battleData.weapons()) {
   for (const key of ['emojis', 'pristineEmojis']) {
     (weapon[key] || []).forEach((token, index) => {
       const id = /:(\d+)>/.exec(token || '')?.[1];

@@ -290,7 +290,7 @@ dan bisa diklik). Labelnya berubah jadi **Nama** untuk kembali. Pilihan ini ikut
 terbawa saat pindah halaman, dan mention ditampilkan tanpa mengirim notifikasi
 (`allowedMentions: { parse: [] }`).
 
-## Simulasi battle (gaya OwO)
+## Simulasi battle (gaya Lucy)
 
 Simulasi pertarungan 1 lawan 1 sampai 3 lawan 3 yang meniru mekanik battle
 [Discord-OwO-Bot](https://github.com/ChristopherBThai/Discord-OwO-Bot). Hasilnya
@@ -319,7 +319,7 @@ Perintah:
 | `d sim snail sword crit mtap, snail Aegis 100,50 sac 10,10 vs 100 snail` | komposisi inline: koma memisahkan unit, angka di depan hewan = level, angka setelah senjata/pasif = quality |
 
 Semua balasan `d team` dan `d sim` berupa embed. Ikon hewan, senjata, pasif, dan
-stat diambil dari emoji OwO; emoji itu di-mirror ke aplikasi bot sekali saat start
+stat diambil dari emoji Lucy; emoji itu di-mirror ke aplikasi bot sekali saat start
 (mekanisme yang sama dengan dex), lalu dibaca dari cache.
 
 ### Memasang senjata: `dtm s`
@@ -361,7 +361,7 @@ Aturannya:
 
 Senjata dan pasif yang namanya dikenal tetapi mekaniknya belum ada dijawab
 "belum punya mekanik simulasi", bukan "tidak dikenal". Daftarnya ada di
-`src/data/owoPending.json`.
+`src/data/pendingData.json`.
 
 ### Level
 
@@ -411,7 +411,7 @@ Aturannya:
 
 ### Tampilan `d team show`
 
-Tiap slot jadi satu blok, mengikuti format OwO: nomor slot, level, emoji hewan,
+Tiap slot jadi satu blok, mengikuti format Lucy: nomor slot, level, emoji hewan,
 nama, lalu stat final yang benar-benar dipakai simulasi.
 
 ```
@@ -440,7 +440,7 @@ sendiri. Menumpuk di unit yang sama menggabung durasi, bukan menjumlah persen �
 dua Wither menjadi 4 turn, tetap −40%, bukan −80%.
 
 Dua hal yang tidak ada di deskripsi sumber dan karenanya dicatat eksplisit di
-`owoBattle.json`:
+`battleData.json`:
 
 - `spreadWeakening: 0.5` — angka "semakin melemah" tidak disebutkan. Ubah di data
   bila sumber menyebut nilai lain; kode membacanya dari sana.
@@ -458,7 +458,7 @@ Midnight Curse punya empat efek sekaligus: damage 30% MAG di akhir tiap turn,
 damage keluar -20%, heal diterima -40%, dan kehilangan 20% Max WP tiap turn.
 Hanya damage 30% yang punya slot quality; tiga persen lainnya tidak disebut
 sumber sebagai quality, jadi tetap di semua tier dan disimpan sebagai
-`damageReduction`/`healReduction`/`wpDrain` di `owoBattle.json`.
+`damageReduction`/`healReduction`/`wpDrain` di `battleData.json`.
 
 Asumsi yang dicatat di data (`assumptionNotes`): slot pasif 1 (sumber tidak
 menyebut), dan tidak ada damage langsung karena sumber juga tidak menyebut
@@ -511,7 +511,7 @@ Damage ke boss +10-25% sesuai quality. Efek ini hanya berlaku bila sasaran
 **bertanda boss** (`spec.isBoss`); simulasi PvP, mirror, dan lawan tim biasa
 tidak terpengaruh karena lawannya bukan boss.
 
-Emoji mengikuti pola OwO: awalan huruf menandai rank — `c`ommon, `u`ncommon,
+Emoji mengikuti pola Lucy: awalan huruf menandai rank — `c`ommon, `u`ncommon,
 `r`are, `e`pic, `m`ythical, `l`egendary, `f`abled. Jadi `fgslayer` adalah
 varian Fabled (quality 100), setara `fthorns` untuk Thorns. Ketujuh token
 (`cgslayer`…`fgslayer`) sudah terisi di data.
@@ -525,25 +525,25 @@ langsung memakai Great Sword Fabled, dan ikon `fgreatsword` yang tampil di
 `d team show` memang senjata yang dipakai `d sim` — bukan roll terpisah.
 Pasif senjata ikut tier yang sama.
 
-Stat manual memakai skala koefisien OwO (0-14), bukan HP final: `hp` 8 di level 50
+Stat manual memakai skala koefisien Lucy (0-14), bukan HP final: `hp` 8 di level 50
 menghasilkan HP jauh lebih besar daripada di level 1. Kekuatan berasal dari level.
 
 Yang **tidak** disimulasikan: wear senjata, takedown, dan XP. Ketiganya tidak
 memengaruhi hasil pertarungan.
 
-### Perbedaan yang disengaja dari OwO
+### Perbedaan yang disengaja dari Lucy
 
-- **Sisi pembuka diacak.** OwO selalu memberi giliran pertama ke tim pemain; pada
+- **Sisi pembuka diacak.** Lucy selalu memberi giliran pertama ke tim pemain; pada
   simulasi itu membuat pertarungan cermin menang ~75%. Di sini sisi pembuka
   diacak per pertarungan lewat seed, sehingga cermin mendekati 50%.
 - **Tanpa `Math.random`.** Semua roll memakai RNG ber-seed agar bisa diulang.
 
 ### Sumber angka
 
-- `src/data/owoBattle.js` — 20 hewan, 28 senjata, 16 buff, plus formula.
-  Angkanya dibaca langsung dari tabel OwO, bukan perkiraan.
-- `src/data/owoPassives.json` — 23 pasif (lihat bagian di bawah).
-- `src/data/owoPending.json` — senjata/pasif yang nama dan alias-nya sudah
+- `src/data/battleData.js` — 20 hewan, 28 senjata, 16 buff, plus formula.
+  Angkanya dibaca langsung dari tabel Lucy, bukan perkiraan.
+- `src/data/passiveData.json` — 23 pasif (lihat bagian di bawah).
+- `src/data/pendingData.json` — senjata/pasif yang nama dan alias-nya sudah
   dikenal tetapi stat serta ability-nya belum ada. Dipakai agar input seperti
   `weapon=stithe` dijawab "belum punya data simulasi", bukan "tidak dikenal".
 - `src/services/battleEngine.js` — turn loop, damage, resistensi, heal, WP.
@@ -613,7 +613,7 @@ ada saat panel dibuka lagi atau bot restart.
 
 XP battle dibagi rata ke seluruh tim; jumlah tim dibaca dari tombol halaman
 kartu (mis. `2/4`). Tim aktif memakai pembulatan ke atas, tim nonaktif ke bawah.
-XP per battle mengikuti OwO: **200 + bonus streak** (bonus hanya di kelipatan
+XP per battle mengikuti Lucy: **200 + bonus streak** (bonus hanya di kelipatan
 10/50/100/500/1000), lalu dikali multiplier catch-up level pet. Level lawan
 dianggap sama karena tidak ada di kartu. Prediksi memakai simulasi battle per
 battle dan default **3.000 battle/hari**. Multiplier Knowledge belum dihitung.
@@ -748,7 +748,7 @@ Efficiency 100→200 `6.556.464`.
 
 ## Data pasif battle (referensi simulasi)
 
-`src/data/owoPassives.json` berisi 21 pasif battle dari
+`src/data/passiveData.json` berisi 21 pasif battle dari
 [Discord-OwO-Bot](https://github.com/ChristopherBThai/Discord-OwO-Bot) (CC BY-NC-SA 4.0).
 Ini **data referensi**, bukan bagian dari gameplay Lucy: belum ada perintah yang membacanya.
 Dipakai sebagai acuan kalau fitur simulasi battle mulai dikerjakan.
@@ -757,10 +757,10 @@ Angka di dalamnya bukan hasil perkiraan. Semua diambil dengan membaca
 `src/commands/commandList/battle/passives/`, lalu diverifikasi dengan menjalankan class aslinya
 pada quality 0/50/100.
 
-Akses lewat `src/data/owoPassives.js`:
+Akses lewat `src/data/passiveData.js`:
 
 ```js
-const passives = require('./src/data/owoPassives');
+const passives = require('./src/data/passiveData');
 passives.get('Lifesteal');        // { id: 7, category: 'sustain', qualityList: [[15, 35]], ... }
 passives.statsAt(passives.get('Lifesteal'), 50);  // [25] -> 25% lifesteal
 passives.byCategory('reflect');   // [Thorns]
@@ -770,7 +770,7 @@ Formula: `stat = min + (max - min) × quality / 100`, dengan quality 0-100 di-ro
 Kategori yang dipakai: `stat`, `damage`, `sustain`, `heal`, `defense`, `reflect`, `mana`,
 `onDeath`, `utility`.
 
-Kalau upstream OwO berubah, ganti JSON-nya; tidak ada langkah build.
+Kalau upstream Lucy berubah, ganti JSON-nya; tidak ada langkah build.
 
 ## Animal Dex
 Menangkap kartu **"Informasi animal"** yang dikirim bot Lucy (pesan Components V2) secara otomatis, lalu menyimpannya ke database SQLite (`data/animal-dex.db`). Dex bersifat **global** — satu entri per nama hewan, digabung dari semua server (hewan yang sama tidak diduplikasi antar server). Setiap kali bot Lucy mengirim/memperbarui kartu animal, datanya di-*upsert* per nama hewan sehingga dex selalu terbarui. Database skema lama (per-server) dimigrasikan otomatis ke global saat pertama dijalankan.

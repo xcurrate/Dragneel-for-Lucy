@@ -1,9 +1,9 @@
-// Pasif senjata. Port 1:1 dari OwO `battle/passives/`, memakai layout stat yang
+// Pasif senjata. Port 1:1 dari Lucy `battle/passives/`, memakai layout stat yang
 // sama sehingga rumusnya tidak berubah.
 //
 // Hook yang dipakai mesin: alterStats, attack, postAttack, attacked,
 // postAttacked, healed, postHealed, postReplenished, postTurn.
-const passiveData = require('../data/owoPassives.json');
+const passiveData = require('../data/passiveData.json');
 
 // battleEngine mengimpor modul ini, jadi import top-level akan melingkar.
 // Aksesor malas ini membuat siklusnya aman dan tetap satu pintu.

@@ -1,8 +1,8 @@
-// Buff & debuff battle. Port dari OwO `battle/buffs/`.
+// Buff & debuff battle. Port dari Lucy `battle/buffs/`.
 //
 // Durasi dalam turn dan dihitung mesin (battleEngine.runTurn), kecuali Freeze
 // yang mengelola durasinya sendiri lewat canAttack.
-const data = require('../data/owoBattle');
+const data = require('../data/battleData');
 
 // Frostbite berubah menjadi Freeze setiap 100 stack; Exposed menambah 1% damage
 // per stack. Keduanya angka tetap dari deskripsi sumber, bukan quality.
@@ -24,12 +24,12 @@ function statAt(range, quality) {
 }
 
 function statsFor(def, quality) {
-  // OwO menyimpan satu quality per entri `qualityList`; skalar berarti semua
+  // Lucy menyimpan satu quality per entri `qualityList`; skalar berarti semua
   // entri memakai nilai yang sama.
   return def.qualityList.map((range, i) => statAt(range, Array.isArray(quality) ? quality[i] : quality));
 }
 
-// Aturan penumpukan buff saat efek yang sama menempel lagi. OwO tidak seragam,
+// Aturan penumpukan buff saat efek yang sama menempel lagi. Lucy tidak seragam,
 // jadi tiap buff menentukan sendiri lewat `bind()` masing-masing:
 //   merge       — durasi instance lama ditambah, stat lama dipertahankan
 //   replace     — instance lama dibuang (Flame meledak dulu), lalu yang baru masuk
@@ -114,7 +114,7 @@ const FACTORIES = {
   3: (def, stats, from) => ({
     id: 3, name: def.name, debuff: true, stats, duration: 3, from,
     // Flame baru meledakkan instance lama lalu menempel; persen ledakan dan
-    // pemberinya diambil dari buff baru (`replacement`), sama seperti OwO yang
+    // pemberinya diambil dari buff baru (`replacement`), sama seperti Lucy yang
     // menghitung `this.stats[1]` di dalam bind() milik instance baru.
     explode(ctx, unit, replacement) {
       if (unit.stats.hp[0] <= 0) return;
@@ -132,7 +132,7 @@ const FACTORIES = {
     id: 5, name: def.name, debuff: true, stats, duration: 2, from,
     justCreated: true,
     // Freeze baru berlaku setelah turn pembuatannya selesai, dan durasinya
-    // diturunkan di canAttack (bukan postTurn) — persis seperti OwO.
+    // diturunkan di canAttack (bukan postTurn) — persis seperti Lucy.
     managesOwnDuration: true,
     postTurn() {
       if (this.justCreated) this.justCreated = false;
@@ -161,7 +161,7 @@ const FACTORIES = {
     postTurn(ctx, unit) {
       if (unit.stats.hp[0] <= 0) return;
       const e = engine();
-      // Heal dari PR, isi WP dari MR; keduanya memakai roll damage OwO.
+      // Heal dari PR, isi WP dari MR; keduanya memakai roll damage Lucy.
       const healAmount = e.getDamage(from.stats.pr, stats[0] / 100, ctx.rng);
       const wpAmount = e.getDamage(from.stats.mr, stats[1] / 100, ctx.rng);
       if (healAmount > 0) e.heal(ctx, unit, healAmount, from);
@@ -178,7 +178,7 @@ const FACTORIES = {
     // stack sekaligus tidak menjumlah melebihi heal yang masuk.
     postHealed(ctx, unit, healer, total) {
       const e = engine();
-      // OwO menandai unit yang healnya sudah dicuri (`tag.has('leech', animal)`)
+      // Lucy menandai unit yang healnya sudah dicuri (`tag.has('leech', animal)`)
       // dan berhenti di situ. Tanpa penanda ini dua unit ber-Leeching Scythe yang
       // saling menyerang akan saling mencuri curian tanpa akhir (stack overflow).
       if (e.tagged(ctx, 'leech', unit)) return;

@@ -4,9 +4,9 @@ const path = require('node:path');
 
 const ROOT = path.resolve(__dirname, '..');
 const catalog = require(path.join(ROOT, 'src/data/battleEmojiCatalog.json'));
-const battle = require(path.join(ROOT, 'src/data/owoBattle.json'));
-const passives = require(path.join(ROOT, 'src/data/owoPassives.json'));
-const pending = require(path.join(ROOT, 'src/data/owoPending.json'));
+const battle = require(path.join(ROOT, 'src/data/battleData.json'));
+const passives = require(path.join(ROOT, 'src/data/passiveData.json'));
+const pending = require(path.join(ROOT, 'src/data/pendingData.json'));
 
 function ids(tokens) {
   return tokens

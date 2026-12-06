@@ -9,7 +9,7 @@ function usage(prefix) {
     `\`${prefix} pet chart <hewan...> -<stat> -<levelAwal>-<levelAkhir>\``,
     `Contoh: \`${prefix} pet chart snail dragon -hp -50-100\``,
     'Stat: hp, att, pr, wp, mag, mr.',
-    'Hewan diambil dari Animal Dex (fallback data OwO).',
+    'Hewan diambil dari Animal Dex (fallback data Lucy).',
   ].join('\n');
 }
 
@@ -32,7 +32,7 @@ async function handlePetCommand(message, args, prefix) {
   const missing = parsed.animals.filter((name, index) => !pets[index]);
   if (missing.length) {
     await message.reply({
-      content: 'Hewan tidak ditemukan di dex/OwO: **' + missing.join(', ') + '**.\nPastikan namanya ada di `' + prefix + ' dex`.',
+      content: 'Hewan tidak ditemukan di dex/Lucy: **' + missing.join(', ') + '**.\nPastikan namanya ada di `' + prefix + ' dex`.',
       allowedMentions: { repliedTo: false, parse: [] },
     });
     return true;

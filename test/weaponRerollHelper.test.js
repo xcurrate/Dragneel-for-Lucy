@@ -208,7 +208,7 @@ At the start of the turn, apply <:ttether:4> **Thorn Tether** to your allies for
     const thorn = card.current.entries.find(entry => entry.name === 'Thorn Tether');
     assert.deepEqual(thorn.values, [36.5, 22.4, 21.7]);
     assert.equal(card.current.entries.find(entry => entry.name === 'Weapon Point').value, 27.6);
-    const weapon = require('../src/data/owoBattle').findWeapon('Briar-Heart Staff');
+    const weapon = require('../src/data/battleData').findWeapon('Briar-Heart Staff');
     const cls = helper.classifyEntries(card.current, weapon);
     assert.equal(cls.buffs[0].name, 'Thorn Tether');
     assert.equal(cls.passives[0].name, 'Weapon Point');

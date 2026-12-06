@@ -6,7 +6,7 @@
 // dengan seed yang sama agar peringkatnya adil.
 const { getGuildSettings, updateGuildSettings } = require('../utils/storage');
 const simParser = require('../utils/simParser');
-const data = require('../data/owoBattle');
+const data = require('../data/battleData');
 const sim = require('./battleSim');
 const emoji = require('./battleEmoji');
 const { averageQuality } = require('./battleWeapon');

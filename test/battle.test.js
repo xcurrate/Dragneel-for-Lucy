@@ -6,7 +6,7 @@ const { DatabaseSync } = require('node:sqlite');
 const path = require('node:path');
 
 const ROOT = path.join(__dirname, '..');
-const data = require(path.join(ROOT, 'src/data/owoBattle'));
+const data = require(path.join(ROOT, 'src/data/battleData'));
 const engine = require(path.join(ROOT, 'src/services/battleEngine'));
 const sim = require(path.join(ROOT, 'src/services/battleSim'));
 const simCommand = require(path.join(ROOT, 'src/commands/battleSim'));
@@ -19,7 +19,7 @@ const weaponModule = require(path.join(ROOT, 'src/services/battleWeapon'));
 const COEFFS_STRONG = { hp: 8, att: 6, pr: 2, wp: 3, mag: 5, mr: 1 };
 const COEFFS_WEAK = { hp: 4, att: 2, pr: 3, wp: 1, mag: 1, mr: 2 };
 
-describe('data battle OwO', () => {
+describe('data battle Lucy', () => {
   it('memuat hewan, senjata, dan buff dengan jumlah yang diharapkan', () => {
     assert.strictEqual(data.animals().length, 20);
     assert.strictEqual(data.weapons().length, 32);
@@ -77,7 +77,7 @@ describe('RNG ber-seed', () => {
 });
 
 describe('rumus damage', () => {
-  it('getDamage memakai roll ±50 seperti OwO', () => {
+  it('getDamage memakai roll ±50 seperti Lucy', () => {
     const rng = rngModule.createRng(5);
     const value = engine.getDamage([200, 0], 1, rng);
     assert.ok(value >= 150 && value <= 250, `damage ${value} di luar roll ±50`);
@@ -255,7 +255,7 @@ describe('pasif senjata', () => {
     const attacker = engine.buildUnit({ coeffs: COEFFS_STRONG, level: 40 }, rng);
     const target = engine.buildUnit({ coeffs: COEFFS_STRONG, level: 40 }, rng);
     target.weapon = { passives: [createPassive(8, 100, rng)] };
-    // Taunt 50% memotong damage dulu; OwO memanggil postAttacked dengan
+    // Taunt 50% memotong damage dulu; Lucy memanggil postAttacked dengan
     // `totalDamage` yang sudah dimitigasi, jadi pantulan ikut mengecil.
     engine.bindBuff({ rng, tags: new Set(), damageDealt: 0 }, target,
       createBuff(1, { quality: 100, from: target, duration: 2, rng }));
@@ -287,7 +287,7 @@ describe('pasif senjata', () => {
     const aBefore = a.stats.hp[0];
     const bBefore = b.stats.hp[0];
     engine.inflictDamage(ctx, a, b, 500, engine.TRUE);
-    // Tag `thorns` di OwO berlaku PER UNIT (`tags.has('thorns', animal)`), bukan
+    // Tag `thorns` di Lucy berlaku PER UNIT (`tags.has('thorns', animal)`), bukan
     // global. Jadi rantainya dua arah lalu berhenti: B memantul 175 ke A, lalu A
     // memantul 61,25 (35% x 175) ke B, lalu berhenti karena B sudah bertag.
     assert.strictEqual(aBefore - a.stats.hp[0], 175, 'A kena pantulan 35% x 500');
@@ -407,7 +407,7 @@ describe('buff', () => {
     assert.strictEqual(createBuff(2, { quality: q100.quality, from: null, duration: 3, rng }).stats[0], 50);
   });
 
-  // OwO: PoisonDagger.js memakai WeaponInterface.PHYSICAL untuk hit, sedangkan
+  // Lucy: PoisonDagger.js memakai WeaponInterface.PHYSICAL untuk hit, sedangkan
   // Poison.js memakai WeaponInterface.TRUE untuk tick racunnya. Keduanya harus
   // tetap berbeda: hit ditahan PR, tick menembus PR maupun MR.
   it('Poison Dagger: hit fisik, tick Poison TRUE (tembus resistensi)', () => {
@@ -467,8 +467,8 @@ describe('simulasi battle', () => {
     assert.ok(reverse.winRate < 20);
   });
 
-  it('tim pemain selalu menyerang lebih dulu seperti battle OwO', () => {
-    // OwO memanggil executeTurn dengan tim pemain sebagai `team`, jadi pemain
+  it('tim pemain selalu menyerang lebih dulu seperti battle Lucy', () => {
+    // Lucy memanggil executeTurn dengan tim pemain sebagai `team`, jadi pemain
     // selalu dapat giliran pertama. Simulasi tidak menetralkan keuntungan itu:
     // pada duel di mana kedua sisi bisa saling membunuh dalam satu pukulan,
     // sisi pemain yang menang.
@@ -539,7 +539,7 @@ describe('senjata', () => {
     const { buildWeapon } = require(path.join(ROOT, 'src/services/battleWeapon'));
     const low = buildWeapon({ id: 1, quality: 0 }, rngModule.createRng(1));
     const high = buildWeapon({ id: 1, quality: 100 }, rngModule.createRng(1));
-    assert.ok(low.manaCost >= high.manaCost, 'manaRange OwO menurun terhadap quality');
+    assert.ok(low.manaCost >= high.manaCost, 'manaRange Lucy menurun terhadap quality');
   });
 
   it('passives: [] berarti tanpa pasif, bukan undi acak', () => {
@@ -634,7 +634,7 @@ describe('embed UI', () => {
     assert.strictEqual(json.color, panel.COLOR.info);
   });
 
-  it('teamEmbed memakai format OwO: nomor, level, emoji, nama', () => {
+  it('teamEmbed memakai format Lucy: nomor, level, emoji, nama', () => {
     const labelled = { id: 1, name: 'Tank', slots: [{ slot: 1, label: 'lobbot', custom: COEFFS_STRONG, level: 100 }] };
     const name = panel.teamEmbed(labelled, { prefix: 'd' }).toJSON().fields[0].name;
     assert.match(name, /^\[1\] L\.100 /, 'diawali [slot] L.level');
@@ -1271,11 +1271,11 @@ describe('batch senjata baru: Bleeding Gaze, Conduit Claw, Corruption, Scepter',
     }
   });
 
-  it('menyimpan ID resmi OwO tanpa mengubah ID internal', () => {
+  it('menyimpan ID resmi Lucy tanpa mengubah ID internal', () => {
     const pairs = [[9, 109], [10, 110], [15, 115], [20, 120], [21, 121]];
-    for (const [internal, owo] of pairs) {
+    for (const [internal, lucyId] of pairs) {
       const w = data.weapons().find(x => x.id === internal);
-      assert.strictEqual(w.owoId, owo, `${w.name} owoId`);
+      assert.strictEqual(w.lucyId, lucyId, `${w.name} lucyId`);
     }
   });
 
@@ -1284,7 +1284,7 @@ describe('batch senjata baru: Bleeding Gaze, Conduit Claw, Corruption, Scepter',
     assert.deepStrictEqual(flame.stats, [40, 110]);
   });
 
-  // OwO memanggil inflictDamage dengan `this.type` senjata (FlameStaff.js:
+  // Lucy memanggil inflictDamage dengan `this.type` senjata (FlameStaff.js:
   // WeaponInterface.MAGICAL), bukan selalu PHYSICAL. Dulu engine memakai
   // `ab.type || PHYSICAL` dan `ab.type` berisi string 'MAGICAL', sehingga
   // perbandingan `type === MAGICAL` gagal dan resistensi MR tidak dipakai.
@@ -1309,7 +1309,7 @@ describe('batch senjata baru: Bleeding Gaze, Conduit Claw, Corruption, Scepter',
     assert.ok(lossMagic < lossPhys, `MR harus menahan Flame Staff (mag ${lossMagic} vs phys ${lossPhys})`);
   });
 
-  it('Glacial Axe tetap fisik walau ab.type berupa string OwO', () => {
+  it('Glacial Axe tetap fisik walau ab.type berupa string Lucy', () => {
     const me = [unit('me')];
     const phys = [unit('p1', { pr: [0.9, 0] })];
     const magic = [unit('m1', { mr: [0.9, 0] })];
@@ -1637,7 +1637,7 @@ describe('Witching Hour dan Midnight Curse', () => {
 describe('emoji battle', () => {
   const be = require(path.join(ROOT, 'src/services/battleEmoji'));
 
-  it('memetakan quality ke rank OwO', () => {
+  it('memetakan quality ke rank Lucy', () => {
     assert.strictEqual(be.rankName(10), 'Common');
     assert.strictEqual(be.rankName(30), 'Uncommon');
     assert.strictEqual(be.rankName(70), 'Epic');
@@ -1647,8 +1647,8 @@ describe('emoji battle', () => {
   });
 
   it('setiap senjata dan pasif punya 7 emoji (satu per rank)', () => {
-    const battle = require(path.join(ROOT, 'src/data/owoBattle'));
-    const passives = require(path.join(ROOT, 'src/data/owoPassives.json')).passives;
+    const battle = require(path.join(ROOT, 'src/data/battleData'));
+    const passives = require(path.join(ROOT, 'src/data/passiveData.json')).passives;
     for (const weapon of battle.weapons()) {
       // Senjata boleh tanpa 7 varian rank bila memakai satu emoji untuk semua
       // tier (`defaultEmoji`), atau bila ID-nya memang belum ada (`emojiNote`).
@@ -2016,8 +2016,8 @@ describe('dtm s memasang senjata ke slot', () => {
 });
 
 describe('alias senjata dan pasif', () => {
-  const battleData = require(path.join(ROOT, 'src/data/owoBattle'));
-  const passives = require(path.join(ROOT, 'src/data/owoPassives'));
+  const battleData = require(path.join(ROOT, 'src/data/battleData'));
+  const passives = require(path.join(ROOT, 'src/data/passiveData'));
 
   it('mengenali semua alias senjata dari daftar resmi', () => {
     const cases = {
@@ -2088,7 +2088,7 @@ describe('level default dan flag lvl', () => {
   const { handleSimCommand, parseFlags } = require(path.join(ROOT, 'src/commands/battleSim'));
   const { handleTeamCommand } = require(path.join(ROOT, 'src/commands/battleTeam'));
   const store = require(path.join(ROOT, 'src/utils/battleTeamStorage'));
-  const battleData = require(path.join(ROOT, 'src/data/owoBattle'));
+  const battleData = require(path.join(ROOT, 'src/data/battleData'));
 
   let tempDir;
   let replies;
@@ -2686,7 +2686,7 @@ describe('wiring mesin battle', () => {
 
   it('Rune of the Forgotten tidak punya ability aktif, hanya override serangan dasar', () => {
     const rune = data.weapons().find(w => w.id === 4);
-    assert.strictEqual(rune.ability.kind, 'none', 'OwO: "does not have an active ability"');
+    assert.strictEqual(rune.ability.kind, 'none', 'Lucy: "does not have an active ability"');
     assert.deepStrictEqual(rune.basicAttack, { kind: 'mixed_true', mixed: [0.65, 0.65] });
     assert.strictEqual(rune.statBoost, 'all');
   });
@@ -2749,7 +2749,7 @@ describe('Resurrection Staff', () => {
     return { rng, healer, dead, foe, ctx: { rng, tags: new Set(), damageDealt: 0 } };
   }
 
-  it('menghidupkan rekan mati pertama sesuai urutan slot (OwO getDead)', () => {
+  it('menghidupkan rekan mati pertama sesuai urutan slot (Lucy getDead)', () => {
     const { healer, dead, ctx } = setup(100);
     const second = engine.buildUnit({ label: 'mati2', level: 50, coeffs: COEFFS_STRONG }, ctx.rng);
     second.stats.hp[0] = 0;
@@ -3016,7 +3016,7 @@ describe('Leech (Leeching Scythe)', () => {
     x.stats.hp[0] = 500;
     y.stats.hp[0] = 500;
 
-    // OwO menandai unit yang healnya sudah dicuri (`tag.has('leech', animal)`)
+    // Lucy menandai unit yang healnya sudah dicuri (`tag.has('leech', animal)`)
     // sehingga curian tidak memicu curian balik. Tanpa itu, stack meledak.
     assert.doesNotThrow(() => engine.heal(ctx, x, 300, x));
   });
@@ -3033,7 +3033,7 @@ describe('Leech (Leeching Scythe)', () => {
     y.stats.hp[0] = 500;
 
     engine.heal(ctx, x, 300, x);
-    // Rantainya berhenti setelah dua lapis, sama seperti OwO: tag `leech`
+    // Rantainya berhenti setelah dua lapis, sama seperti Lucy: tag `leech`
     // disimpan PER unit, jadi curian X tidak bisa dicuri X lagi, tetapi curian
     // yang masuk ke Y masih bisa dicuri Y (Y belum bertag).
     //   X: +300 - 180 (dicuri Y) + 108 (Y mencuri 60% dari 180) = +228
@@ -3105,7 +3105,7 @@ describe("Defender's Aegis", () => {
   });
 });
 
-describe('update OwO: Wounding Crossbow, Frostbite, Pest, Exposed, Resonance, Living Hive, Frost Armor', () => {
+describe('update Lucy: Wounding Crossbow, Frostbite, Pest, Exposed, Resonance, Living Hive, Frost Armor', () => {
   const link = (me, them) => {
     for (const u of me) { u.team = me; u.foes = them; }
     for (const u of them) { u.team = them; u.foes = me; }
@@ -3125,7 +3125,7 @@ describe('update OwO: Wounding Crossbow, Frostbite, Pest, Exposed, Resonance, Li
     }
     assert.strictEqual(data.findWeapon('energystaff')?.id, 11, 'Energy Staff tanpa spasi');
     for (const [alias, id] of [['resonance', 28], ['res', 28], ['swarm', 25], ['hive', 25], ['frarm', 24], ['armor', 24]]) {
-      const def = require(path.join(ROOT, 'src/data/owoPassives')).get(alias);
+      const def = require(path.join(ROOT, 'src/data/passiveData')).get(alias);
       assert.strictEqual(def?.id, id, `alias pasif ${alias}`);
     }
   });
@@ -3265,7 +3265,7 @@ describe('update OwO: Wounding Crossbow, Frostbite, Pest, Exposed, Resonance, Li
 
   it('stat senjata dan pasif mengikuti update terbaru', () => {
     const weapon = name => data.weapons().find(w => w.name === name);
-    const passive = require(path.join(ROOT, 'src/data/owoPassives.json')).passives;
+    const passive = require(path.join(ROOT, 'src/data/passiveData.json')).passives;
     const passiveByName = name => passive.find(p => p.name === name);
 
     assert.deepStrictEqual(weapon('Healing Staff').qualityList, [[110, 160]]);
@@ -3375,7 +3375,7 @@ describe('update OwO: Wounding Crossbow, Frostbite, Pest, Exposed, Resonance, Li
     const foe = fresh('foe');
     link([me], [foe]);
     const cost = require(path.join(ROOT, 'src/services/battlePassives')).statsFor(
-      require(path.join(ROOT, 'src/data/owoPassives')).get('Living Hive'), 100,
+      require(path.join(ROOT, 'src/data/passiveData')).get('Living Hive'), 100,
     )[0];
     assert.strictEqual(cost, 2, 'quality 100 = 2 WP');
 
@@ -4176,7 +4176,7 @@ describe('senjata baru: Arbiter\'s Edge, Briar-Heart Staff, Soul Tithe', () => {
       assert.strictEqual(data.findWeapon(alias).id, id, `alias ${alias}`);
     }
     for (const id of [126, 127, 128]) {
-      assert.strictEqual(data.weapons().find(w => w.id === id).owoId, id);
+      assert.strictEqual(data.weapons().find(w => w.id === id).lucyId, id);
     }
   });
 
@@ -4347,7 +4347,7 @@ describe('pasif Double Strike', () => {
   });
 
   it('data memakai nama, alias, dan Unique Passive resmi', () => {
-    const def = require(path.join(ROOT, 'src/data/owoPassives')).get('ds');
+    const def = require(path.join(ROOT, 'src/data/passiveData')).get('ds');
     assert.strictEqual(def.id, 26);
     assert.strictEqual(def.name, 'Double Strike');
     assert.strictEqual(def.unique, true);
@@ -4427,11 +4427,11 @@ describe('pasif Lone Wolf', () => {
   const ctxOf = () => ({ rng, tags: new Set(), damageDealt: 0, turn: 1 });
 
   it('data memakai id, nama, dan alias resmi', () => {
-    const def = require(path.join(ROOT, 'src/data/owoPassives')).get('lwolf');
+    const def = require(path.join(ROOT, 'src/data/passiveData')).get('lwolf');
     assert.strictEqual(def.id, 23);
     assert.strictEqual(def.name, 'Lone Wolf');
     assert.deepStrictEqual(def.qualityList, [[10, 30], [10, 30]]);
-    assert.strictEqual(require(path.join(ROOT, 'src/data/owoPassives')).get('wolf').id, 23);
+    assert.strictEqual(require(path.join(ROOT, 'src/data/passiveData')).get('wolf').id, 23);
   });
 
   it('saat sendirian menambah damage keluar 30% pada quality 100', () => {

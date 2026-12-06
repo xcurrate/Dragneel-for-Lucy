@@ -1,10 +1,10 @@
-// Data pasif battle OwO, dipakai sebagai acuan fitur simulasi battle.
+// Data pasif battle Lucy, dipakai sebagai acuan fitur simulasi battle.
 //
 // Sumber: https://github.com/ChristopherBThai/Discord-OwO-Bot (CC BY-NC-SA 4.0),
 // dibaca dari `src/commands/commandList/battle/passives/`. Angka di
-// `owoPassives.json` sudah diverifikasi dengan menjalankan class aslinya pada
+// `passiveData.json` sudah diverifikasi dengan menjalankan class aslinya pada
 // quality 0/50/100, bukan hasil perkiraan dari dokumentasi.
-const data = require('./owoPassives.json');
+const data = require('./passiveData.json');
 
 // Dibaca dari modul mekanik supaya daftar ini tidak pernah menyimpang dari
 // implementasinya. `battlePassives` tidak mengimpor balik file ini, jadi aman.
@@ -12,7 +12,7 @@ const MECHANIC_IDS = new Set(
   Object.keys(require('../services/battlePassives').PASSIVES).map(Number)
 );
 
-const pending = require('./owoPending.json');
+const pending = require('./pendingData.json');
 const pendingByAlias = new Map();
 for (const item of pending.passives) {
   for (const key of [item.name, ...(item.aliases || [])]) {

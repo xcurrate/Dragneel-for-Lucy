@@ -819,7 +819,7 @@ describe('tampilan hasil simulasi global', () => {
     assert.match(field.value, /L\.77/);
     assert.match(field.value, /L\.42/);
     // Nama senjata dan pasif tidak boleh muncul di ringkasan komposisi.
-    const weapons = require(path.join(ROOT, 'src/data/owoBattle')).weapons();
+    const weapons = require(path.join(ROOT, 'src/data/battleData')).weapons();
     for (const weapon of weapons) {
       assert.ok(!field.value.includes(weapon.name), `nama senjata "${weapon.name}" bocor`);
     }

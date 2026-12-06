@@ -1,10 +1,10 @@
-// Data battle OwO: hewan, senjata, buff. Acuan fitur simulasi battle.
+// Data battle Lucy: hewan, senjata, buff. Acuan fitur simulasi battle.
 //
 // Sumber: https://github.com/ChristopherBThai/Discord-OwO-Bot (CC BY-NC-SA 4.0).
-// Angka di `owoBattle.json` dibaca dari kode `battle/` lalu divalidasi dengan
+// Angka di `battleData.json` dibaca dari kode `battle/` lalu divalidasi dengan
 // menjalankan class aslinya, bukan dari dokumentasi.
-const data = require('./owoBattle.json');
-const pending = require('./owoPending.json');
+const data = require('./battleData.json');
+const pending = require('./pendingData.json');
 
 const animalsByName = new Map();
 const animalAliases = new Map();
@@ -55,7 +55,7 @@ function findAnimal(query) {
 }
 
 // Senjata yang namanya sudah dikenal tapi mekaniknya belum ada di
-// `owoBattle.json`. Dipisah supaya pesan errornya jelas, bukan "tidak dikenal".
+// `battleData.json`. Dipisah supaya pesan errornya jelas, bukan "tidak dikenal".
 const pendingWeaponsByAlias = new Map();
 for (const weapon of pending.weapons) {
   for (const key of [weapon.name, ...(weapon.aliases || [])]) {

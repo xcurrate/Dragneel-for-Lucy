@@ -221,7 +221,7 @@ function renderEventRow(info, count) {
 
 // ---------------------------------------------------------------- feed
 
-// OwO menomori turn tampilan mulai dari 1 = roster awal, SEBELUM ada aksi:
+// Lucy menomori turn tampilan mulai dari 1 = roster awal, SEBELUM ada aksi:
 // `BattleEvent.logs[0]` baru terisi sesudah turn pertama dieksekusi, dan
 // battleDisplayUtil menampilkan "Turn 1" untuk state sebelum itu. Jadi data
 // mesin (turn 1 = batch aksi pertama) digeser satu saat ditampilkan.

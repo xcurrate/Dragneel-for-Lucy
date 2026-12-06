@@ -145,7 +145,7 @@
   kata depan (`yang`, `itu`, `di`, …), dan spasi/tanda hubung dibuang; salah ketik 1–2 huruf
   dimaafkan **hanya untuk jawaban satu kata** agar "goreng" tidak cocok dengan "nasi goreng".
   Pesan yang berawalan prefix (perintah) tidak pernah dihitung sebagai jawaban.
-- **Data pasif battle OwO** ada di `src/data/owoPassives.json` (+ loader `src/data/owoPassives.js`).
+- **Data pasif battle Lucy** ada di `src/data/passiveData.json` (+ loader `src/data/passiveData.js`).
   Murni referensi untuk rencana fitur simulasi battle; **belum dipakai kode produksi**. Sumber
   `ChristopherBThai/Discord-OwO-Bot` (CC BY-NC-SA 4.0), angka sudah divalidasi dengan menjalankan
   class aslinya di quality 0/50/100 — jangan diedit dari ingatan, ambil ulang dari sumbernya.
@@ -466,20 +466,20 @@ siap untuk integrasi giveaway nanti.
   mengizinkan `img-src https://cdn.discordapp.com`, tetapi `script-src` tetap `'self'`.
 
 ## Mesin simulasi battle (`src/services/battle*.js`)
-Port dari `battle/` OwO. Beberapa perilaku **tidak** boleh "dirapikan" karena memang begitu di sumber:
+Port dari `battle/` Lucy. Beberapa perilaku **tidak** boleh "dirapikan" karena memang begitu di sumber:
 
 - **Semua buff ikut dipanggil, jangan berhenti di yang pertama.** `runTurn` memanggil `canAttack`
   pada *semua* buff (bukan `some(...)`), karena Freeze menurunkan durasinya sendiri di situ —
   berhenti di Freeze pertama membuat durasinya tidak pernah turun saat ada dua Freeze.
   Hook `preTurn`/`postTurn` juga wajib dipanggil untuk buff **dan** pasif senjata; dulu pasif
   senjata terlewat, sehingga Regeneration/Energize tidak pernah jalan.
-- **Penumpukan buff tidak seragam.** Tiap buff OwO punya `bind()` sendiri; tabelnya ada di
+- **Penumpukan buff tidak seragam.** Tiap buff Lucy punya `bind()` sendiri; tabelnya ada di
   `STACK` (`battleBuffs.js`): `merge` (durasi ditambah), `replace` (Flame: instance lama meledak
   lalu dibuang), `independent` (selalu instance baru). `sameFrom` hanya untuk Poison.
-- **Angka buff mengikuti Discord, bukan repo OwO publik.** Repo
+- **Angka buff mengikuti Discord, bukan repo Lucy publik.** Repo
   `ChristopherBThai/Discord-OwO-Bot` terakhir diperbarui 2023 dan sudah basi: Poison di sana
   masih `qualityList = [[40, 65]]`, sedangkan deskripsi di Discord sekarang 30-50% MAG.
-  `src/data/owoBattle.json` memakai 30-50%. Kalau ragu, tanya user yang melihat langsung —
+  `src/data/battleData.json` memakai 30-50%. Kalau ragu, tanya user yang melihat langsung —
   jangan menyamakan data dengan repo publik tanpa bukti.
 - **Flame meledak memakai buff BARU.** Di `Flame.js`, ledakan dihitung di `bind()` instance yang
   baru menempel (`this.stats[1]` dan `this.from`), bukan dari instance lama. Karena itu
@@ -487,25 +487,25 @@ Port dari `battle/` OwO. Beberapa perilaku **tidak** boleh "dirapikan" karena me
 - **Rune of the Forgotten** tidak punya ability aktif (`ability.kind = "none"`); efeknya hanya
   `statBoost: "all"` plus override serangan dasar `basicAttack` (`mixed_true`, 65% STR + 65% MAG
   TRUE). Menaruhnya sebagai ability membuat Rune kehilangan bonus stat-nya.
-- **Kualitas senjata adalah array slot**, bukan satu angka: `stat → buff → mana` (OwO menyambung
+- **Kualitas senjata adalah array slot**, bukan satu angka: `stat → buff → mana` (Lucy menyambung
   `qualityList` senjata dengan `qualityList` tiap buff, lalu `manaRange` di ujung). Pakai
   `buffQuality()`/`manaQuality()` di `battleWeapon.js`; jangan ambil `quality[quality.length-1]`.
 - **Tes regresi harus lewat `runTurn`/`runBattle`**, bukan memanggil hook langsung — bug wiring
   (hook tidak dipanggil mesin) hanya terlihat dari jalur itu. Lihat `test/battle.test.js`.
-- **Aegis (Shield) memasang Taunt di `preTurn`, bukan ability aktif.** `Shield.preTurn` di OwO
+- **Aegis (Shield) memasang Taunt di `preTurn`, bukan ability aktif.** `Shield.preTurn` di Lucy
   memeriksa WP sendiri (di luar `act()`), lalu `attackWeapon` melewati serangan pada turn itu
   karena buff baru berstatus `justCreated`. Di sini ditandai lewat `unit.skippedAttack`.
 - **`heal()` menolak target ber-HP 0 kecuali `{ revive: true }`.** Resurrection Staff menyetel
   `hp[0] = 0` lalu memanggil `heal`; tanpa flag itu rekan tidak pernah benar-benar hidup dan
   hanya WP yang terbuang. Target revive mengikuti `WeaponInterface.getDead()` (slot pertama).
-- **Vanguard's Banner juga `preTurn`, bukan ability aktif.** OwO memasang Attack Up ke *semua*
+- **Vanguard's Banner juga `preTurn`, bukan ability aktif.** Lucy memasang Attack Up ke *semua*
   rekan dan menaikkan tier (6 → 7 → 8) saat buff lama tinggal ≤1 turn; unit lalu melewati
   serangan di turn itu (`skippedAttack`). Durasi yang dipasang **`ability.duration + 1`**: mesin
-  menurunkan durasi di akhir turn pemasangan juga, jadi OwO memanggil `attemptBind(ally, 3)` untuk
+  menurunkan durasi di akhir turn pemasangan juga, jadi Lucy memanggil `attemptBind(ally, 3)` untuk
   buff yang di deskripsi disebut "2 turns". Tanpa +1, buff tinggal 1 turn saat `preTurn`
   berikutnya, Banner recast tiap turn, dan unit pemakainya tidak pernah menyerang.
   Arcane Scepter boleh `overreplenish` 150%.
-- **Tim pemain selalu menyerang lebih dulu**, sama seperti OwO yang memanggil `executeTurn` dengan
+- **Tim pemain selalu menyerang lebih dulu**, sama seperti Lucy yang memanggil `executeTurn` dengan
   tim pemain sebagai `team`. Jangan mengacak sisi pembuka "supaya mirror 50%": keuntungan
   giliran pertama adalah bagian dari hasil yang diukur simulasi.
 - **Emoji hewan harus sudah ter-mirror SEBELUM render, jangan mengandalkan cache.** `emoji_map`
@@ -544,7 +544,7 @@ Port dari `battle/` OwO. Beberapa perilaku **tidak** boleh "dirapikan" karena me
 - **Angka mengikuti `qualityList` di data, bukan menebak dari teks.** Deskripsi kartu bisa
   menyembunyikan nilainya; Sacrifice misalnya `[[25,50],[15,35]]` (nilai live Lucy, lihat butir
   di bawah) — jangan "menebak" dari teks.
-- **Deskripsi live bot menang atas repo OwO publik.** Repo `9aec92b` sudah tertinggal (Sacred
+- **Deskripsi live bot menang atas repo Lucy publik.** Repo `9aec92b` sudah tertinggal (Sacred
   Ward belum ada di sana). Bila pengguna memberi teks deskripsi terbaru, pakai itu sebagai
   sumber dan perbarui data + mekanik, bukan mencari pembenaran di repo lama.
 - **Sacred Ward (buff 13)** memblokir debuff di `bindBuff`: satu stack instance dibuang lalu
@@ -561,7 +561,7 @@ Port dari `battle/` OwO. Beberapa perilaku **tidak** boleh "dirapikan" karena me
   mengembalikan objek Message (tes) atau edit gagal, hasil akhir dikirim sebagai pesan baru.
 - **Jumlah pasif senjata kini berupa rentang, bukan angka pasti.** `passiveCount` adalah batas
   bawah, dan setiap senjata boleh memakai sampai `passiveCount + passiveBonus` (global 1 di
-  `owoBattle.json`, bisa ditimpa per senjata). Pakai `data.passiveRange(weapon)` → `{min,max}`;
+  `battleData.json`, bisa ditimpa per senjata). Pakai `data.passiveRange(weapon)` → `{min,max}`;
   jangan membandingkan langsung dengan `passiveCount`. Hasilnya: Great Sword 1-2, Orb of Potency
   2-3, Rune of the Forgotten 0-2 (boleh tanpa pasif). Bila pemanggil tidak memilih pasif,
   `rollPassives` tetap mengundi sebanyak `passiveCount` bawaan — jangan diganti ke batas atas,
@@ -649,14 +649,14 @@ Port dari `battle/` OwO. Beberapa perilaku **tidak** boleh "dirapikan" karena me
   panjang dikirim sebagai **beberapa pesan** berurutan, dengan judul bernomor
   `1/3`, `2/3`, dst. `buildDexResponse()` mengembalikan `{ messages: [...] }`
   untuk kasus ini; `prefix.js` mengirim tiap pesan berurutan.
-- **`id` internal ≠ `owoId`.** Senjata lama memakai id 1-22 (urutan internal), sedangkan
-  OwO punya id resmi sendiri (Flame Staff 10 vs 110, Glacial Axe 15 vs 115). JANGAN
-  renumber `id`: dipakai tes, penyimpanan tim, dan alias. Id resmi disimpan di `owoId`.
-  Saat menambah senjata baru, `id` internal dimulai dari 123 dan `owoId` boleh sama.
+- **`id` internal ≠ `lucyId`.** Senjata lama memakai id 1-22 (urutan internal), sedangkan
+  Lucy punya id resmi sendiri (Flame Staff 10 vs 110, Glacial Axe 15 vs 115). JANGAN
+  renumber `id`: dipakai tes, penyimpanan tim, dan alias. Id resmi disimpan di `lucyId`.
+  Saat menambah senjata baru, `id` internal dimulai dari 123 dan `lucyId` boleh sama.
 - **Alias harus unik lintas senjata DAN pending.** `bgaze`/`cclaw`/`cstaff` dulu menunjuk
   Burning Gaze/Cursed Claw/Cursed Staff; deskripsi live memindahkannya ke Bleeding
   Gaze/Conduit Claw/Staff of Corruption. Saat memindahkan alias, hapus dari
-  `owoPending.json` dan catat di `aliasNotes`, kalau tidak alias lama tetap menang.
+  `pendingData.json` dan catat di `aliasNotes`, kalau tidak alias lama tetap menang.
 - **`act()` wajib memeriksa ability, bukan `manaCost`.** Bleeding Gaze berbiaya WP 0;
   gerbang lama `if (weapon.manaCost && ...)` membuat ability-nya tidak pernah jalan
   (bug senyap: senjata tampak normal, hanya efeknya hilang).
@@ -768,7 +768,7 @@ Port dari `battle/` OwO. Beberapa perilaku **tidak** boleh "dirapikan" karena me
   heal lalu memanggil `heal()`/`replenish()` untuk pemasangnya. Tanpa penanda
   `tagged(ctx, 'leech', unit)`, dua unit yang sama-sama memakai Leeching Scythe
   saling mencuri curian tanpa akhir → `RangeError: Maximum call stack size
-  exceeded` (proses Node mati). OwO memakai `tag.has('leech', animal)` untuk hal
+  exceeded` (proses Node mati). Lucy memakai `tag.has('leech', animal)` untuk hal
   yang sama. Tag disimpan per unit, jadi rantainya berhenti setelah dua lapis.
   Reproduksi nyata: tim berisi Leeching Scythe melawan tim "DS rune" di
   `data/battle-teams.db`.
@@ -819,8 +819,8 @@ Port dari `battle/` OwO. Beberapa perilaku **tidak** boleh "dirapikan" karena me
 - Belum diimplementasikan; jangan dicampur ke PR #10, buat PR terpisah.
 
 ## Weapon reroll (ww/lw)
-- **Dragneel hanya memproses kartu dari bot Lucy** (`LUCY_BOT_ID`). Kartu dari bot lain (mis. `ww`/OwO) **tidak** diproses/direaksi.
-- `ww` = owo weapon, `lw` = lucy weapon, `rr` = reroll, `p` = passive, `s` = stat.
+- **Dragneel hanya memproses kartu dari bot Lucy** (`LUCY_BOT_ID`). Kartu dari bot lain (mis. `ww`/Lucy) **tidak** diproses/direaksi.
+- `ww` = weapon bot lain, `lw` = lucy weapon, `rr` = reroll, `p` = passive, `s` = stat.
 - Contoh: `ww rr <id> p` (reroll passive), `ww rr <id> s` (reroll stat).
 - Kartu reroll memakai `[CURRENT]`/`[NEW]` (kadang dibungkus backtick: `**\`[CURRENT]\`**`).
 - Stat reroll bisa berisi buff multi-nilai (mis. Thorn Tether 3 nilai) + passive; buff harus dipisah dari passive di panel.

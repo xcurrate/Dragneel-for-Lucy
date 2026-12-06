@@ -1,7 +1,7 @@
 {
   "source": "https://github.com/ChristopherBThai/Discord-OwO-Bot",
   "sourceLicense": "CC BY-NC-SA 4.0",
-  "note": "Data mentah hasil pembacaan kode passives/ dan divalidasi dengan menjalankan class aslinya (quality 0/50/100). Bukan data resmi OwO; angka bisa berubah bila upstream berubah.",
+  "note": "Data mentah hasil pembacaan kode passives/ dan divalidasi dengan menjalankan class aslinya (quality 0/50/100). Bukan data resmi Lucy; angka bisa berubah bila upstream berubah.",
   "formula": {
     "stat": "stat = min + (max - min) * quality / 100",
     "quality": "quality 0-100, di-roll acak per stat saat senjata dibuat"

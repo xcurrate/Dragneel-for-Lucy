@@ -1,7 +1,7 @@
 // Parser dan import kartu tim Lucy Components V2 ke format tim Dragneel.
 const { MessageFlags } = require('discord.js');
-const battleData = require('../data/owoBattle');
-const passiveData = require('../data/owoPassives');
+const battleData = require('../data/battleData');
+const passiveData = require('../data/passiveData');
 const store = require('../utils/battleTeamStorage');
 const dexStore = require('../utils/animalDexStorage');
 const petXp = require('./petXp');

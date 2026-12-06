@@ -26,13 +26,13 @@ test('parseProgress tidak menganggap bracket lain sebagai XP', () => {
   });
 });
 
-test('bonusXpForStreak mengikuti kelipatan streak OwO', () => {
+test('bonusXpForStreak mengikuti kelipatan streak Lucy', () => {
   assert.equal(xp.bonusXpForStreak(66856), 0);
   assert.equal(xp.bonusXpForStreak(66860), 3086);
   assert.equal(xp.winXpForNextBattle(66855), 200);
 });
 
-test('levelMultiplier memakai catch-up OwO', () => {
+test('levelMultiplier memakai catch-up Lucy', () => {
   assert.equal(xp.levelMultiplier(89, 89), 1);
   assert.equal(xp.levelMultiplier(83, 89), 2.6);
   assert.equal(xp.levelMultiplier(1, 100), 10);

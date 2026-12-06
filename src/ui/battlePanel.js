@@ -3,7 +3,7 @@
 // Warna mengikuti palet yang sudah dipakai bot (lihat services/reminders.js)
 // supaya tampilan battle konsisten dengan panel dan game lain.
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder } = require('discord.js');
-const data = require('../data/owoBattle');
+const data = require('../data/battleData');
 const sim = require('../services/battleSim');
 const engine = require('../services/battleEngine');
 const { createRng } = require('../services/battleRng');

@@ -1,7 +1,7 @@
 const test = require('node:test');
 const assert = require('node:assert');
 
-const passives = require('../src/data/owoPassives');
+const passives = require('../src/data/passiveData');
 
 test('memuat 30 pasif dengan id unik', () => {
   const all = passives.all();

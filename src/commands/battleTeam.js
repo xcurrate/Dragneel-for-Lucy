@@ -19,8 +19,8 @@ const animalDex = require('../services/animalDex');
 const sim = require('../services/battleSim');
 const simParser = require('../utils/simParser');
 const blueprintUtil = require('../utils/blueprint');
-const data = require('../data/owoBattle');
-const passiveData = require('../data/owoPassives');
+const data = require('../data/battleData');
+const passiveData = require('../data/passiveData');
 const emoji = require('../services/battleEmoji');
 const { DEFAULT_LEVEL, MAX_LEVEL } = data;
 const {

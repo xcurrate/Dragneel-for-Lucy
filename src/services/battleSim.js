@@ -2,7 +2,7 @@
 //
 // Tim menyimpan `animalKey` (nama hewan di dex) atau stat manual. Di sini
 // keduanya diterjemahkan menjadi spec yang dimengerti battleEngine, termasuk
-// pemetaan nama stat dex (hp/attack/protection/wisdom/magic/mr) ke urutan OwO.
+// pemetaan nama stat dex (hp/attack/protection/wisdom/magic/mr) ke urutan Lucy.
 const { runBattle, MAX_TURNS } = require('./battleEngine');
 const { createRng, randomSeed } = require('./battleRng');
 
@@ -12,7 +12,7 @@ const STAT_LABELS = {
   hp: 'HP', att: 'ATT', pr: 'PR', wp: 'WP', mag: 'MG', mr: 'MR',
 };
 
-// Nama stat pada dex Lucy → kunci stat OwO.
+// Nama stat pada dex Lucy → kunci stat Lucy.
 const DEX_STAT_MAP = {
   hp: 'hp', attack: 'att', protection: 'pr', wisdom: 'wp', magic: 'mag', mr: 'mr',
 };

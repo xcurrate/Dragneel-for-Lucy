@@ -1,4 +1,4 @@
-// Pet Tracker (catchlist) global per user. Alur seperti OwO/Neon:
+// Pet Tracker (catchlist) global per user. Alur seperti Lucy/Neon:
 // pesan catch ("… caught a **special** <rank emoji> <pet emoji>") dideteksi,
 // disimpan (pet + rank + waktu + link), lalu dibalas notifikasi embed.
 // Diatribusikan ke user yang memicu hunt (`lucy hunt`/`lh`/dst) di channel itu.
@@ -172,7 +172,7 @@ function parseFinds(message) {
   return finds.length ? finds : null;
 }
 
-// Pesan catch tunggal. Format Lucy: "… dan menangkap <pet>!". Format OwO:
+// Pesan catch tunggal. Format Lucy: "… dan menangkap <pet>!". Format Lucy:
 // "… and caught a **special** <rank emoji> <pet emoji>!". Klausa "menangkap/
 // caught" didahulukan supaya pet yang DIKORBANKAN ("menghabiskan …") tidak
 // terbaca sebagai hasil tangkapan.
