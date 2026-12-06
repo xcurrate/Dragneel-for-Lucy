@@ -884,6 +884,36 @@
         "purify",
         "prf"
       ]
+    },
+    {
+      "id": 30,
+      "name": "Conservation",
+      "emojis": [
+        "<:cconser:1571810107728334850>",
+        "<:uconser:1571810129744240680>",
+        "<:rconser:1571810151508217908>",
+        "<:econser:1571810173700411452>",
+        "<:mconser:1571810194281992253>",
+        "<:lconser:1571810217069379634>",
+        "<:fconser:1571810234870009978>"
+      ],
+      "category": "stat",
+      "summary": "Mengurangi biaya WP saat menggunakan weapon sebesar 5-20%.",
+      "sourceText": "Reduces weapon WP cost by **?%**.",
+      "qualityList": [
+        [
+          5,
+          20
+        ]
+      ],
+      "hooks": [
+        "alterCost"
+      ],
+      "aliases": [
+        "conserve",
+        "conser",
+        "conservation"
+      ]
     }
   ]
 }

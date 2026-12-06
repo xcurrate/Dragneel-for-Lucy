@@ -134,6 +134,10 @@ function buildWeapon(spec, rng, globalQuality) {
     }).filter(Boolean)
     : rollPassives(def.passiveCount, rng, quality);
 
+  for (const passive of weapon.passives) {
+    if (typeof passive.alterCost === 'function') weapon.manaCost = passive.alterCost(weapon.manaCost);
+  }
+
   weapon.qualityAverage = averageQuality(quality, weapon.passives);
 
   // Stat bonus dari pasif + efek Rune of the Forgotten (persen dari stat dasar).

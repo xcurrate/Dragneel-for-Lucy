@@ -3,15 +3,15 @@ const assert = require('node:assert');
 
 const passives = require('../src/data/owoPassives');
 
-test('memuat 29 pasif dengan id unik', () => {
+test('memuat 30 pasif dengan id unik', () => {
   const all = passives.all();
-  assert.equal(all.length, 29);
+  assert.equal(all.length, 30);
   const ids = all.map(p => p.id).sort((a, b) => a - b);
-  assert.equal(new Set(ids).size, 29, 'id tidak boleh duplikat');
+  assert.equal(new Set(ids).size, 30, 'id tidak boleh duplikat');
   // Giant Slayer (22) sampai Resonance (28), lalu Purification (29).
   // Id lama tidak boleh bergeser karena dipakai penyimpanan tim.
-  assert.deepEqual(ids, Array.from({ length: 29 }, (_, i) => i + 1));
-  assert.equal(new Set(all.map(p => p.name)).size, 29, 'nama tidak boleh duplikat');
+  assert.deepEqual(ids, Array.from({ length: 30 }, (_, i) => i + 1));
+  assert.equal(new Set(all.map(p => p.name)).size, 30, 'nama tidak boleh duplikat');
 });
 
 test('setiap pasif punya kategori yang dikenal dan qualityList tidak kosong', () => {
@@ -51,7 +51,7 @@ test('get menerima id maupun nama tanpa peduli huruf besar/kecil', () => {
 });
 
 test('pasif pengubah stat memakai hook alterStats, sisanya hook battle', () => {
-  const statPassives = passives.byCategory('stat');
+  const statPassives = passives.byCategory('stat').filter(p => p.hooks.includes('alterStats'));
   assert.equal(statPassives.length, 6);
   for (const p of statPassives) assert.deepEqual(p.hooks, ['alterStats'], p.name);
   for (const p of passives.byCategory('damage')) assert.ok(!p.hooks.includes('alterStats'), p.name);
