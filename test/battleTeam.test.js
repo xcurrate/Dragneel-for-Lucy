@@ -42,7 +42,7 @@ describe('battle team slot weapon', () => {
     assert.equal(slot.weaponQuality, 80);
   });
 
-  it('pasif pending Conservation diabaikan dengan peringatan, senjata tetap terpasang', async () => {
+  it('pasif Conservation sekarang punya mekanik dan terpasang', async () => {
     const team = store.createTeam('u2', 'Test').team;
     store.setActiveTeam('u2', team.name);
     store.setSlot('u2', team.name, 1, { animalKey: 'snail' });
@@ -50,6 +50,8 @@ describe('battle team slot weapon', () => {
     await command.handleTeamCommand(message('u2'), ['s', 'crune', 'conservation'], 'd', { sendEmbed: sender(replies) });
     const slot = store.getActiveTeam('u2').slots.find(s => s.slot === 1);
     assert.ok(slot.weaponId);
-    assert.match(JSON.stringify(replies), /belum punya mekanik simulasi/);
+    assert.ok(slot.passives.includes(30));
+    assert.match(JSON.stringify(replies), /Conservation/);
+    assert.doesNotMatch(JSON.stringify(replies), /belum punya mekanik simulasi/);
   });
 });

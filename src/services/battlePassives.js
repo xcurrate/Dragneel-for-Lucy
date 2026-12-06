@@ -357,6 +357,10 @@ const PASSIVES = {
       });
     },
   }),
+  30: (stats) => ({
+    id: 30, name: 'Conservation', stats,
+    alterCost(cost) { return Math.round(cost * (1 - stats[0] / 100)); },
+  }),
 };
 
 // Membangun instance pasif. `quality` 0-100; tanpa itu di-roll dari RNG.

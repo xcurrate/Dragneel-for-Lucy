@@ -2078,8 +2078,8 @@ describe('alias senjata dan pasif', () => {
     assert.deepStrictEqual(pending.weapons, []);
     assert.deepStrictEqual(
       pending.passives.map(item => item.name).sort(),
-      ['Conserve'],
-      'hanya pasif baru yang belum punya mekanik',
+      [],
+      'tidak ada pasif pending',
     );
   });
 });

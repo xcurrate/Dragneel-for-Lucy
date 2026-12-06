@@ -61,13 +61,19 @@ test('data battle memakai token dari katalog', () => {
     assert.deepEqual(weapon.emojis, source.emojis, weapon.name);
     assert.deepEqual(weapon.pristineEmojis || null, source.pristineEmojis, weapon.name);
   }
-  const passiveByName = new Map(catalog.passives.map(p => [p.name, p]));
+  const passiveByName = new Map();
+  for (const p of catalog.passives) {
+    for (const key of [p.name, p.key, ...(p.aliases || [])]) passiveByName.set(String(key).toLowerCase(), p);
+  }
   for (const passive of passives.passives) {
-    assert.deepEqual(passive.emojis, passiveByName.get(passive.name).emojis, passive.name);
+    const source = passiveByName.get(passive.name.toLowerCase())
+      || passiveByName.get(String((passive.aliases || [])[0] || '').toLowerCase());
+    assert.ok(source, passive.name);
+    assert.deepEqual(passive.emojis, source.emojis, passive.name);
   }
   assert.deepEqual(
     pending.passives.map(item => item.name).sort(),
-    ['Conserve'],
+    [],
   );
 });
 
