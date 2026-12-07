@@ -268,3 +268,21 @@ describe('weapon reroll helper — pasif multi-stat', () => {
     assert.match(lines, /\*\*31\.4\*\* \(15-35: .*82%\)/);
   });
 });
+
+describe('weapon reroll helper — Living Hive 2 stat', () => {
+  it('Living Hive (swarm) menghasilkan 2 baris (WP + damage Pest)', () => {
+    const block = helper.parseBlock(`<:rlhive:1> **[NEW]** Conduit Claw
+**ID:** \`47P9\`
+**Kualitas:** <:epic:2> 68%
+**Biaya WP:** 125 <:wp:3>
+**Deskripsi:** Di awal giliran.
+
+<:rlhive:4> **Living Hive** - Saat memberi damage, habiskan **4.52** WP untuk menempelkan Pest. Pest memberi damage **6.4%** dari MAG.`);
+    const hive = block.entries.find(entry => entry.name === 'Living Hive');
+    assert.deepEqual(hive.values, [4.52, 6.4]);
+    const lines = helper.passiveBreakdownLines([{ ...hive, ranges: [[8, 2], [2, 8]] }]);
+    assert.equal(lines.split('\n').length, 2);
+    assert.match(lines, /\*\*4\.52\*\* \(8-2: .*58%\)/);
+    assert.match(lines, /\*\*6\.4\*\* \(2-8: .*73%\)/);
+  });
+});

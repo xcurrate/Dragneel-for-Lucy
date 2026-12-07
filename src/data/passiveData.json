@@ -730,15 +730,19 @@
         "<:flhive:1550625338659180614>"
       ],
       "category": "damage",
-      "summary": "Saat memberi damage, habiskan 8-2 WP untuk menempelkan Pest ke sasaran.",
-      "sourceText": "When dealing damage, spend **8-2** WP to apply **Pest** to the target.",
+      "summary": "Saat memberi damage, habiskan 8-2 WP untuk menempelkan Pest (damage 2-8%).",
+      "sourceText": "When dealing damage, spend **8-2** WP to apply **Pest** (damage **2-8%**) to the target.",
       "qualityList": [
         [
           8,
           2
+        ],
+        [
+          2,
+          8
         ]
       ],
-      "qualityNote": "Slot tunggal ini biaya WP, dan nilainya TURUN saat quality naik (8 -> 2). Persen damage Pest diambil dari quality buff Pest itu sendiri.",
+      "qualityNote": "Slot 1: biaya WP (8 -> 2). Slot 2: damage Pest (2 -> 8).",
       "hooks": [
         "postAttack"
       ],
