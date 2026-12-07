@@ -1,0 +1,367 @@
+[
+  {
+    "event": "create",
+    "capturedAt": "2026-11-30T13:29:35.290Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1576953342540644394",
+      "createdTimestamp": 1796045375238,
+      "type": 0,
+      "system": false,
+      "content": "ww G9WZUF",
+      "authorId": "1515658233174294569",
+      "pinned": false,
+      "tts": false,
+      "nonce": "1576953340988751872",
+      "embeds": [],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "ww G9WZUF"
+    }
+  },
+  {
+    "event": "create",
+    "capturedAt": "2026-11-30T13:29:35.579Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1576953343773909033",
+      "createdTimestamp": 1796045375532,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "408785106942164992",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 8240363,
+          "components": [
+            {
+              "type": 9,
+              "id": 2,
+              "accessory": {
+                "type": 11,
+                "spoiler": false,
+                "id": 4,
+                "description": null,
+                "media": {
+                  "width": 128,
+                  "url": "https://cdn.discordapp.com/emojis/572285295781871616.webp",
+                  "proxy_url": "https://images-ext-1.discordapp.net/external/CXPRK5ZG-fC_z0dPLBkWxcBc_ZGkR2Z7RhLBkZI4CBE/https/cdn.discordapp.com/emojis/572285295781871616.webp",
+                  "placeholder_version": 1,
+                  "placeholder": "1pmFDQQU26mqh2+3to+0Ot/olIoMuIh9mw==",
+                  "loading_state": 2,
+                  "id": "1576953343773909034",
+                  "height": 128,
+                  "content_type": "image/webp"
+                }
+              },
+              "components": [
+                {
+                  "type": 10,
+                  "id": 3,
+                  "content": "## neozen's Poison Dagger\n**Name:** Poison Dagger\n**Owner:** @nnneozen\n**ID:** `G9WZUF`\n**Sell Value:** <:cowoncy:416043450337853441> 400 / <:weaponshard:655902978712272917> 5\n**Quality:** <:rare:416520066629107712> 58%\n**Wear:** `WORN`\n**Weapon Cost:** 135 <:wp:531620120976687114>\n### __Description__\nDeal **96.1%** of your <:att:531616155450998794> STR to an enemy and apply <:poison:572311805704273920> **Poison** for 3 turns.\n> <:poison:572311805704273920> **__Poison__** - Deals **40.2%** of your <:mag:531616156231139338> MAG as true damage at the end of the turn.\n\n<:usafeguard:562175424852000788> **__Safeguard__** - Negate **25.8%** of the damage dealt to you with <:wp:531620120976687114> WP."
+                }
+              ]
+            },
+            {
+              "type": 9,
+              "id": 5,
+              "accessory": {
+                "type": 2,
+                "style": 2,
+                "id": 7,
+                "emoji": {
+                  "name": "star_outline_dim",
+                  "id": "1377122931078856775"
+                },
+                "custom_id": "weapon_favorite"
+              },
+              "components": [
+                {
+                  "type": 10,
+                  "id": 6,
+                  "content": "-# <:hammer_dim:1376827622021140540> Reroll Changes: 0   <:sync_dim:1376828190223372419> Reroll Attempts: 0"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "create",
+    "capturedAt": "2026-11-30T13:29:35.816Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1576953344587468852",
+      "createdTimestamp": 1796045375726,
+      "type": 0,
+      "system": false,
+      "content": "<:epic:1132373271682220092> **75.8%** max｜<:rpdagger:1004939912765767730> `dagger 87,51,65 safeguard 29`",
+      "authorId": "851436490415931422",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Details",
+              "id": 2,
+              "emoji": {
+                "name": "calculate",
+                "id": "1263895039172677692",
+                "animated": true
+              },
+              "custom_id": "slashCommands weapon calc 1576953343773909033"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ":epic: **75.8%** max｜:rpdagger: `dagger 87,51,65 safeguard 29`"
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-11-30T13:29:38.406Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1576953344587468852",
+      "createdTimestamp": 1796045375726,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "851436490415931422",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "Poison Dagger (`G9WZUF`)",
+          "thumbnail": {
+            "width": 128,
+            "url": "https://cdn.discordapp.com/emojis/572285295781871616.png",
+            "proxy_url": "https://images-ext-1.discordapp.net/external/21gIo9haC-uEbh_s3buVH9d5oJiSst_CPR4qutUJDxg/https/cdn.discordapp.com/emojis/572285295781871616.png",
+            "placeholder_version": 1,
+            "placeholder": "1pmFDQQU26mqh2+3to+0Ot/olIoMuIh9mw==",
+            "height": 128,
+            "flags": 0,
+            "content_type": "image/png"
+          },
+          "id": "1576953355006378105",
+          "footer": {
+            "text": "Blueprint: dagger 87,51,65 safeguard 29"
+          },
+          "fields": [
+            {
+              "value": "<:without_crit_sac:1125227305233559612>| Min: **<:rare:1132373270486851665> 50.7%** ⁞ Max: **<:epic:1132373271682220092> 75.7%**\n<:critical_or_sacrifice:1125227306424750191>| Min: **<:uncommon:1132373268796538882> 40.6%** ⁞ Max: **<:epic:1132373271682220092> 80.6%**",
+              "name": "Quality ranges",
+              "inline": false
+            },
+            {
+              "value": "<:wp:1132303129774407782> **135** (Range: 200-100 **—** <:epic:1132373271682220092> 65%)\n<:att:1132303127735963688> **96.1** (Range: 70-100 **—** <:mythic:1132373272651108423> 87%)\n<:mag:1132303130781036595> **40.2** (Range: 30-50 **—** <:rare:1132373270486851665> 51%)\n<:usafeguard:1005327196090540092> **25.8** (Range: 20-40 **—** <:uncommon:1132373268796538882> 29%)",
+              "name": "Breakdown",
+              "inline": false
+            },
+            {
+              "value": "<:uncommon:1132373268796538882> **Uncommon**: 0.007%\n<:rare:1132373270486851665> **Rare**: 43.3%\n<:epic:1132373271682220092> **Epic**: 56.7%",
+              "name": "Passive reroll chances",
+              "inline": false
+            }
+          ],
+          "description": "**Obtained:** Around <t:1795384420:D>\n**Quality:** <:rare:1132373270486851665> 58%\n**Shard Value:** 5 <:weaponshard:1132387235975667813>",
+          "color": 4414185
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796045378230,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1576953344587468852",
+      "createdTimestamp": 1796045375726,
+      "type": 0,
+      "system": false,
+      "content": "<:epic:1132373271682220092> **75.8%** max｜<:rpdagger:1004939912765767730> `dagger 87,51,65 safeguard 29`",
+      "authorId": "851436490415931422",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 1,
+          "id": 1,
+          "components": [
+            {
+              "type": 2,
+              "style": 2,
+              "label": "Details",
+              "id": 2,
+              "emoji": {
+                "name": "calculate",
+                "id": "1263895039172677692",
+                "animated": true
+              },
+              "custom_id": "slashCommands weapon calc 1576953343773909033"
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ":epic: **75.8%** max｜:rpdagger: `dagger 87,51,65 safeguard 29`"
+    }
+  }
+]

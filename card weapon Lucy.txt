@@ -1,0 +1,422 @@
+[
+  {
+    event: 'create',
+    capturedAt: '2026-11-30T13:33:32.896Z',
+    message: {
+      channelId: '1563479019624857710',
+      guildId: '1554454222416646145',
+      id: '1576954338935574640',
+      createdTimestamp: 1796045612797,
+      type: 0,
+      system: false,
+      content: 'lw nz1',
+      authorId: '1515658233174294569',
+      pinned: false,
+      tts: false,
+      nonce: '1576954337328889856',
+      embeds: [],
+      components: [],
+      attachments: [],
+      stickers: [],
+      position: null,
+      roleSubscriptionData: null,
+      resolved: null,
+      editedTimestamp: null,
+      mentions: {
+        everyone: false,
+        users: [],
+        roles: [],
+        crosspostedChannels: [],
+        repliedUser: null,
+        members: [],
+        channels: []
+      },
+      webhookId: null,
+      groupActivityApplicationId: null,
+      applicationId: null,
+      activity: null,
+      flags: 0,
+      reference: null,
+      interactionMetadata: null,
+      interaction: null,
+      poll: null,
+      messageSnapshots: [],
+      call: null,
+      sharedClientTheme: null,
+      cleanContent: 'lw nz1'
+    }
+  },
+  {
+    event: 'create',
+    capturedAt: '2026-11-30T13:33:33.885Z',
+    message: {
+      channelId: '1563479019624857710',
+      guildId: '1554454222416646145',
+      id: '1576954343247323147',
+      createdTimestamp: 1796045613825,
+      type: 0,
+      system: false,
+      content: '',
+      authorId: '1438615298012872817',
+      pinned: false,
+      tts: false,
+      nonce: null,
+      embeds: [],
+      components: [
+        {
+          type: 17,
+          spoiler: false,
+          id: 1,
+          accent_color: 65459,
+          components: [
+            {
+              type: 9,
+              id: 2,
+              accessory: {
+                type: 11,
+                spoiler: false,
+                id: 4,
+                description: 'weapon',
+                media: {
+                  url: 'https://cdn.discordapp.com/emojis/1541880874210041997.png',
+                  proxy_url: 'https://images-ext-1.discordapp.net/external/VvtITISgxt88WpKjti5mdDMSbFvrS080DLbvq5yBCQk/https/cdn.discordapp.com/emojis/1541880874210041997.png',
+                  loading_state: 1,
+                  id: '1576954343247323148'
+                }
+              },
+              components: [
+                {
+                  type: 10,
+                  id: 3,
+                  content: '## Poison Dagger milik nnneozen\n' +
+                    '**Nama:** Poison Dagger\n' +
+                    '**Pemilik:** @nnneozen\n' +
+                    '**ID:** `NZ1`\n' +
+                    '**Nilai Jual:** 15000\n' +
+                    '**Kualitas:** <a:legendary:1521986904222990356> 99%\n' +
+                    '**Kerusakan:** `WORN`\n' +
+                    '**Biaya WP:** 100 <:wp:1523723591194120354>\n' +
+                    '**Deskripsi:** Memberikan **100%** dari <:att:1541928417069375498> Physical Attack kamu kepada satu musuh dan memberikan <:poison:1541832883881246900> **Poison** selama 3 giliran.\n' +
+                    '\n' +
+                    '<:poison:1541832883881246900> **Poison** - Memberikan damage sebesar **50%** dari <:mg:1523723618016563210>MAG kamu sebagai <:poison:1541832883881246900> damage murni di akhir giliran.\n' +
+                    '\n' +
+                    '<:lgslayer:1552764447796494337> **Giant Slayer** - Berikan **24.55%** damage lebih besar kepada boss.\n' +
+                    '-# Perubahan Reroll: 7 | Percobaan Reroll: 153'
+                }
+              ]
+            },
+            { type: 14, spacing: 1, id: 5, divider: true },
+            {
+              type: 10,
+              id: 6,
+              content: '- **Rekomendasi passive**\n' +
+                '  - <:fmanatap:1541916605947052112> <:fcritical:1541907788836511764> <:fmag:1541913886679240726>\n' +
+                '  - <:fsac:1541920040310411386> (hanya dengan <:rstaff:1541882798606909481>)\n' +
+                '  - <:fgslayer:1552764472253358132> <:fsafeguard:1541920271831793674> <:fmr:1541916224605397042> (hanya vs boss)\n' +
+                '-# Biaya 100-200 <:wp:1523723591194120354>\n' +
+                '-# <:wp:1523723591194120354> — sangat penting'
+            },
+            {
+              type: 1,
+              id: 7,
+              components: [
+                {
+                  type: 2,
+                  style: 4,
+                  label: 'Hapus Favorit',
+                  id: 8,
+                  emoji: { name: '⭐' },
+                  custom_id: 'weapon_unfavorite'
+                },
+                {
+                  type: 2,
+                  style: 2,
+                  id: 9,
+                  emoji: { name: 'src', id: '1545467036598018048' },
+                  custom_id: 'weapon_inspect'
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      attachments: [],
+      stickers: [],
+      position: null,
+      roleSubscriptionData: null,
+      resolved: null,
+      editedTimestamp: null,
+      mentions: {
+        everyone: false,
+        users: [],
+        roles: [],
+        crosspostedChannels: [],
+        repliedUser: null,
+        members: [],
+        channels: []
+      },
+      webhookId: null,
+      groupActivityApplicationId: null,
+      applicationId: null,
+      activity: null,
+      flags: 32768,
+      reference: null,
+      interactionMetadata: null,
+      interaction: null,
+      poll: null,
+      messageSnapshots: [],
+      call: null,
+      sharedClientTheme: null,
+      cleanContent: ''
+    }
+  },
+  {
+    event: 'update',
+    capturedAt: '2026-11-30T13:33:34.214Z',
+    message: {
+      channelId: '1563479019624857710',
+      guildId: '1554454222416646145',
+      id: '1576954343247323147',
+      createdTimestamp: 1796045613825,
+      type: 0,
+      system: false,
+      content: '',
+      authorId: '1438615298012872817',
+      pinned: false,
+      tts: false,
+      nonce: null,
+      embeds: [],
+      components: [
+        {
+          type: 17,
+          spoiler: false,
+          id: 1,
+          accent_color: 65459,
+          components: [
+            {
+              type: 9,
+              id: 2,
+              accessory: {
+                type: 11,
+                spoiler: false,
+                id: 4,
+                description: 'weapon',
+                media: {
+                  width: 96,
+                  url: 'https://cdn.discordapp.com/emojis/1541880874210041997.png',
+                  proxy_url: 'https://images-ext-1.discordapp.net/external/VvtITISgxt88WpKjti5mdDMSbFvrS080DLbvq5yBCQk/https/cdn.discordapp.com/emojis/1541880874210041997.png',
+                  placeholder_version: 1,
+                  placeholder: 'GZqFDQQV2re4eH+ntpuwOr/pwqoN2ItuvA==',
+                  loading_state: 2,
+                  id: '1576954343247323148',
+                  height: 96,
+                  content_type: 'image/png'
+                }
+              },
+              components: [
+                {
+                  type: 10,
+                  id: 3,
+                  content: '## Poison Dagger milik nnneozen\n' +
+                    '**Nama:** Poison Dagger\n' +
+                    '**Pemilik:** @nnneozen\n' +
+                    '**ID:** `NZ1`\n' +
+                    '**Nilai Jual:** 15000\n' +
+                    '**Kualitas:** <a:legendary:1521986904222990356> 99%\n' +
+                    '**Kerusakan:** `WORN`\n' +
+                    '**Biaya WP:** 100 <:wp:1523723591194120354>\n' +
+                    '**Deskripsi:** Memberikan **100%** dari <:att:1541928417069375498> Physical Attack kamu kepada satu musuh dan memberikan <:poison:1541832883881246900> **Poison** selama 3 giliran.\n' +
+                    '\n' +
+                    '<:poison:1541832883881246900> **Poison** - Memberikan damage sebesar **50%** dari <:mg:1523723618016563210>MAG kamu sebagai <:poison:1541832883881246900> damage murni di akhir giliran.\n' +
+                    '\n' +
+                    '<:lgslayer:1552764447796494337> **Giant Slayer** - Berikan **24.55%** damage lebih besar kepada boss.\n' +
+                    '-# Perubahan Reroll: 7 | Percobaan Reroll: 153'
+                }
+              ]
+            },
+            { type: 14, spacing: 1, id: 5, divider: true },
+            {
+              type: 10,
+              id: 6,
+              content: '- **Rekomendasi passive**\n' +
+                '  - <:fmanatap:1541916605947052112> <:fcritical:1541907788836511764> <:fmag:1541913886679240726>\n' +
+                '  - <:fsac:1541920040310411386> (hanya dengan <:rstaff:1541882798606909481>)\n' +
+                '  - <:fgslayer:1552764472253358132> <:fsafeguard:1541920271831793674> <:fmr:1541916224605397042> (hanya vs boss)\n' +
+                '-# Biaya 100-200 <:wp:1523723591194120354>\n' +
+                '-# <:wp:1523723591194120354> — sangat penting'
+            },
+            {
+              type: 1,
+              id: 7,
+              components: [
+                {
+                  type: 2,
+                  style: 4,
+                  label: 'Hapus Favorit',
+                  id: 8,
+                  emoji: { name: '⭐' },
+                  custom_id: 'weapon_unfavorite'
+                },
+                {
+                  type: 2,
+                  style: 2,
+                  id: 9,
+                  emoji: { name: 'src', id: '1545467036598018048' },
+                  custom_id: 'weapon_inspect'
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      attachments: [],
+      stickers: [],
+      position: null,
+      roleSubscriptionData: null,
+      resolved: null,
+      editedTimestamp: null,
+      mentions: {
+        everyone: false,
+        users: [],
+        roles: [],
+        crosspostedChannels: [],
+        repliedUser: null,
+        members: [],
+        channels: []
+      },
+      webhookId: null,
+      groupActivityApplicationId: null,
+      applicationId: null,
+      activity: null,
+      flags: 32768,
+      reference: null,
+      interactionMetadata: null,
+      interaction: null,
+      poll: null,
+      messageSnapshots: [],
+      call: null,
+      sharedClientTheme: null,
+      cleanContent: ''
+    },
+    previous: {
+      channelId: '1563479019624857710',
+      guildId: '1554454222416646145',
+      id: '1576954343247323147',
+      createdTimestamp: 1796045613825,
+      type: 0,
+      system: false,
+      content: '',
+      authorId: '1438615298012872817',
+      pinned: false,
+      tts: false,
+      nonce: null,
+      embeds: [],
+      components: [
+        {
+          type: 17,
+          spoiler: false,
+          id: 1,
+          accent_color: 65459,
+          components: [
+            {
+              type: 9,
+              id: 2,
+              accessory: {
+                type: 11,
+                spoiler: false,
+                id: 4,
+                description: 'weapon',
+                media: {
+                  url: 'https://cdn.discordapp.com/emojis/1541880874210041997.png',
+                  proxy_url: 'https://images-ext-1.discordapp.net/external/VvtITISgxt88WpKjti5mdDMSbFvrS080DLbvq5yBCQk/https/cdn.discordapp.com/emojis/1541880874210041997.png',
+                  loading_state: 1,
+                  id: '1576954343247323148'
+                }
+              },
+              components: [
+                {
+                  type: 10,
+                  id: 3,
+                  content: '## Poison Dagger milik nnneozen\n' +
+                    '**Nama:** Poison Dagger\n' +
+                    '**Pemilik:** @nnneozen\n' +
+                    '**ID:** `NZ1`\n' +
+                    '**Nilai Jual:** 15000\n' +
+                    '**Kualitas:** <a:legendary:1521986904222990356> 99%\n' +
+                    '**Kerusakan:** `WORN`\n' +
+                    '**Biaya WP:** 100 <:wp:1523723591194120354>\n' +
+                    '**Deskripsi:** Memberikan **100%** dari <:att:1541928417069375498> Physical Attack kamu kepada satu musuh dan memberikan <:poison:1541832883881246900> **Poison** selama 3 giliran.\n' +
+                    '\n' +
+                    '<:poison:1541832883881246900> **Poison** - Memberikan damage sebesar **50%** dari <:mg:1523723618016563210>MAG kamu sebagai <:poison:1541832883881246900> damage murni di akhir giliran.\n' +
+                    '\n' +
+                    '<:lgslayer:1552764447796494337> **Giant Slayer** - Berikan **24.55%** damage lebih besar kepada boss.\n' +
+                    '-# Perubahan Reroll: 7 | Percobaan Reroll: 153'
+                }
+              ]
+            },
+            { type: 14, spacing: 1, id: 5, divider: true },
+            {
+              type: 10,
+              id: 6,
+              content: '- **Rekomendasi passive**\n' +
+                '  - <:fmanatap:1541916605947052112> <:fcritical:1541907788836511764> <:fmag:1541913886679240726>\n' +
+                '  - <:fsac:1541920040310411386> (hanya dengan <:rstaff:1541882798606909481>)\n' +
+                '  - <:fgslayer:1552764472253358132> <:fsafeguard:1541920271831793674> <:fmr:1541916224605397042> (hanya vs boss)\n' +
+                '-# Biaya 100-200 <:wp:1523723591194120354>\n' +
+                '-# <:wp:1523723591194120354> — sangat penting'
+            },
+            {
+              type: 1,
+              id: 7,
+              components: [
+                {
+                  type: 2,
+                  style: 4,
+                  label: 'Hapus Favorit',
+                  id: 8,
+                  emoji: { name: '⭐' },
+                  custom_id: 'weapon_unfavorite'
+                },
+                {
+                  type: 2,
+                  style: 2,
+                  id: 9,
+                  emoji: { name: 'src', id: '1545467036598018048' },
+                  custom_id: 'weapon_inspect'
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      attachments: [],
+      stickers: [],
+      position: null,
+      roleSubscriptionData: null,
+      resolved: null,
+      editedTimestamp: null,
+      mentions: {
+        everyone: false,
+        users: [],
+        roles: [],
+        crosspostedChannels: [],
+        repliedUser: null,
+        members: [],
+        channels: []
+      },
+      webhookId: null,
+      groupActivityApplicationId: null,
+      applicationId: null,
+      activity: null,
+      flags: 32768,
+      reference: null,
+      interactionMetadata: null,
+      interaction: null,
+      poll: null,
+      messageSnapshots: [],
+      call: null,
+      sharedClientTheme: null,
+      cleanContent: ''
+    }
+  }
+]

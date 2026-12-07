@@ -1,0 +1,220 @@
+[
+  {
+    "event": "create",
+    "capturedAt": "2026-12-05T21:40:51.514Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578888914050089103",
+      "createdTimestamp": 1796506851447,
+      "type": 0,
+      "system": false,
+      "content": "lucy Weapon reroll 3Z7R p",
+      "authorId": "1515658233174294569",
+      "pinned": false,
+      "tts": false,
+      "nonce": "1578888911927640064",
+      "embeds": [],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "lucy Weapon reroll 3Z7R p"
+    }
+  },
+  {
+    "event": "create",
+    "capturedAt": "2026-12-05T21:40:52.109Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578888916629590100",
+      "createdTimestamp": 1796506852062,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "1438615298012872817",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 65459,
+          "components": [
+            {
+              "type": 9,
+              "id": 2,
+              "accessory": {
+                "type": 11,
+                "spoiler": false,
+                "id": 4,
+                "description": "author",
+                "media": {
+                  "width": 128,
+                  "url": "https://cdn.discordapp.com/avatars/1515658233174294569/e15c024d1ad94c486cff17684eb4c98b.png?size=128",
+                  "proxy_url": "https://images-ext-1.discordapp.net/external/P0nnt__OZU8Ty5tCWXoedAWURMkdMoTbqvmP_kEaTsM/%3Fsize%3D128/https/cdn.discordapp.com/avatars/1515658233174294569/e15c024d1ad94c486cff17684eb4c98b.png",
+                  "placeholder_version": 1,
+                  "placeholder": "kDgKDwJah3iAh3iJiYaJZnaJiACmBmMM",
+                  "loading_state": 2,
+                  "id": "1578888916629590101",
+                  "height": 128,
+                  "content_type": "image/png"
+                }
+              },
+              "components": [
+                {
+                  "type": 10,
+                  "id": 3,
+                  "content": "## pa menghabiskan 200 Weapon Shards untuk reroll!"
+                }
+              ]
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "<:mrstaff:1541882446679769130> **[CURRENT]** Resurrection Staff\n**ID:** `3Z7R`\n**Kualitas:** <:mythic:1521986888246755448> 91%\n**Kerusakan:** `WORN`\n**Biaya WP:** 312 <:wp:1523723591194120354>\n**Deskripsi:** Hidupkan kembali sekutu yang mati dan sembuhkan sebesar **86.1%** dari <:mg:1523723618016563210>MAG kamu\n\n<:lmanatap:1541916571419807888> **Mana Tap** - Semua damage yang kamu berikan memulihkan <:wp:1523723591194120354>WP sebesar **29.25%** dari damage yang diberikan!\n<:llifesteal:1541913357374988368> **Lifesteal** - Semua damage yang kamu berikan menyembuhkanmu sebesar **34%** dari damage tersebut!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "<:erstaff:1541882411082850494> **[NEW]** Resurrection Staff\n**ID:** `3Z7R`\n**Kualitas:** <:epic:1521986864444084224> 71%\n**Kerusakan:** `WORN`\n**Biaya WP:** 312 <:wp:1523723591194120354>\n**Deskripsi:** Hidupkan kembali sekutu yang mati dan sembuhkan sebesar **86.1%** dari <:mg:1523723618016563210>MAG kamu\n\n<:mhp:1541911684623376446> **Health Point** - Meningkatkan <:hp:1541928276165922906>HP kamu sebesar **19.1%**\n<:csnail:1541920327653658705> **Snail** - Siput peliharaanmu bertarung bersamamu. Setiap kali kamu menyerang hewan, siput akan menampar musuh secara acak sebesar **6.7%** dari damage yang diberikan."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 9,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 10,
+              "content": "-# Reroll Changes: 1 | Reroll Attempts: 1"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 11,
+              "divider": true
+            },
+            {
+              "type": 1,
+              "id": 12,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Konfirmasi",
+                  "id": 13,
+                  "emoji": {
+                    "name": "✅"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Batal",
+                  "id": 14,
+                  "emoji": {
+                    "name": "❎"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "Reroll",
+                  "id": 15,
+                  "emoji": {
+                    "name": "🔄"
+                  },
+                  "custom_id": "rr_reroll"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "35,822",
+                  "id": 16,
+                  "emoji": {
+                    "name": "shards",
+                    "id": "1521955738950439032"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_shards"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  }
+]

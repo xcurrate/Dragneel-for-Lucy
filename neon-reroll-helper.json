@@ -1,0 +1,1959 @@
+[
+  {
+    "event": "create",
+    "capturedAt": "2026-12-05T21:30:32.267Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578886316874141757",
+      "createdTimestamp": 1796506232232,
+      "type": 0,
+      "system": false,
+      "content": "ww rr G9WZUH p",
+      "authorId": "1515658233174294569",
+      "pinned": false,
+      "tts": false,
+      "nonce": "1578886314659414016",
+      "embeds": [],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "ww rr G9WZUH p"
+    }
+  },
+  {
+    "event": "create",
+    "capturedAt": "2026-12-05T21:30:33.368Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578886321261510708",
+      "createdTimestamp": 1796506233278,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "408785106942164992",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 8240363,
+          "components": [
+            {
+              "type": 10,
+              "id": 2,
+              "content": "### pa spent 100 <:weaponshard:655902978712272917> Weapon Shards to reroll!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 3,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 4,
+              "content": "### <:rcstaff:1449684279662608405> **`[CURRENT]`** Staff of Corruption\n**ID:** `G9WZUH`\n**Quality:** <:rare:416520066629107712> 53.5%\n**Wear:** `WORN`\n**Weapon Cost:** 205 <:wp:531620120976687114>\n\n**__Description__**\nReduce the effectiveness of a random enemy's buff to **54.6%** of its original value, and deal **80%** of your <:att:531616155450998794> STR to them.\n\n<:mfrarm:1477901056934543572> **__Frost Armor__** - When you receive damage, apply **19** stacks of <:frostbite:1477901116950839386> **Frostbite** to the attacker.\n> <:frostbite:1477901116950839386> **__Frostbite__** - At 100 stacks, apply a stack of <:freeze:618621661486514176> **Freeze** to the target. Remove all stacks after triggering.\n> <:freeze:618621661486514176> **__Freeze__** - Next turn, prevent the target from attacking. Remove a stack after triggering."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "### <:ucstaff:1449684278282682443> **`[NEW]`** Staff of Corruption\n**ID:** `G9WZUH`\n**Quality:** <:uncommon:416520056269176842> 33.5%\n**Wear:** `WORN`\n**Weapon Cost:** 205 <:wp:531620120976687114>\n\n**__Description__**\nReduce the effectiveness of a random enemy's buff to **54.6%** of its original value, and deal **80%** of your <:att:531616155450998794> STR to them.\n\n<:csnail:1107928492668104734> **__Snail__** - Your pet snail fights with you. Whenever you attack an animal, snail will slap a random enemy for **6.2%** of the damage dealt as true damage."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "-# Reroll Changes: 0 | Reroll Attempts: 1"
+            },
+            {
+              "type": 1,
+              "id": 9,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Confirm",
+                  "id": 10,
+                  "emoji": {
+                    "name": "check",
+                    "id": "1356541841532518581"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Cancel",
+                  "id": 11,
+                  "emoji": {
+                    "name": "close",
+                    "id": "1356542764803948594"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "32,897",
+                  "id": 12,
+                  "emoji": {
+                    "name": "weaponshard",
+                    "id": "655902978712272917"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_count"
+                },
+                {
+                  "type": 2,
+                  "style": 1,
+                  "label": "Reroll",
+                  "id": 13,
+                  "emoji": {
+                    "name": "sync",
+                    "id": "1356542763373690891"
+                  },
+                  "custom_id": "rr_reroll"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "create",
+    "capturedAt": "2026-12-05T21:31:11.789Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578886480674299905",
+      "createdTimestamp": 1796506271285,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "851436490415931422",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Passive reroll**｜<:rcstaff:1464684551409373195> Staff of Corruption (`G9WZUH`)",
+          "id": "1578886480674299904",
+          "footer": {
+            "text": "New blueprint: cstaff 77,0,45 snail 12"
+          },
+          "fields": [
+            {
+              "value": "<:without_crit_sac:1125227305233559612>| Min: **<:uncommon:1132373268796538882> 30.5%** ⁞ Max: **<:rare:1132373270486851665> 55.5%**\n<:critical_or_sacrifice:1125227306424750191>| Min: **<:uncommon:1132373268796538882> 24.4%** ⁞ Max: **<:epic:1132373271682220092> 64.4%**",
+              "name": "Quality ranges",
+              "inline": false
+            },
+            {
+              "value": "<:wp:1132303129774407782> **205** (Range: 150-250 **—** <:rare:1132373270486851665> 45%)\n📉 **54.6** (Range: 70-50 **—** <:epic:1132373271682220092> 77%)\n<:att:1132303127735963688> **80** (Range: 80-120 **—** <:common:1132373267949289522> 0%)",
+              "name": "Breakdown",
+              "inline": false
+            },
+            {
+              "value": "<:mfrarm:1482148674170523870> **19** (10-20: <:mythic:1132373272651108423> 92%)",
+              "name": "**Current passive**",
+              "inline": true
+            },
+            {
+              "value": "<:csnail:1110025982003400774> **6.2** (5-15: <:common:1132373267949289522> 12%)",
+              "name": "<:down:1049194388837900298> **New passive**",
+              "inline": true
+            }
+          ],
+          "description": "**Shards spent:** 100 <:weaponshard:1132387235975667813>\n**Suggestions:** <:att:1005321035530379335>, <:manatap:1005326735002312736>, <:dstrike:1478938519769452616>",
+          "content_scan_version": 0,
+          "color": 10436927
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "408785106942164992"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "408785106942164992",
+        "members": [
+          "408785106942164992"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578886321261510708",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T21:31:54.912Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578886321261510708",
+      "createdTimestamp": 1796506233278,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "408785106942164992",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 8240363,
+          "components": [
+            {
+              "type": 10,
+              "id": 2,
+              "content": "### pa spent 100 <:weaponshard:655902978712272917> Weapon Shards to reroll!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 3,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 4,
+              "content": "### <:rcstaff:1449684279662608405> **`[CURRENT]`** Staff of Corruption\n**ID:** `G9WZUH`\n**Quality:** <:rare:416520066629107712> 53.5%\n**Wear:** `WORN`\n**Weapon Cost:** 205 <:wp:531620120976687114>\n\n**__Description__**\nReduce the effectiveness of a random enemy's buff to **54.6%** of its original value, and deal **80%** of your <:att:531616155450998794> STR to them.\n\n<:mfrarm:1477901056934543572> **__Frost Armor__** - When you receive damage, apply **19** stacks of <:frostbite:1477901116950839386> **Frostbite** to the attacker.\n> <:frostbite:1477901116950839386> **__Frostbite__** - At 100 stacks, apply a stack of <:freeze:618621661486514176> **Freeze** to the target. Remove all stacks after triggering.\n> <:freeze:618621661486514176> **__Freeze__** - Next turn, prevent the target from attacking. Remove a stack after triggering."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "### <:rcstaff:1449684279662608405> **`[NEW]`** Staff of Corruption\n**ID:** `G9WZUH`\n**Quality:** <:rare:416520066629107712> 48.5%\n**Wear:** `WORN`\n**Weapon Cost:** 205 <:wp:531620120976687114>\n\n**__Description__**\nReduce the effectiveness of a random enemy's buff to **54.6%** of its original value, and deal **80%** of your <:att:531616155450998794> STR to them.\n\n<:elifesteal:548729398644178944> **__Lifesteal__** - All damage you deal heals you for **29.4%** of the damage dealt!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "-# Reroll Changes: 0 | Reroll Attempts: 2"
+            },
+            {
+              "type": 1,
+              "id": 9,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Confirm",
+                  "id": 10,
+                  "emoji": {
+                    "name": "check",
+                    "id": "1356541841532518581"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Cancel",
+                  "id": 11,
+                  "emoji": {
+                    "name": "close",
+                    "id": "1356542764803948594"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "32,797",
+                  "id": 12,
+                  "emoji": {
+                    "name": "weaponshard",
+                    "id": "655902978712272917"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_count"
+                },
+                {
+                  "type": 2,
+                  "style": 1,
+                  "label": "Reroll",
+                  "id": 13,
+                  "emoji": {
+                    "name": "sync",
+                    "id": "1356542763373690891"
+                  },
+                  "custom_id": "rr_reroll"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796506314477,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578886321261510708",
+      "createdTimestamp": 1796506233278,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "408785106942164992",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 8240363,
+          "components": [
+            {
+              "type": 10,
+              "id": 2,
+              "content": "### pa spent 100 <:weaponshard:655902978712272917> Weapon Shards to reroll!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 3,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 4,
+              "content": "### <:rcstaff:1449684279662608405> **`[CURRENT]`** Staff of Corruption\n**ID:** `G9WZUH`\n**Quality:** <:rare:416520066629107712> 53.5%\n**Wear:** `WORN`\n**Weapon Cost:** 205 <:wp:531620120976687114>\n\n**__Description__**\nReduce the effectiveness of a random enemy's buff to **54.6%** of its original value, and deal **80%** of your <:att:531616155450998794> STR to them.\n\n<:mfrarm:1477901056934543572> **__Frost Armor__** - When you receive damage, apply **19** stacks of <:frostbite:1477901116950839386> **Frostbite** to the attacker.\n> <:frostbite:1477901116950839386> **__Frostbite__** - At 100 stacks, apply a stack of <:freeze:618621661486514176> **Freeze** to the target. Remove all stacks after triggering.\n> <:freeze:618621661486514176> **__Freeze__** - Next turn, prevent the target from attacking. Remove a stack after triggering."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "### <:ucstaff:1449684278282682443> **`[NEW]`** Staff of Corruption\n**ID:** `G9WZUH`\n**Quality:** <:uncommon:416520056269176842> 33.5%\n**Wear:** `WORN`\n**Weapon Cost:** 205 <:wp:531620120976687114>\n\n**__Description__**\nReduce the effectiveness of a random enemy's buff to **54.6%** of its original value, and deal **80%** of your <:att:531616155450998794> STR to them.\n\n<:csnail:1107928492668104734> **__Snail__** - Your pet snail fights with you. Whenever you attack an animal, snail will slap a random enemy for **6.2%** of the damage dealt as true damage."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "-# Reroll Changes: 0 | Reroll Attempts: 1"
+            },
+            {
+              "type": 1,
+              "id": 9,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Confirm",
+                  "id": 10,
+                  "emoji": {
+                    "name": "check",
+                    "id": "1356541841532518581"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Cancel",
+                  "id": 11,
+                  "emoji": {
+                    "name": "close",
+                    "id": "1356542764803948594"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "32,897",
+                  "id": 12,
+                  "emoji": {
+                    "name": "weaponshard",
+                    "id": "655902978712272917"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_count"
+                },
+                {
+                  "type": 2,
+                  "style": 1,
+                  "label": "Reroll",
+                  "id": 13,
+                  "emoji": {
+                    "name": "sync",
+                    "id": "1356542763373690891"
+                  },
+                  "custom_id": "rr_reroll"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T21:31:55.308Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578886480674299905",
+      "createdTimestamp": 1796506271285,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "851436490415931422",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Passive reroll**｜<:rcstaff:1464684551409373195> Staff of Corruption (`G9WZUH`)",
+          "id": "1578886664007450694",
+          "footer": {
+            "text": "New blueprint: cstaff 77,0,45 lifesteal 72"
+          },
+          "fields": [
+            {
+              "value": "<:without_crit_sac:1125227305233559612>| Min: **<:uncommon:1132373268796538882> 30.5%** ⁞ Max: **<:rare:1132373270486851665> 55.5%**\n<:critical_or_sacrifice:1125227306424750191>| Min: **<:uncommon:1132373268796538882> 24.4%** ⁞ Max: **<:epic:1132373271682220092> 64.4%**",
+              "name": "Quality ranges",
+              "inline": false
+            },
+            {
+              "value": "<:wp:1132303129774407782> **205** (Range: 150-250 **—** <:rare:1132373270486851665> 45%)\n📉 **54.6** (Range: 70-50 **—** <:epic:1132373271682220092> 77%)\n<:att:1132303127735963688> **80** (Range: 80-120 **—** <:common:1132373267949289522> 0%)",
+              "name": "Breakdown",
+              "inline": false
+            },
+            {
+              "value": "<:mfrarm:1482148674170523870> **19** (10-20: <:mythic:1132373272651108423> 92%)",
+              "name": "**Current passive**",
+              "inline": true
+            },
+            {
+              "value": "<:elifesteal:1005326515283710013> **29.4** (15-35: <:epic:1132373271682220092> 72%)",
+              "name": "<:down:1049194388837900298> **New passive**",
+              "inline": true
+            }
+          ],
+          "description": "**Shards spent:** 200 <:weaponshard:1132387235975667813>\n**Suggestions:** <:att:1005321035530379335>, <:manatap:1005326735002312736>, <:dstrike:1478938519769452616>",
+          "content_scan_version": 0,
+          "color": 4414185
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796506314999,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "408785106942164992"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "408785106942164992",
+        "members": [
+          "408785106942164992"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578886321261510708",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578886480674299905",
+      "createdTimestamp": 1796506271285,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "851436490415931422",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Passive reroll**｜<:rcstaff:1464684551409373195> Staff of Corruption (`G9WZUH`)",
+          "id": "1578886480674299904",
+          "footer": {
+            "text": "New blueprint: cstaff 77,0,45 snail 12"
+          },
+          "fields": [
+            {
+              "value": "<:without_crit_sac:1125227305233559612>| Min: **<:uncommon:1132373268796538882> 30.5%** ⁞ Max: **<:rare:1132373270486851665> 55.5%**\n<:critical_or_sacrifice:1125227306424750191>| Min: **<:uncommon:1132373268796538882> 24.4%** ⁞ Max: **<:epic:1132373271682220092> 64.4%**",
+              "name": "Quality ranges",
+              "inline": false
+            },
+            {
+              "value": "<:wp:1132303129774407782> **205** (Range: 150-250 **—** <:rare:1132373270486851665> 45%)\n📉 **54.6** (Range: 70-50 **—** <:epic:1132373271682220092> 77%)\n<:att:1132303127735963688> **80** (Range: 80-120 **—** <:common:1132373267949289522> 0%)",
+              "name": "Breakdown",
+              "inline": false
+            },
+            {
+              "value": "<:mfrarm:1482148674170523870> **19** (10-20: <:mythic:1132373272651108423> 92%)",
+              "name": "**Current passive**",
+              "inline": true
+            },
+            {
+              "value": "<:csnail:1110025982003400774> **6.2** (5-15: <:common:1132373267949289522> 12%)",
+              "name": "<:down:1049194388837900298> **New passive**",
+              "inline": true
+            }
+          ],
+          "description": "**Shards spent:** 100 <:weaponshard:1132387235975667813>\n**Suggestions:** <:att:1005321035530379335>, <:manatap:1005326735002312736>, <:dstrike:1478938519769452616>",
+          "content_scan_version": 0,
+          "color": 10436927
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "408785106942164992"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "408785106942164992",
+        "members": [
+          "408785106942164992"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578886321261510708",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T21:32:00.819Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578886321261510708",
+      "createdTimestamp": 1796506233278,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "408785106942164992",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 8240363,
+          "components": [
+            {
+              "type": 10,
+              "id": 2,
+              "content": "### pa spent 100 <:weaponshard:655902978712272917> Weapon Shards to reroll!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 3,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 4,
+              "content": "### <:rcstaff:1449684279662608405> **`[CURRENT]`** Staff of Corruption\n**ID:** `G9WZUH`\n**Quality:** <:rare:416520066629107712> 53.5%\n**Wear:** `WORN`\n**Weapon Cost:** 205 <:wp:531620120976687114>\n\n**__Description__**\nReduce the effectiveness of a random enemy's buff to **54.6%** of its original value, and deal **80%** of your <:att:531616155450998794> STR to them.\n\n<:mfrarm:1477901056934543572> **__Frost Armor__** - When you receive damage, apply **19** stacks of <:frostbite:1477901116950839386> **Frostbite** to the attacker.\n> <:frostbite:1477901116950839386> **__Frostbite__** - At 100 stacks, apply a stack of <:freeze:618621661486514176> **Freeze** to the target. Remove all stacks after triggering.\n> <:freeze:618621661486514176> **__Freeze__** - Next turn, prevent the target from attacking. Remove a stack after triggering."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "### <:ucstaff:1449684278282682443> **`[NEW]`** Staff of Corruption\n**ID:** `G9WZUH`\n**Quality:** <:uncommon:416520056269176842> 31.5%\n**Wear:** `WORN`\n**Weapon Cost:** 205 <:wp:531620120976687114>\n\n**__Description__**\nReduce the effectiveness of a random enemy's buff to **54.6%** of its original value, and deal **80%** of your <:att:531616155450998794> STR to them.\n\n<:cthorns:548729308030566426> **__Thorns__** - Reflect **15.8**% of the damage dealt to you as true damage."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "-# Reroll Changes: 0 | Reroll Attempts: 3"
+            },
+            {
+              "type": 1,
+              "id": 9,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Confirm",
+                  "id": 10,
+                  "emoji": {
+                    "name": "check",
+                    "id": "1356541841532518581"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Cancel",
+                  "id": 11,
+                  "emoji": {
+                    "name": "close",
+                    "id": "1356542764803948594"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "32,697",
+                  "id": 12,
+                  "emoji": {
+                    "name": "weaponshard",
+                    "id": "655902978712272917"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_count"
+                },
+                {
+                  "type": 2,
+                  "style": 1,
+                  "label": "Reroll",
+                  "id": 13,
+                  "emoji": {
+                    "name": "sync",
+                    "id": "1356542763373690891"
+                  },
+                  "custom_id": "rr_reroll"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796506320475,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578886321261510708",
+      "createdTimestamp": 1796506233278,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "408785106942164992",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 8240363,
+          "components": [
+            {
+              "type": 10,
+              "id": 2,
+              "content": "### pa spent 100 <:weaponshard:655902978712272917> Weapon Shards to reroll!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 3,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 4,
+              "content": "### <:rcstaff:1449684279662608405> **`[CURRENT]`** Staff of Corruption\n**ID:** `G9WZUH`\n**Quality:** <:rare:416520066629107712> 53.5%\n**Wear:** `WORN`\n**Weapon Cost:** 205 <:wp:531620120976687114>\n\n**__Description__**\nReduce the effectiveness of a random enemy's buff to **54.6%** of its original value, and deal **80%** of your <:att:531616155450998794> STR to them.\n\n<:mfrarm:1477901056934543572> **__Frost Armor__** - When you receive damage, apply **19** stacks of <:frostbite:1477901116950839386> **Frostbite** to the attacker.\n> <:frostbite:1477901116950839386> **__Frostbite__** - At 100 stacks, apply a stack of <:freeze:618621661486514176> **Freeze** to the target. Remove all stacks after triggering.\n> <:freeze:618621661486514176> **__Freeze__** - Next turn, prevent the target from attacking. Remove a stack after triggering."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "### <:rcstaff:1449684279662608405> **`[NEW]`** Staff of Corruption\n**ID:** `G9WZUH`\n**Quality:** <:rare:416520066629107712> 48.5%\n**Wear:** `WORN`\n**Weapon Cost:** 205 <:wp:531620120976687114>\n\n**__Description__**\nReduce the effectiveness of a random enemy's buff to **54.6%** of its original value, and deal **80%** of your <:att:531616155450998794> STR to them.\n\n<:elifesteal:548729398644178944> **__Lifesteal__** - All damage you deal heals you for **29.4%** of the damage dealt!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "-# Reroll Changes: 0 | Reroll Attempts: 2"
+            },
+            {
+              "type": 1,
+              "id": 9,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Confirm",
+                  "id": 10,
+                  "emoji": {
+                    "name": "check",
+                    "id": "1356541841532518581"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Cancel",
+                  "id": 11,
+                  "emoji": {
+                    "name": "close",
+                    "id": "1356542764803948594"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "32,797",
+                  "id": 12,
+                  "emoji": {
+                    "name": "weaponshard",
+                    "id": "655902978712272917"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_count"
+                },
+                {
+                  "type": 2,
+                  "style": 1,
+                  "label": "Reroll",
+                  "id": 13,
+                  "emoji": {
+                    "name": "sync",
+                    "id": "1356542763373690891"
+                  },
+                  "custom_id": "rr_reroll"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796506314477,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T21:32:01.223Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578886480674299905",
+      "createdTimestamp": 1796506271285,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "851436490415931422",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Passive reroll**｜<:rcstaff:1464684551409373195> Staff of Corruption (`G9WZUH`)",
+          "id": "1578886688632209561",
+          "footer": {
+            "text": "New blueprint: cstaff 77,0,45 thorns 4"
+          },
+          "fields": [
+            {
+              "value": "<:without_crit_sac:1125227305233559612>| Min: **<:uncommon:1132373268796538882> 30.5%** ⁞ Max: **<:rare:1132373270486851665> 55.5%**\n<:critical_or_sacrifice:1125227306424750191>| Min: **<:uncommon:1132373268796538882> 24.4%** ⁞ Max: **<:epic:1132373271682220092> 64.4%**",
+              "name": "Quality ranges",
+              "inline": false
+            },
+            {
+              "value": "<:wp:1132303129774407782> **205** (Range: 150-250 **—** <:rare:1132373270486851665> 45%)\n📉 **54.6** (Range: 70-50 **—** <:epic:1132373271682220092> 77%)\n<:att:1132303127735963688> **80** (Range: 80-120 **—** <:common:1132373267949289522> 0%)",
+              "name": "Breakdown",
+              "inline": false
+            },
+            {
+              "value": "<:mfrarm:1482148674170523870> **19** (10-20: <:mythic:1132373272651108423> 92%)",
+              "name": "**Current passive**",
+              "inline": true
+            },
+            {
+              "value": "<:cthorns:1005326567339204748> **15.8** (15-35: <:common:1132373267949289522> 4%)",
+              "name": "<:down:1049194388837900298> **New passive**",
+              "inline": true
+            }
+          ],
+          "description": "**Shards spent:** 300 <:weaponshard:1132387235975667813>\n**Suggestions:** <:att:1005321035530379335>, <:manatap:1005326735002312736>, <:dstrike:1478938519769452616>",
+          "content_scan_version": 0,
+          "color": 10436927
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796506320922,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "408785106942164992"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "408785106942164992",
+        "members": [
+          "408785106942164992"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578886321261510708",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578886480674299905",
+      "createdTimestamp": 1796506271285,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "851436490415931422",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Passive reroll**｜<:rcstaff:1464684551409373195> Staff of Corruption (`G9WZUH`)",
+          "id": "1578886664007450694",
+          "footer": {
+            "text": "New blueprint: cstaff 77,0,45 lifesteal 72"
+          },
+          "fields": [
+            {
+              "value": "<:without_crit_sac:1125227305233559612>| Min: **<:uncommon:1132373268796538882> 30.5%** ⁞ Max: **<:rare:1132373270486851665> 55.5%**\n<:critical_or_sacrifice:1125227306424750191>| Min: **<:uncommon:1132373268796538882> 24.4%** ⁞ Max: **<:epic:1132373271682220092> 64.4%**",
+              "name": "Quality ranges",
+              "inline": false
+            },
+            {
+              "value": "<:wp:1132303129774407782> **205** (Range: 150-250 **—** <:rare:1132373270486851665> 45%)\n📉 **54.6** (Range: 70-50 **—** <:epic:1132373271682220092> 77%)\n<:att:1132303127735963688> **80** (Range: 80-120 **—** <:common:1132373267949289522> 0%)",
+              "name": "Breakdown",
+              "inline": false
+            },
+            {
+              "value": "<:mfrarm:1482148674170523870> **19** (10-20: <:mythic:1132373272651108423> 92%)",
+              "name": "**Current passive**",
+              "inline": true
+            },
+            {
+              "value": "<:elifesteal:1005326515283710013> **29.4** (15-35: <:epic:1132373271682220092> 72%)",
+              "name": "<:down:1049194388837900298> **New passive**",
+              "inline": true
+            }
+          ],
+          "description": "**Shards spent:** 200 <:weaponshard:1132387235975667813>\n**Suggestions:** <:att:1005321035530379335>, <:manatap:1005326735002312736>, <:dstrike:1478938519769452616>",
+          "content_scan_version": 0,
+          "color": 4414185
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796506314999,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "408785106942164992"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "408785106942164992",
+        "members": [
+          "408785106942164992"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578886321261510708",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T21:32:07.264Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578886321261510708",
+      "createdTimestamp": 1796506233278,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "408785106942164992",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 8240363,
+          "components": [
+            {
+              "type": 10,
+              "id": 2,
+              "content": "### pa spent 100 <:weaponshard:655902978712272917> Weapon Shards to reroll!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 3,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 4,
+              "content": "### <:rcstaff:1449684279662608405> **`[CURRENT]`** Staff of Corruption\n**ID:** `G9WZUH`\n**Quality:** <:rare:416520066629107712> 53.5%\n**Wear:** `WORN`\n**Weapon Cost:** 205 <:wp:531620120976687114>\n\n**__Description__**\nReduce the effectiveness of a random enemy's buff to **54.6%** of its original value, and deal **80%** of your <:att:531616155450998794> STR to them.\n\n<:mfrarm:1477901056934543572> **__Frost Armor__** - When you receive damage, apply **19** stacks of <:frostbite:1477901116950839386> **Frostbite** to the attacker.\n> <:frostbite:1477901116950839386> **__Frostbite__** - At 100 stacks, apply a stack of <:freeze:618621661486514176> **Freeze** to the target. Remove all stacks after triggering.\n> <:freeze:618621661486514176> **__Freeze__** - Next turn, prevent the target from attacking. Remove a stack after triggering."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "### <:ucstaff:1449684278282682443> **`[NEW]`** Staff of Corruption\n**ID:** `G9WZUH`\n**Quality:** <:uncommon:416520056269176842> 33.7%\n**Wear:** `WORN`\n**Weapon Cost:** 205 <:wp:531620120976687114>\n\n**__Description__**\nReduce the effectiveness of a random enemy's buff to **54.6%** of its original value, and deal **80%** of your <:att:531616155450998794> STR to them.\n\n<:cgslay:1432224900474601566> **__Giant Slayer__** - Deal +**11.95%** more damage to bosses."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "-# Reroll Changes: 0 | Reroll Attempts: 4"
+            },
+            {
+              "type": 1,
+              "id": 9,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Confirm",
+                  "id": 10,
+                  "emoji": {
+                    "name": "check",
+                    "id": "1356541841532518581"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Cancel",
+                  "id": 11,
+                  "emoji": {
+                    "name": "close",
+                    "id": "1356542764803948594"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "32,597",
+                  "id": 12,
+                  "emoji": {
+                    "name": "weaponshard",
+                    "id": "655902978712272917"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_count"
+                },
+                {
+                  "type": 2,
+                  "style": 1,
+                  "label": "Reroll",
+                  "id": 13,
+                  "emoji": {
+                    "name": "sync",
+                    "id": "1356542763373690891"
+                  },
+                  "custom_id": "rr_reroll"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796506327054,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578886321261510708",
+      "createdTimestamp": 1796506233278,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "408785106942164992",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 8240363,
+          "components": [
+            {
+              "type": 10,
+              "id": 2,
+              "content": "### pa spent 100 <:weaponshard:655902978712272917> Weapon Shards to reroll!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 3,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 4,
+              "content": "### <:rcstaff:1449684279662608405> **`[CURRENT]`** Staff of Corruption\n**ID:** `G9WZUH`\n**Quality:** <:rare:416520066629107712> 53.5%\n**Wear:** `WORN`\n**Weapon Cost:** 205 <:wp:531620120976687114>\n\n**__Description__**\nReduce the effectiveness of a random enemy's buff to **54.6%** of its original value, and deal **80%** of your <:att:531616155450998794> STR to them.\n\n<:mfrarm:1477901056934543572> **__Frost Armor__** - When you receive damage, apply **19** stacks of <:frostbite:1477901116950839386> **Frostbite** to the attacker.\n> <:frostbite:1477901116950839386> **__Frostbite__** - At 100 stacks, apply a stack of <:freeze:618621661486514176> **Freeze** to the target. Remove all stacks after triggering.\n> <:freeze:618621661486514176> **__Freeze__** - Next turn, prevent the target from attacking. Remove a stack after triggering."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "### <:ucstaff:1449684278282682443> **`[NEW]`** Staff of Corruption\n**ID:** `G9WZUH`\n**Quality:** <:uncommon:416520056269176842> 31.5%\n**Wear:** `WORN`\n**Weapon Cost:** 205 <:wp:531620120976687114>\n\n**__Description__**\nReduce the effectiveness of a random enemy's buff to **54.6%** of its original value, and deal **80%** of your <:att:531616155450998794> STR to them.\n\n<:cthorns:548729308030566426> **__Thorns__** - Reflect **15.8**% of the damage dealt to you as true damage."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "-# Reroll Changes: 0 | Reroll Attempts: 3"
+            },
+            {
+              "type": 1,
+              "id": 9,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Confirm",
+                  "id": 10,
+                  "emoji": {
+                    "name": "check",
+                    "id": "1356541841532518581"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Cancel",
+                  "id": 11,
+                  "emoji": {
+                    "name": "close",
+                    "id": "1356542764803948594"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "32,697",
+                  "id": 12,
+                  "emoji": {
+                    "name": "weaponshard",
+                    "id": "655902978712272917"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_count"
+                },
+                {
+                  "type": 2,
+                  "style": 1,
+                  "label": "Reroll",
+                  "id": 13,
+                  "emoji": {
+                    "name": "sync",
+                    "id": "1356542763373690891"
+                  },
+                  "custom_id": "rr_reroll"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796506320475,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T21:32:07.880Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578886480674299905",
+      "createdTimestamp": 1796506271285,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "851436490415931422",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Passive reroll**｜<:rcstaff:1464684551409373195> Staff of Corruption (`G9WZUH`)",
+          "id": "1578886716088131747",
+          "footer": {
+            "text": "New blueprint: cstaff 77,0,45 gslay 13"
+          },
+          "fields": [
+            {
+              "value": "<:without_crit_sac:1125227305233559612>| Min: **<:uncommon:1132373268796538882> 30.5%** ⁞ Max: **<:rare:1132373270486851665> 55.5%**\n<:critical_or_sacrifice:1125227306424750191>| Min: **<:uncommon:1132373268796538882> 24.4%** ⁞ Max: **<:epic:1132373271682220092> 64.4%**",
+              "name": "Quality ranges",
+              "inline": false
+            },
+            {
+              "value": "<:wp:1132303129774407782> **205** (Range: 150-250 **—** <:rare:1132373270486851665> 45%)\n📉 **54.6** (Range: 70-50 **—** <:epic:1132373271682220092> 77%)\n<:att:1132303127735963688> **80** (Range: 80-120 **—** <:common:1132373267949289522> 0%)",
+              "name": "Breakdown",
+              "inline": false
+            },
+            {
+              "value": "<:mfrarm:1482148674170523870> **19** (10-20: <:mythic:1132373272651108423> 92%)",
+              "name": "**Current passive**",
+              "inline": true
+            },
+            {
+              "value": "<:cgslay:1464071583265194158> **11.95** (10-25: <:common:1132373267949289522> 13%)",
+              "name": "<:down:1049194388837900298> **New passive**",
+              "inline": true
+            }
+          ],
+          "description": "**Shards spent:** 400 <:weaponshard:1132387235975667813>\n**Suggestions:** <:att:1005321035530379335>, <:manatap:1005326735002312736>, <:dstrike:1478938519769452616>",
+          "content_scan_version": 0,
+          "color": 10436927
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796506327423,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "408785106942164992"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "408785106942164992",
+        "members": [
+          "408785106942164992"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578886321261510708",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578886480674299905",
+      "createdTimestamp": 1796506271285,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "851436490415931422",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Passive reroll**｜<:rcstaff:1464684551409373195> Staff of Corruption (`G9WZUH`)",
+          "id": "1578886688632209561",
+          "footer": {
+            "text": "New blueprint: cstaff 77,0,45 thorns 4"
+          },
+          "fields": [
+            {
+              "value": "<:without_crit_sac:1125227305233559612>| Min: **<:uncommon:1132373268796538882> 30.5%** ⁞ Max: **<:rare:1132373270486851665> 55.5%**\n<:critical_or_sacrifice:1125227306424750191>| Min: **<:uncommon:1132373268796538882> 24.4%** ⁞ Max: **<:epic:1132373271682220092> 64.4%**",
+              "name": "Quality ranges",
+              "inline": false
+            },
+            {
+              "value": "<:wp:1132303129774407782> **205** (Range: 150-250 **—** <:rare:1132373270486851665> 45%)\n📉 **54.6** (Range: 70-50 **—** <:epic:1132373271682220092> 77%)\n<:att:1132303127735963688> **80** (Range: 80-120 **—** <:common:1132373267949289522> 0%)",
+              "name": "Breakdown",
+              "inline": false
+            },
+            {
+              "value": "<:mfrarm:1482148674170523870> **19** (10-20: <:mythic:1132373272651108423> 92%)",
+              "name": "**Current passive**",
+              "inline": true
+            },
+            {
+              "value": "<:cthorns:1005326567339204748> **15.8** (15-35: <:common:1132373267949289522> 4%)",
+              "name": "<:down:1049194388837900298> **New passive**",
+              "inline": true
+            }
+          ],
+          "description": "**Shards spent:** 300 <:weaponshard:1132387235975667813>\n**Suggestions:** <:att:1005321035530379335>, <:manatap:1005326735002312736>, <:dstrike:1478938519769452616>",
+          "content_scan_version": 0,
+          "color": 10436927
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796506320922,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "408785106942164992"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "408785106942164992",
+        "members": [
+          "408785106942164992"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578886321261510708",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T21:32:14.864Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578886321261510708",
+      "createdTimestamp": 1796506233278,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "408785106942164992",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 6381923,
+          "components": [
+            {
+              "type": 10,
+              "id": 2,
+              "content": "### pa spent 100 <:weaponshard:655902978712272917> Weapon Shards to reroll!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 3,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 4,
+              "content": "### <:rcstaff:1449684279662608405> **`[CURRENT]`** Staff of Corruption\n**ID:** `G9WZUH`\n**Quality:** <:rare:416520066629107712> 53.5%\n**Wear:** `WORN`\n**Weapon Cost:** 205 <:wp:531620120976687114>\n\n**__Description__**\nReduce the effectiveness of a random enemy's buff to **54.6%** of its original value, and deal **80%** of your <:att:531616155450998794> STR to them.\n\n<:mfrarm:1477901056934543572> **__Frost Armor__** - When you receive damage, apply **19** stacks of <:frostbite:1477901116950839386> **Frostbite** to the attacker.\n> <:frostbite:1477901116950839386> **__Frostbite__** - At 100 stacks, apply a stack of <:freeze:618621661486514176> **Freeze** to the target. Remove all stacks after triggering.\n> <:freeze:618621661486514176> **__Freeze__** - Next turn, prevent the target from attacking. Remove a stack after triggering."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "### <:ucstaff:1449684278282682443> **`[NEW]`** Staff of Corruption\n**ID:** `G9WZUH`\n**Quality:** <:uncommon:416520056269176842> 33.7%\n**Wear:** `WORN`\n**Weapon Cost:** 205 <:wp:531620120976687114>\n\n**__Description__**\nReduce the effectiveness of a random enemy's buff to **54.6%** of its original value, and deal **80%** of your <:att:531616155450998794> STR to them.\n\n<:cgslay:1432224900474601566> **__Giant Slayer__** - Deal +**11.95%** more damage to bosses."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "-# Reroll Changes: 0 | Reroll Attempts: 4"
+            },
+            {
+              "type": 1,
+              "id": 9,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Confirm",
+                  "id": 10,
+                  "emoji": {
+                    "name": "check",
+                    "id": "1356541841532518581"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Cancel",
+                  "id": 11,
+                  "emoji": {
+                    "name": "close",
+                    "id": "1356542764803948594"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "32,597",
+                  "id": 12,
+                  "emoji": {
+                    "name": "weaponshard",
+                    "id": "655902978712272917"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_count"
+                },
+                {
+                  "type": 2,
+                  "style": 1,
+                  "label": "Reroll",
+                  "id": 13,
+                  "emoji": {
+                    "name": "sync",
+                    "id": "1356542763373690891"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_reroll"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796506334691,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578886321261510708",
+      "createdTimestamp": 1796506233278,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "408785106942164992",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 8240363,
+          "components": [
+            {
+              "type": 10,
+              "id": 2,
+              "content": "### pa spent 100 <:weaponshard:655902978712272917> Weapon Shards to reroll!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 3,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 4,
+              "content": "### <:rcstaff:1449684279662608405> **`[CURRENT]`** Staff of Corruption\n**ID:** `G9WZUH`\n**Quality:** <:rare:416520066629107712> 53.5%\n**Wear:** `WORN`\n**Weapon Cost:** 205 <:wp:531620120976687114>\n\n**__Description__**\nReduce the effectiveness of a random enemy's buff to **54.6%** of its original value, and deal **80%** of your <:att:531616155450998794> STR to them.\n\n<:mfrarm:1477901056934543572> **__Frost Armor__** - When you receive damage, apply **19** stacks of <:frostbite:1477901116950839386> **Frostbite** to the attacker.\n> <:frostbite:1477901116950839386> **__Frostbite__** - At 100 stacks, apply a stack of <:freeze:618621661486514176> **Freeze** to the target. Remove all stacks after triggering.\n> <:freeze:618621661486514176> **__Freeze__** - Next turn, prevent the target from attacking. Remove a stack after triggering."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "### <:ucstaff:1449684278282682443> **`[NEW]`** Staff of Corruption\n**ID:** `G9WZUH`\n**Quality:** <:uncommon:416520056269176842> 33.7%\n**Wear:** `WORN`\n**Weapon Cost:** 205 <:wp:531620120976687114>\n\n**__Description__**\nReduce the effectiveness of a random enemy's buff to **54.6%** of its original value, and deal **80%** of your <:att:531616155450998794> STR to them.\n\n<:cgslay:1432224900474601566> **__Giant Slayer__** - Deal +**11.95%** more damage to bosses."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "-# Reroll Changes: 0 | Reroll Attempts: 4"
+            },
+            {
+              "type": 1,
+              "id": 9,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Confirm",
+                  "id": 10,
+                  "emoji": {
+                    "name": "check",
+                    "id": "1356541841532518581"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Cancel",
+                  "id": 11,
+                  "emoji": {
+                    "name": "close",
+                    "id": "1356542764803948594"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "32,597",
+                  "id": 12,
+                  "emoji": {
+                    "name": "weaponshard",
+                    "id": "655902978712272917"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_count"
+                },
+                {
+                  "type": 2,
+                  "style": 1,
+                  "label": "Reroll",
+                  "id": 13,
+                  "emoji": {
+                    "name": "sync",
+                    "id": "1356542763373690891"
+                  },
+                  "custom_id": "rr_reroll"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796506327054,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  }
+]

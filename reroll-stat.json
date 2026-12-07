@@ -1,0 +1,1889 @@
+[
+  {
+    "event": "create",
+    "capturedAt": "2026-12-05T22:51:26.032Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578906674737975478",
+      "createdTimestamp": 1796511085925,
+      "type": 0,
+      "system": false,
+      "content": "ww rr G9WZU0 s",
+      "authorId": "1515658233174294569",
+      "pinned": false,
+      "tts": false,
+      "nonce": "1578906671961341952",
+      "embeds": [],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "ww rr G9WZU0 s"
+    }
+  },
+  {
+    "event": "create",
+    "capturedAt": "2026-12-05T22:51:26.370Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578906676415697077",
+      "createdTimestamp": 1796511086325,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "408785106942164992",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 8240363,
+          "components": [
+            {
+              "type": 10,
+              "id": 2,
+              "content": "### pa spent 100 <:weaponshard:655902978712272917> Weapon Shards to reroll!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 3,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 4,
+              "content": "### <:rbhstaff:1457225338240241826> **`[CURRENT]`** Briar-Heart Staff\n**ID:** `G9WZU0`\n**Quality:** <:rare:416520066629107712> 45%\n**Wear:** `WORN`\n**Weapon Cost:** 190 <:wp:531620120976687114>\n\n**__Description__**\nAt the start of the turn, apply <:ttether:1457225601617498172> **Thorn Tether** to your allies for 2 turns.\n> <:ttether:1457225601617498172> **__Thorn Tether__** - Create a tether from the weapon owner to this animal. The owner absorbs -**36.5%** of the incoming damage dealt, but also intercepts -**22.4%** of healing and -**21.7%** replenishing from the target.\n> -# - <:shield:1458668537236164658> **Defense Buff** - Cannot be applied if the animal already has a defense buff.\n\n<:mwp:535290421807415297> **__Weapon Point__** - Increases your <:wp:531620120976687114> WP by **27.6%**."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "### <:ebhstaff:1457225339272036486> **`[NEW]`** Briar-Heart Staff\n**ID:** `G9WZU0`\n**Quality:** <:epic:416520722987614208> 62.4%\n**Wear:** `WORN`\n**Weapon Cost:** 168 <:wp:531620120976687114>\n\n**__Description__**\nAt the start of the turn, apply <:ttether:1457225601617498172> **Thorn Tether** to your allies for 2 turns.\n> <:ttether:1457225601617498172> **__Thorn Tether__** - Create a tether from the weapon owner to this animal. The owner absorbs -**40%** of the incoming damage dealt, but also intercepts -**23.6%** of healing and -**26.3%** replenishing from the target.\n> -# - <:shield:1458668537236164658> **Defense Buff** - Cannot be applied if the animal already has a defense buff.\n\n<:mwp:535290421807415297> **__Weapon Point__** - Increases your <:wp:531620120976687114> WP by **26.2%**."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "-# Reroll Changes: 0 | Reroll Attempts: 4"
+            },
+            {
+              "type": 1,
+              "id": 9,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Confirm",
+                  "id": 10,
+                  "emoji": {
+                    "name": "check",
+                    "id": "1356541841532518581"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Cancel",
+                  "id": 11,
+                  "emoji": {
+                    "name": "close",
+                    "id": "1356542764803948594"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "31,597",
+                  "id": 12,
+                  "emoji": {
+                    "name": "weaponshard",
+                    "id": "655902978712272917"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_count"
+                },
+                {
+                  "type": 2,
+                  "style": 1,
+                  "label": "Reroll",
+                  "id": 13,
+                  "emoji": {
+                    "name": "sync",
+                    "id": "1356542763373690891"
+                  },
+                  "custom_id": "rr_reroll"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "create",
+    "capturedAt": "2026-12-05T22:51:29.376Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578906688046633051",
+      "createdTimestamp": 1796511089098,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "851436490415931422",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Stat reroll**｜<:rbhstaff:1464684744422719693> Briar-Heart Staff (`G9WZU0`)",
+          "id": "1578906688046633050",
+          "footer": {
+            "text": "New blueprint: bhstaff 60,36,63,72 wp 81"
+          },
+          "fields": [
+            {
+              "value": "> <:wp:1132303129774407782> **190** (240-140: <:rare:1132373270486851665> 50%)\n> 🌀 **36.5** (25-50: <:rare:1132373270486851665> 46%)\n> <:hp:1132303126586724393> **22.4** (20-30: <:uncommon:1132373268796538882> 24%)\n> <:wp:1132303129774407782> **21.7** (20-30: <:common:1132373267949289522> 17%)\n> ⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯\n> <:mwp:1005326257371762751> **27.6** (10-30: <:mythic:1132373272651108423> 88%)",
+              "name": "**Current:** <:rare:1132373270486851665> 47.4% max",
+              "inline": true
+            },
+            {
+              "value": "> <:up:1049194261549162547> <:wp:1132303129774407782> **168** (240-140: <:epic:1132373271682220092> 72%)\n> <:up:1049194261549162547> 🌀 **40** (25-50: <:rare:1132373270486851665> 60%)\n> <:up:1049194261549162547> <:hp:1132303126586724393> **23.6** (20-30: <:uncommon:1132373268796538882> 36%)\n> <:up:1049194261549162547> <:wp:1132303129774407782> **26.3** (20-30: <:epic:1132373271682220092> 63%)\n> ⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯\n> <:down:1049194388837900298> <:mwp:1005326257371762751> **26.2** (10-30: <:mythic:1132373272651108423> 81%)",
+              "name": "**New:** <:epic:1132373271682220092> 66.2% max",
+              "inline": true
+            }
+          ],
+          "description": "**Shards spent:** 100 <:weaponshard:1132387235975667813>\n**Recommended stats:** <:wp:1132303129774407782> < 150, 🌀 > 46, <:hp:1132303126586724393> any, <:wp:1132303129774407782> any",
+          "content_scan_version": 0,
+          "color": 4414185
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "408785106942164992"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "408785106942164992",
+        "members": [
+          "408785106942164992"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578906676415697077",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T22:51:35.905Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578906676415697077",
+      "createdTimestamp": 1796511086325,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "408785106942164992",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 8240363,
+          "components": [
+            {
+              "type": 10,
+              "id": 2,
+              "content": "### pa spent 100 <:weaponshard:655902978712272917> Weapon Shards to reroll!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 3,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 4,
+              "content": "### <:rbhstaff:1457225338240241826> **`[CURRENT]`** Briar-Heart Staff\n**ID:** `G9WZU0`\n**Quality:** <:rare:416520066629107712> 45%\n**Wear:** `WORN`\n**Weapon Cost:** 190 <:wp:531620120976687114>\n\n**__Description__**\nAt the start of the turn, apply <:ttether:1457225601617498172> **Thorn Tether** to your allies for 2 turns.\n> <:ttether:1457225601617498172> **__Thorn Tether__** - Create a tether from the weapon owner to this animal. The owner absorbs -**36.5%** of the incoming damage dealt, but also intercepts -**22.4%** of healing and -**21.7%** replenishing from the target.\n> -# - <:shield:1458668537236164658> **Defense Buff** - Cannot be applied if the animal already has a defense buff.\n\n<:mwp:535290421807415297> **__Weapon Point__** - Increases your <:wp:531620120976687114> WP by **27.6%**."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "### <:rbhstaff:1457225338240241826> **`[NEW]`** Briar-Heart Staff\n**ID:** `G9WZU0`\n**Quality:** <:rare:416520066629107712> 55.4%\n**Wear:** `WORN`\n**Weapon Cost:** 177 <:wp:531620120976687114>\n\n**__Description__**\nAt the start of the turn, apply <:ttether:1457225601617498172> **Thorn Tether** to your allies for 2 turns.\n> <:ttether:1457225601617498172> **__Thorn Tether__** - Create a tether from the weapon owner to this animal. The owner absorbs -**26.25%** of the incoming damage dealt, but also intercepts -**26.9%** of healing and -**26.4%** replenishing from the target.\n> -# - <:shield:1458668537236164658> **Defense Buff** - Cannot be applied if the animal already has a defense buff.\n\n<:ewp:535290421593636874> **__Weapon Point__** - Increases your <:wp:531620120976687114> WP by **25.2%**."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "-# Reroll Changes: 0 | Reroll Attempts: 5"
+            },
+            {
+              "type": 1,
+              "id": 9,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Confirm",
+                  "id": 10,
+                  "emoji": {
+                    "name": "check",
+                    "id": "1356541841532518581"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Cancel",
+                  "id": 11,
+                  "emoji": {
+                    "name": "close",
+                    "id": "1356542764803948594"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "31,497",
+                  "id": 12,
+                  "emoji": {
+                    "name": "weaponshard",
+                    "id": "655902978712272917"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_count"
+                },
+                {
+                  "type": 2,
+                  "style": 1,
+                  "label": "Reroll",
+                  "id": 13,
+                  "emoji": {
+                    "name": "sync",
+                    "id": "1356542763373690891"
+                  },
+                  "custom_id": "rr_reroll"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511095686,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578906676415697077",
+      "createdTimestamp": 1796511086325,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "408785106942164992",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 8240363,
+          "components": [
+            {
+              "type": 10,
+              "id": 2,
+              "content": "### pa spent 100 <:weaponshard:655902978712272917> Weapon Shards to reroll!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 3,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 4,
+              "content": "### <:rbhstaff:1457225338240241826> **`[CURRENT]`** Briar-Heart Staff\n**ID:** `G9WZU0`\n**Quality:** <:rare:416520066629107712> 45%\n**Wear:** `WORN`\n**Weapon Cost:** 190 <:wp:531620120976687114>\n\n**__Description__**\nAt the start of the turn, apply <:ttether:1457225601617498172> **Thorn Tether** to your allies for 2 turns.\n> <:ttether:1457225601617498172> **__Thorn Tether__** - Create a tether from the weapon owner to this animal. The owner absorbs -**36.5%** of the incoming damage dealt, but also intercepts -**22.4%** of healing and -**21.7%** replenishing from the target.\n> -# - <:shield:1458668537236164658> **Defense Buff** - Cannot be applied if the animal already has a defense buff.\n\n<:mwp:535290421807415297> **__Weapon Point__** - Increases your <:wp:531620120976687114> WP by **27.6%**."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "### <:ebhstaff:1457225339272036486> **`[NEW]`** Briar-Heart Staff\n**ID:** `G9WZU0`\n**Quality:** <:epic:416520722987614208> 62.4%\n**Wear:** `WORN`\n**Weapon Cost:** 168 <:wp:531620120976687114>\n\n**__Description__**\nAt the start of the turn, apply <:ttether:1457225601617498172> **Thorn Tether** to your allies for 2 turns.\n> <:ttether:1457225601617498172> **__Thorn Tether__** - Create a tether from the weapon owner to this animal. The owner absorbs -**40%** of the incoming damage dealt, but also intercepts -**23.6%** of healing and -**26.3%** replenishing from the target.\n> -# - <:shield:1458668537236164658> **Defense Buff** - Cannot be applied if the animal already has a defense buff.\n\n<:mwp:535290421807415297> **__Weapon Point__** - Increases your <:wp:531620120976687114> WP by **26.2%**."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "-# Reroll Changes: 0 | Reroll Attempts: 4"
+            },
+            {
+              "type": 1,
+              "id": 9,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Confirm",
+                  "id": 10,
+                  "emoji": {
+                    "name": "check",
+                    "id": "1356541841532518581"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Cancel",
+                  "id": 11,
+                  "emoji": {
+                    "name": "close",
+                    "id": "1356542764803948594"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "31,597",
+                  "id": 12,
+                  "emoji": {
+                    "name": "weaponshard",
+                    "id": "655902978712272917"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_count"
+                },
+                {
+                  "type": 2,
+                  "style": 1,
+                  "label": "Reroll",
+                  "id": 13,
+                  "emoji": {
+                    "name": "sync",
+                    "id": "1356542763373690891"
+                  },
+                  "custom_id": "rr_reroll"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T22:51:36.235Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578906688046633051",
+      "createdTimestamp": 1796511089098,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "851436490415931422",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Stat reroll**｜<:rbhstaff:1464684744422719693> Briar-Heart Staff (`G9WZU0`)",
+          "id": "1578906716869754980",
+          "footer": {
+            "text": "New blueprint: bhstaff 5,69,64,63 wp 76"
+          },
+          "fields": [
+            {
+              "value": "> <:wp:1132303129774407782> **190** (240-140: <:rare:1132373270486851665> 50%)\n> 🌀 **36.5** (25-50: <:rare:1132373270486851665> 46%)\n> <:hp:1132303126586724393> **22.4** (20-30: <:uncommon:1132373268796538882> 24%)\n> <:wp:1132303129774407782> **21.7** (20-30: <:common:1132373267949289522> 17%)\n> ⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯\n> <:mwp:1005326257371762751> **27.6** (10-30: <:mythic:1132373272651108423> 88%)",
+              "name": "**Current:** <:rare:1132373270486851665> 47.4% max",
+              "inline": true
+            },
+            {
+              "value": "> <:up:1049194261549162547> <:wp:1132303129774407782> **177** (240-140: <:epic:1132373271682220092> 63%)\n> <:down:1049194388837900298> 🌀 **26.25** (25-50: <:common:1132373267949289522> 5%)\n> <:up:1049194261549162547> <:hp:1132303126586724393> **26.9** (20-30: <:epic:1132373271682220092> 69%)\n> <:up:1049194261549162547> <:wp:1132303129774407782> **26.4** (20-30: <:epic:1132373271682220092> 64%)\n> ⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯\n> <:down:1049194388837900298> <:ewp:1005326243379564635> **25.2** (10-30: <:epic:1132373271682220092> 76%)",
+              "name": "**New:** <:rare:1132373270486851665> 60.2% max",
+              "inline": true
+            }
+          ],
+          "description": "**Shards spent:** 200 <:weaponshard:1132387235975667813>\n**Recommended stats:** <:wp:1132303129774407782> < 150, 🌀 > 46, <:hp:1132303126586724393> any, <:wp:1132303129774407782> any",
+          "content_scan_version": 0,
+          "color": 14330176
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511095973,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "408785106942164992"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "408785106942164992",
+        "members": [
+          "408785106942164992"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578906676415697077",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578906688046633051",
+      "createdTimestamp": 1796511089098,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "851436490415931422",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Stat reroll**｜<:rbhstaff:1464684744422719693> Briar-Heart Staff (`G9WZU0`)",
+          "id": "1578906688046633050",
+          "footer": {
+            "text": "New blueprint: bhstaff 60,36,63,72 wp 81"
+          },
+          "fields": [
+            {
+              "value": "> <:wp:1132303129774407782> **190** (240-140: <:rare:1132373270486851665> 50%)\n> 🌀 **36.5** (25-50: <:rare:1132373270486851665> 46%)\n> <:hp:1132303126586724393> **22.4** (20-30: <:uncommon:1132373268796538882> 24%)\n> <:wp:1132303129774407782> **21.7** (20-30: <:common:1132373267949289522> 17%)\n> ⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯\n> <:mwp:1005326257371762751> **27.6** (10-30: <:mythic:1132373272651108423> 88%)",
+              "name": "**Current:** <:rare:1132373270486851665> 47.4% max",
+              "inline": true
+            },
+            {
+              "value": "> <:up:1049194261549162547> <:wp:1132303129774407782> **168** (240-140: <:epic:1132373271682220092> 72%)\n> <:up:1049194261549162547> 🌀 **40** (25-50: <:rare:1132373270486851665> 60%)\n> <:up:1049194261549162547> <:hp:1132303126586724393> **23.6** (20-30: <:uncommon:1132373268796538882> 36%)\n> <:up:1049194261549162547> <:wp:1132303129774407782> **26.3** (20-30: <:epic:1132373271682220092> 63%)\n> ⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯\n> <:down:1049194388837900298> <:mwp:1005326257371762751> **26.2** (10-30: <:mythic:1132373272651108423> 81%)",
+              "name": "**New:** <:epic:1132373271682220092> 66.2% max",
+              "inline": true
+            }
+          ],
+          "description": "**Shards spent:** 100 <:weaponshard:1132387235975667813>\n**Recommended stats:** <:wp:1132303129774407782> < 150, 🌀 > 46, <:hp:1132303126586724393> any, <:wp:1132303129774407782> any",
+          "content_scan_version": 0,
+          "color": 4414185
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "408785106942164992"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "408785106942164992",
+        "members": [
+          "408785106942164992"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578906676415697077",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T22:51:39.424Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578906676415697077",
+      "createdTimestamp": 1796511086325,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "408785106942164992",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 8240363,
+          "components": [
+            {
+              "type": 10,
+              "id": 2,
+              "content": "### pa spent 100 <:weaponshard:655902978712272917> Weapon Shards to reroll!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 3,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 4,
+              "content": "### <:rbhstaff:1457225338240241826> **`[CURRENT]`** Briar-Heart Staff\n**ID:** `G9WZU0`\n**Quality:** <:rare:416520066629107712> 45%\n**Wear:** `WORN`\n**Weapon Cost:** 190 <:wp:531620120976687114>\n\n**__Description__**\nAt the start of the turn, apply <:ttether:1457225601617498172> **Thorn Tether** to your allies for 2 turns.\n> <:ttether:1457225601617498172> **__Thorn Tether__** - Create a tether from the weapon owner to this animal. The owner absorbs -**36.5%** of the incoming damage dealt, but also intercepts -**22.4%** of healing and -**21.7%** replenishing from the target.\n> -# - <:shield:1458668537236164658> **Defense Buff** - Cannot be applied if the animal already has a defense buff.\n\n<:mwp:535290421807415297> **__Weapon Point__** - Increases your <:wp:531620120976687114> WP by **27.6%**."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "### <:rbhstaff:1457225338240241826> **`[NEW]`** Briar-Heart Staff\n**ID:** `G9WZU0`\n**Quality:** <:rare:416520066629107712> 51.8%\n**Wear:** `WORN`\n**Weapon Cost:** 220 <:wp:531620120976687114>\n\n**__Description__**\nAt the start of the turn, apply <:ttether:1457225601617498172> **Thorn Tether** to your allies for 2 turns.\n> <:ttether:1457225601617498172> **__Thorn Tether__** - Create a tether from the weapon owner to this animal. The owner absorbs -**30.75%** of the incoming damage dealt, but also intercepts -**28%** of healing and -**24.7%** replenishing from the target.\n> -# - <:shield:1458668537236164658> **Defense Buff** - Cannot be applied if the animal already has a defense buff.\n\n<:mwp:535290421807415297> **__Weapon Point__** - Increases your <:wp:531620120976687114> WP by **27.8%**."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "-# Reroll Changes: 0 | Reroll Attempts: 6"
+            },
+            {
+              "type": 1,
+              "id": 9,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Confirm",
+                  "id": 10,
+                  "emoji": {
+                    "name": "check",
+                    "id": "1356541841532518581"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Cancel",
+                  "id": 11,
+                  "emoji": {
+                    "name": "close",
+                    "id": "1356542764803948594"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "31,397",
+                  "id": 12,
+                  "emoji": {
+                    "name": "weaponshard",
+                    "id": "655902978712272917"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_count"
+                },
+                {
+                  "type": 2,
+                  "style": 1,
+                  "label": "Reroll",
+                  "id": 13,
+                  "emoji": {
+                    "name": "sync",
+                    "id": "1356542763373690891"
+                  },
+                  "custom_id": "rr_reroll"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511099173,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578906676415697077",
+      "createdTimestamp": 1796511086325,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "408785106942164992",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 8240363,
+          "components": [
+            {
+              "type": 10,
+              "id": 2,
+              "content": "### pa spent 100 <:weaponshard:655902978712272917> Weapon Shards to reroll!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 3,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 4,
+              "content": "### <:rbhstaff:1457225338240241826> **`[CURRENT]`** Briar-Heart Staff\n**ID:** `G9WZU0`\n**Quality:** <:rare:416520066629107712> 45%\n**Wear:** `WORN`\n**Weapon Cost:** 190 <:wp:531620120976687114>\n\n**__Description__**\nAt the start of the turn, apply <:ttether:1457225601617498172> **Thorn Tether** to your allies for 2 turns.\n> <:ttether:1457225601617498172> **__Thorn Tether__** - Create a tether from the weapon owner to this animal. The owner absorbs -**36.5%** of the incoming damage dealt, but also intercepts -**22.4%** of healing and -**21.7%** replenishing from the target.\n> -# - <:shield:1458668537236164658> **Defense Buff** - Cannot be applied if the animal already has a defense buff.\n\n<:mwp:535290421807415297> **__Weapon Point__** - Increases your <:wp:531620120976687114> WP by **27.6%**."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "### <:rbhstaff:1457225338240241826> **`[NEW]`** Briar-Heart Staff\n**ID:** `G9WZU0`\n**Quality:** <:rare:416520066629107712> 55.4%\n**Wear:** `WORN`\n**Weapon Cost:** 177 <:wp:531620120976687114>\n\n**__Description__**\nAt the start of the turn, apply <:ttether:1457225601617498172> **Thorn Tether** to your allies for 2 turns.\n> <:ttether:1457225601617498172> **__Thorn Tether__** - Create a tether from the weapon owner to this animal. The owner absorbs -**26.25%** of the incoming damage dealt, but also intercepts -**26.9%** of healing and -**26.4%** replenishing from the target.\n> -# - <:shield:1458668537236164658> **Defense Buff** - Cannot be applied if the animal already has a defense buff.\n\n<:ewp:535290421593636874> **__Weapon Point__** - Increases your <:wp:531620120976687114> WP by **25.2%**."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "-# Reroll Changes: 0 | Reroll Attempts: 5"
+            },
+            {
+              "type": 1,
+              "id": 9,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Confirm",
+                  "id": 10,
+                  "emoji": {
+                    "name": "check",
+                    "id": "1356541841532518581"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Cancel",
+                  "id": 11,
+                  "emoji": {
+                    "name": "close",
+                    "id": "1356542764803948594"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "31,497",
+                  "id": 12,
+                  "emoji": {
+                    "name": "weaponshard",
+                    "id": "655902978712272917"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_count"
+                },
+                {
+                  "type": 2,
+                  "style": 1,
+                  "label": "Reroll",
+                  "id": 13,
+                  "emoji": {
+                    "name": "sync",
+                    "id": "1356542763373690891"
+                  },
+                  "custom_id": "rr_reroll"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511095686,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T22:51:39.713Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578906688046633051",
+      "createdTimestamp": 1796511089098,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "851436490415931422",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Stat reroll**｜<:rbhstaff:1464684744422719693> Briar-Heart Staff (`G9WZU0`)",
+          "id": "1578906731709210644",
+          "footer": {
+            "text": "New blueprint: bhstaff 23,80,47,20 wp 89"
+          },
+          "fields": [
+            {
+              "value": "> <:wp:1132303129774407782> **190** (240-140: <:rare:1132373270486851665> 50%)\n> 🌀 **36.5** (25-50: <:rare:1132373270486851665> 46%)\n> <:hp:1132303126586724393> **22.4** (20-30: <:uncommon:1132373268796538882> 24%)\n> <:wp:1132303129774407782> **21.7** (20-30: <:common:1132373267949289522> 17%)\n> ⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯\n> <:mwp:1005326257371762751> **27.6** (10-30: <:mythic:1132373272651108423> 88%)",
+              "name": "**Current:** <:rare:1132373270486851665> 47.4% max",
+              "inline": true
+            },
+            {
+              "value": "> <:down:1049194388837900298> <:wp:1132303129774407782> **220** (240-140: <:common:1132373267949289522> 20%)\n> <:down:1049194388837900298> 🌀 **30.75** (25-50: <:uncommon:1132373268796538882> 23%)\n> <:up:1049194261549162547> <:hp:1132303126586724393> **28** (20-30: <:epic:1132373271682220092> 80%)\n> <:up:1049194261549162547> <:wp:1132303129774407782> **24.7** (20-30: <:rare:1132373270486851665> 47%)\n> ⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯\n> <:up:1049194261549162547> <:mwp:1005326257371762751> **27.8** (10-30: <:mythic:1132373272651108423> 89%)",
+              "name": "**New:** <:rare:1132373270486851665> 54% max",
+              "inline": true
+            }
+          ],
+          "description": "**Shards spent:** 300 <:weaponshard:1132387235975667813>\n**Recommended stats:** <:wp:1132303129774407782> < 150, 🌀 > 46, <:hp:1132303126586724393> any, <:wp:1132303129774407782> any",
+          "content_scan_version": 0,
+          "color": 14330176
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511099511,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "408785106942164992"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "408785106942164992",
+        "members": [
+          "408785106942164992"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578906676415697077",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578906688046633051",
+      "createdTimestamp": 1796511089098,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "851436490415931422",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Stat reroll**｜<:rbhstaff:1464684744422719693> Briar-Heart Staff (`G9WZU0`)",
+          "id": "1578906716869754980",
+          "footer": {
+            "text": "New blueprint: bhstaff 5,69,64,63 wp 76"
+          },
+          "fields": [
+            {
+              "value": "> <:wp:1132303129774407782> **190** (240-140: <:rare:1132373270486851665> 50%)\n> 🌀 **36.5** (25-50: <:rare:1132373270486851665> 46%)\n> <:hp:1132303126586724393> **22.4** (20-30: <:uncommon:1132373268796538882> 24%)\n> <:wp:1132303129774407782> **21.7** (20-30: <:common:1132373267949289522> 17%)\n> ⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯\n> <:mwp:1005326257371762751> **27.6** (10-30: <:mythic:1132373272651108423> 88%)",
+              "name": "**Current:** <:rare:1132373270486851665> 47.4% max",
+              "inline": true
+            },
+            {
+              "value": "> <:up:1049194261549162547> <:wp:1132303129774407782> **177** (240-140: <:epic:1132373271682220092> 63%)\n> <:down:1049194388837900298> 🌀 **26.25** (25-50: <:common:1132373267949289522> 5%)\n> <:up:1049194261549162547> <:hp:1132303126586724393> **26.9** (20-30: <:epic:1132373271682220092> 69%)\n> <:up:1049194261549162547> <:wp:1132303129774407782> **26.4** (20-30: <:epic:1132373271682220092> 64%)\n> ⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯\n> <:down:1049194388837900298> <:ewp:1005326243379564635> **25.2** (10-30: <:epic:1132373271682220092> 76%)",
+              "name": "**New:** <:rare:1132373270486851665> 60.2% max",
+              "inline": true
+            }
+          ],
+          "description": "**Shards spent:** 200 <:weaponshard:1132387235975667813>\n**Recommended stats:** <:wp:1132303129774407782> < 150, 🌀 > 46, <:hp:1132303126586724393> any, <:wp:1132303129774407782> any",
+          "content_scan_version": 0,
+          "color": 14330176
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511095973,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "408785106942164992"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "408785106942164992",
+        "members": [
+          "408785106942164992"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578906676415697077",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T22:51:43.054Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578906676415697077",
+      "createdTimestamp": 1796511086325,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "408785106942164992",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 8240363,
+          "components": [
+            {
+              "type": 10,
+              "id": 2,
+              "content": "### pa spent 100 <:weaponshard:655902978712272917> Weapon Shards to reroll!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 3,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 4,
+              "content": "### <:rbhstaff:1457225338240241826> **`[CURRENT]`** Briar-Heart Staff\n**ID:** `G9WZU0`\n**Quality:** <:rare:416520066629107712> 45%\n**Wear:** `WORN`\n**Weapon Cost:** 190 <:wp:531620120976687114>\n\n**__Description__**\nAt the start of the turn, apply <:ttether:1457225601617498172> **Thorn Tether** to your allies for 2 turns.\n> <:ttether:1457225601617498172> **__Thorn Tether__** - Create a tether from the weapon owner to this animal. The owner absorbs -**36.5%** of the incoming damage dealt, but also intercepts -**22.4%** of healing and -**21.7%** replenishing from the target.\n> -# - <:shield:1458668537236164658> **Defense Buff** - Cannot be applied if the animal already has a defense buff.\n\n<:mwp:535290421807415297> **__Weapon Point__** - Increases your <:wp:531620120976687114> WP by **27.6%**."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "### <:ubhstaff:1457225337393123449> **`[NEW]`** Briar-Heart Staff\n**ID:** `G9WZU0`\n**Quality:** <:uncommon:416520056269176842> 33.4%\n**Wear:** `WORN`\n**Weapon Cost:** 202 <:wp:531620120976687114>\n\n**__Description__**\nAt the start of the turn, apply <:ttether:1457225601617498172> **Thorn Tether** to your allies for 2 turns.\n> <:ttether:1457225601617498172> **__Thorn Tether__** - Create a tether from the weapon owner to this animal. The owner absorbs -**42%** of the incoming damage dealt, but also intercepts -**20.8%** of healing and -**24.9%** replenishing from the target.\n> -# - <:shield:1458668537236164658> **Defense Buff** - Cannot be applied if the animal already has a defense buff.\n\n<:cwp:535290421207629825> **__Weapon Point__** - Increases your <:wp:531620120976687114> WP by **10.8%**."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "-# Reroll Changes: 0 | Reroll Attempts: 7"
+            },
+            {
+              "type": 1,
+              "id": 9,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Confirm",
+                  "id": 10,
+                  "emoji": {
+                    "name": "check",
+                    "id": "1356541841532518581"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Cancel",
+                  "id": 11,
+                  "emoji": {
+                    "name": "close",
+                    "id": "1356542764803948594"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "31,297",
+                  "id": 12,
+                  "emoji": {
+                    "name": "weaponshard",
+                    "id": "655902978712272917"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_count"
+                },
+                {
+                  "type": 2,
+                  "style": 1,
+                  "label": "Reroll",
+                  "id": 13,
+                  "emoji": {
+                    "name": "sync",
+                    "id": "1356542763373690891"
+                  },
+                  "custom_id": "rr_reroll"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511102790,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578906676415697077",
+      "createdTimestamp": 1796511086325,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "408785106942164992",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 8240363,
+          "components": [
+            {
+              "type": 10,
+              "id": 2,
+              "content": "### pa spent 100 <:weaponshard:655902978712272917> Weapon Shards to reroll!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 3,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 4,
+              "content": "### <:rbhstaff:1457225338240241826> **`[CURRENT]`** Briar-Heart Staff\n**ID:** `G9WZU0`\n**Quality:** <:rare:416520066629107712> 45%\n**Wear:** `WORN`\n**Weapon Cost:** 190 <:wp:531620120976687114>\n\n**__Description__**\nAt the start of the turn, apply <:ttether:1457225601617498172> **Thorn Tether** to your allies for 2 turns.\n> <:ttether:1457225601617498172> **__Thorn Tether__** - Create a tether from the weapon owner to this animal. The owner absorbs -**36.5%** of the incoming damage dealt, but also intercepts -**22.4%** of healing and -**21.7%** replenishing from the target.\n> -# - <:shield:1458668537236164658> **Defense Buff** - Cannot be applied if the animal already has a defense buff.\n\n<:mwp:535290421807415297> **__Weapon Point__** - Increases your <:wp:531620120976687114> WP by **27.6%**."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "### <:rbhstaff:1457225338240241826> **`[NEW]`** Briar-Heart Staff\n**ID:** `G9WZU0`\n**Quality:** <:rare:416520066629107712> 51.8%\n**Wear:** `WORN`\n**Weapon Cost:** 220 <:wp:531620120976687114>\n\n**__Description__**\nAt the start of the turn, apply <:ttether:1457225601617498172> **Thorn Tether** to your allies for 2 turns.\n> <:ttether:1457225601617498172> **__Thorn Tether__** - Create a tether from the weapon owner to this animal. The owner absorbs -**30.75%** of the incoming damage dealt, but also intercepts -**28%** of healing and -**24.7%** replenishing from the target.\n> -# - <:shield:1458668537236164658> **Defense Buff** - Cannot be applied if the animal already has a defense buff.\n\n<:mwp:535290421807415297> **__Weapon Point__** - Increases your <:wp:531620120976687114> WP by **27.8%**."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "-# Reroll Changes: 0 | Reroll Attempts: 6"
+            },
+            {
+              "type": 1,
+              "id": 9,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Confirm",
+                  "id": 10,
+                  "emoji": {
+                    "name": "check",
+                    "id": "1356541841532518581"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Cancel",
+                  "id": 11,
+                  "emoji": {
+                    "name": "close",
+                    "id": "1356542764803948594"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "31,397",
+                  "id": 12,
+                  "emoji": {
+                    "name": "weaponshard",
+                    "id": "655902978712272917"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_count"
+                },
+                {
+                  "type": 2,
+                  "style": 1,
+                  "label": "Reroll",
+                  "id": 13,
+                  "emoji": {
+                    "name": "sync",
+                    "id": "1356542763373690891"
+                  },
+                  "custom_id": "rr_reroll"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511099173,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T22:51:43.933Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578906688046633051",
+      "createdTimestamp": 1796511089098,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "851436490415931422",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Stat reroll**｜<:rbhstaff:1464684744422719693> Briar-Heart Staff (`G9WZU0`)",
+          "id": "1578906747265876028",
+          "footer": {
+            "text": "New blueprint: bhstaff 68,8,49,38 wp 4"
+          },
+          "fields": [
+            {
+              "value": "> <:wp:1132303129774407782> **190** (240-140: <:rare:1132373270486851665> 50%)\n> 🌀 **36.5** (25-50: <:rare:1132373270486851665> 46%)\n> <:hp:1132303126586724393> **22.4** (20-30: <:uncommon:1132373268796538882> 24%)\n> <:wp:1132303129774407782> **21.7** (20-30: <:common:1132373267949289522> 17%)\n> ⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯\n> <:mwp:1005326257371762751> **27.6** (10-30: <:mythic:1132373272651108423> 88%)",
+              "name": "**Current:** <:rare:1132373270486851665> 47.4% max",
+              "inline": true
+            },
+            {
+              "value": "> <:down:1049194388837900298> <:wp:1132303129774407782> **202** (240-140: <:uncommon:1132373268796538882> 38%)\n> <:up:1049194261549162547> 🌀 **42** (25-50: <:epic:1132373271682220092> 68%)\n> <:down:1049194388837900298> <:hp:1132303126586724393> **20.8** (20-30: <:common:1132373267949289522> 8%)\n> <:up:1049194261549162547> <:wp:1132303129774407782> **24.9** (20-30: <:rare:1132373270486851665> 49%)\n> ⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯\n> <:down:1049194388837900298> <:cwp:1005326202833227876> **10.8** (10-30: <:common:1132373267949289522> 4%)",
+              "name": "**New:** <:rare:1132373270486851665> 52.6% max",
+              "inline": true
+            }
+          ],
+          "description": "**Shards spent:** 400 <:weaponshard:1132387235975667813>\n**Recommended stats:** <:wp:1132303129774407782> < 150, 🌀 > 46, <:hp:1132303126586724393> any, <:wp:1132303129774407782> any",
+          "content_scan_version": 0,
+          "color": 14330176
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511103249,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "408785106942164992"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "408785106942164992",
+        "members": [
+          "408785106942164992"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578906676415697077",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578906688046633051",
+      "createdTimestamp": 1796511089098,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "851436490415931422",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Stat reroll**｜<:rbhstaff:1464684744422719693> Briar-Heart Staff (`G9WZU0`)",
+          "id": "1578906731709210644",
+          "footer": {
+            "text": "New blueprint: bhstaff 23,80,47,20 wp 89"
+          },
+          "fields": [
+            {
+              "value": "> <:wp:1132303129774407782> **190** (240-140: <:rare:1132373270486851665> 50%)\n> 🌀 **36.5** (25-50: <:rare:1132373270486851665> 46%)\n> <:hp:1132303126586724393> **22.4** (20-30: <:uncommon:1132373268796538882> 24%)\n> <:wp:1132303129774407782> **21.7** (20-30: <:common:1132373267949289522> 17%)\n> ⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯\n> <:mwp:1005326257371762751> **27.6** (10-30: <:mythic:1132373272651108423> 88%)",
+              "name": "**Current:** <:rare:1132373270486851665> 47.4% max",
+              "inline": true
+            },
+            {
+              "value": "> <:down:1049194388837900298> <:wp:1132303129774407782> **220** (240-140: <:common:1132373267949289522> 20%)\n> <:down:1049194388837900298> 🌀 **30.75** (25-50: <:uncommon:1132373268796538882> 23%)\n> <:up:1049194261549162547> <:hp:1132303126586724393> **28** (20-30: <:epic:1132373271682220092> 80%)\n> <:up:1049194261549162547> <:wp:1132303129774407782> **24.7** (20-30: <:rare:1132373270486851665> 47%)\n> ⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯\n> <:up:1049194261549162547> <:mwp:1005326257371762751> **27.8** (10-30: <:mythic:1132373272651108423> 89%)",
+              "name": "**New:** <:rare:1132373270486851665> 54% max",
+              "inline": true
+            }
+          ],
+          "description": "**Shards spent:** 300 <:weaponshard:1132387235975667813>\n**Recommended stats:** <:wp:1132303129774407782> < 150, 🌀 > 46, <:hp:1132303126586724393> any, <:wp:1132303129774407782> any",
+          "content_scan_version": 0,
+          "color": 14330176
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511099511,
+      "mentions": {
+        "everyone": false,
+        "users": [
+          "408785106942164992"
+        ],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "408785106942164992",
+        "members": [
+          "408785106942164992"
+        ],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578906676415697077",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T22:51:47.896Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578906676415697077",
+      "createdTimestamp": 1796511086325,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "408785106942164992",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 6381923,
+          "components": [
+            {
+              "type": 10,
+              "id": 2,
+              "content": "### pa spent 100 <:weaponshard:655902978712272917> Weapon Shards to reroll!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 3,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 4,
+              "content": "### <:rbhstaff:1457225338240241826> **`[CURRENT]`** Briar-Heart Staff\n**ID:** `G9WZU0`\n**Quality:** <:rare:416520066629107712> 45%\n**Wear:** `WORN`\n**Weapon Cost:** 190 <:wp:531620120976687114>\n\n**__Description__**\nAt the start of the turn, apply <:ttether:1457225601617498172> **Thorn Tether** to your allies for 2 turns.\n> <:ttether:1457225601617498172> **__Thorn Tether__** - Create a tether from the weapon owner to this animal. The owner absorbs -**36.5%** of the incoming damage dealt, but also intercepts -**22.4%** of healing and -**21.7%** replenishing from the target.\n> -# - <:shield:1458668537236164658> **Defense Buff** - Cannot be applied if the animal already has a defense buff.\n\n<:mwp:535290421807415297> **__Weapon Point__** - Increases your <:wp:531620120976687114> WP by **27.6%**."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "### <:ubhstaff:1457225337393123449> **`[NEW]`** Briar-Heart Staff\n**ID:** `G9WZU0`\n**Quality:** <:uncommon:416520056269176842> 33.4%\n**Wear:** `WORN`\n**Weapon Cost:** 202 <:wp:531620120976687114>\n\n**__Description__**\nAt the start of the turn, apply <:ttether:1457225601617498172> **Thorn Tether** to your allies for 2 turns.\n> <:ttether:1457225601617498172> **__Thorn Tether__** - Create a tether from the weapon owner to this animal. The owner absorbs -**42%** of the incoming damage dealt, but also intercepts -**20.8%** of healing and -**24.9%** replenishing from the target.\n> -# - <:shield:1458668537236164658> **Defense Buff** - Cannot be applied if the animal already has a defense buff.\n\n<:cwp:535290421207629825> **__Weapon Point__** - Increases your <:wp:531620120976687114> WP by **10.8%**."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "-# Reroll Changes: 0 | Reroll Attempts: 7"
+            },
+            {
+              "type": 1,
+              "id": 9,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Confirm",
+                  "id": 10,
+                  "emoji": {
+                    "name": "check",
+                    "id": "1356541841532518581"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Cancel",
+                  "id": 11,
+                  "emoji": {
+                    "name": "close",
+                    "id": "1356542764803948594"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "31,297",
+                  "id": 12,
+                  "emoji": {
+                    "name": "weaponshard",
+                    "id": "655902978712272917"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_count"
+                },
+                {
+                  "type": 2,
+                  "style": 1,
+                  "label": "Reroll",
+                  "id": 13,
+                  "emoji": {
+                    "name": "sync",
+                    "id": "1356542763373690891"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_reroll"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511107679,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578906676415697077",
+      "createdTimestamp": 1796511086325,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "408785106942164992",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 8240363,
+          "components": [
+            {
+              "type": 10,
+              "id": 2,
+              "content": "### pa spent 100 <:weaponshard:655902978712272917> Weapon Shards to reroll!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 3,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 4,
+              "content": "### <:rbhstaff:1457225338240241826> **`[CURRENT]`** Briar-Heart Staff\n**ID:** `G9WZU0`\n**Quality:** <:rare:416520066629107712> 45%\n**Wear:** `WORN`\n**Weapon Cost:** 190 <:wp:531620120976687114>\n\n**__Description__**\nAt the start of the turn, apply <:ttether:1457225601617498172> **Thorn Tether** to your allies for 2 turns.\n> <:ttether:1457225601617498172> **__Thorn Tether__** - Create a tether from the weapon owner to this animal. The owner absorbs -**36.5%** of the incoming damage dealt, but also intercepts -**22.4%** of healing and -**21.7%** replenishing from the target.\n> -# - <:shield:1458668537236164658> **Defense Buff** - Cannot be applied if the animal already has a defense buff.\n\n<:mwp:535290421807415297> **__Weapon Point__** - Increases your <:wp:531620120976687114> WP by **27.6%**."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "### <:ubhstaff:1457225337393123449> **`[NEW]`** Briar-Heart Staff\n**ID:** `G9WZU0`\n**Quality:** <:uncommon:416520056269176842> 33.4%\n**Wear:** `WORN`\n**Weapon Cost:** 202 <:wp:531620120976687114>\n\n**__Description__**\nAt the start of the turn, apply <:ttether:1457225601617498172> **Thorn Tether** to your allies for 2 turns.\n> <:ttether:1457225601617498172> **__Thorn Tether__** - Create a tether from the weapon owner to this animal. The owner absorbs -**42%** of the incoming damage dealt, but also intercepts -**20.8%** of healing and -**24.9%** replenishing from the target.\n> -# - <:shield:1458668537236164658> **Defense Buff** - Cannot be applied if the animal already has a defense buff.\n\n<:cwp:535290421207629825> **__Weapon Point__** - Increases your <:wp:531620120976687114> WP by **10.8%**."
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "-# Reroll Changes: 0 | Reroll Attempts: 7"
+            },
+            {
+              "type": 1,
+              "id": 9,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Confirm",
+                  "id": 10,
+                  "emoji": {
+                    "name": "check",
+                    "id": "1356541841532518581"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Cancel",
+                  "id": 11,
+                  "emoji": {
+                    "name": "close",
+                    "id": "1356542764803948594"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "31,297",
+                  "id": 12,
+                  "emoji": {
+                    "name": "weaponshard",
+                    "id": "655902978712272917"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_count"
+                },
+                {
+                  "type": 2,
+                  "style": 1,
+                  "label": "Reroll",
+                  "id": 13,
+                  "emoji": {
+                    "name": "sync",
+                    "id": "1356542763373690891"
+                  },
+                  "custom_id": "rr_reroll"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511102790,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  }
+]

@@ -1,0 +1,1826 @@
+[
+  {
+    "event": "create",
+    "capturedAt": "2026-12-05T23:04:59.319Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578910086150226071",
+      "createdTimestamp": 1796511899269,
+      "type": 0,
+      "system": false,
+      "content": "lw rr 3Z7R s",
+      "authorId": "1515658233174294569",
+      "pinned": false,
+      "tts": false,
+      "nonce": "1578910083809542144",
+      "embeds": [],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": "lw rr 3Z7R s"
+    }
+  },
+  {
+    "event": "create",
+    "capturedAt": "2026-12-05T23:04:59.701Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578910087785750720",
+      "createdTimestamp": 1796511899659,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "1438615298012872817",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 65459,
+          "components": [
+            {
+              "type": 9,
+              "id": 2,
+              "accessory": {
+                "type": 11,
+                "spoiler": false,
+                "id": 4,
+                "description": "author",
+                "media": {
+                  "width": 128,
+                  "url": "https://cdn.discordapp.com/avatars/1515658233174294569/e15c024d1ad94c486cff17684eb4c98b.png?size=128",
+                  "proxy_url": "https://images-ext-1.discordapp.net/external/P0nnt__OZU8Ty5tCWXoedAWURMkdMoTbqvmP_kEaTsM/%3Fsize%3D128/https/cdn.discordapp.com/avatars/1515658233174294569/e15c024d1ad94c486cff17684eb4c98b.png",
+                  "placeholder_version": 1,
+                  "placeholder": "kDgKDwJah3iAh3iJiYaJZnaJiACmBmMM",
+                  "loading_state": 2,
+                  "id": "1578910087785750721",
+                  "height": 128,
+                  "content_type": "image/png"
+                }
+              },
+              "components": [
+                {
+                  "type": 10,
+                  "id": 3,
+                  "content": "## pa menghabiskan 200 Weapon Shards untuk reroll!"
+                }
+              ]
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "<:mrstaff:1541882446679769130> **[CURRENT]** Resurrection Staff\n**ID:** `3Z7R`\n**Kualitas:** <:mythic:1521986888246755448> 91%\n**Kerusakan:** `WORN`\n**Biaya WP:** 312 <:wp:1523723591194120354>\n**Deskripsi:** Hidupkan kembali sekutu yang mati dan sembuhkan sebesar **86.1%** dari <:mg:1523723618016563210>MAG kamu\n\n<:lmanatap:1541916571419807888> **Mana Tap** - Semua damage yang kamu berikan memulihkan <:wp:1523723591194120354>WP sebesar **29.25%** dari damage yang diberikan!\n<:llifesteal:1541913357374988368> **Lifesteal** - Semua damage yang kamu berikan menyembuhkanmu sebesar **34%** dari damage tersebut!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "<:erstaff:1541882411082850494> **[NEW]** Resurrection Staff\n**ID:** `3Z7R`\n**Kualitas:** <:epic:1521986864444084224> 61%\n**Kerusakan:** `WORN`\n**Biaya WP:** 315 <:wp:1523723591194120354>\n**Deskripsi:** Hidupkan kembali sekutu yang mati dan sembuhkan sebesar **74.4%** dari <:mg:1523723618016563210>MAG kamu\n\n<:rmanatap:1541916415450157246> **Mana Tap** - Semua damage yang kamu berikan memulihkan <:wp:1523723591194120354>WP sebesar **23.4%** dari damage yang diberikan!\n<:rlifesteal:1541913250420097084> **Lifesteal** - Semua damage yang kamu berikan menyembuhkanmu sebesar **26%** dari damage tersebut!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 9,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 10,
+              "content": "-# Reroll Changes: 1 | Reroll Attempts: 22"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 11,
+              "divider": true
+            },
+            {
+              "type": 1,
+              "id": 12,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Konfirmasi",
+                  "id": 13,
+                  "emoji": {
+                    "name": "✅"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Batal",
+                  "id": 14,
+                  "emoji": {
+                    "name": "❎"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "Reroll",
+                  "id": 15,
+                  "emoji": {
+                    "name": "🔄"
+                  },
+                  "custom_id": "rr_reroll"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "31,522",
+                  "id": 16,
+                  "emoji": {
+                    "name": "shards",
+                    "id": "1521955738950439032"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_shards"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "create",
+    "capturedAt": "2026-12-05T23:05:02.495Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578910097680375880",
+      "createdTimestamp": 1796511902018,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "1565294587336196138",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Weapon Reroll**｜<:mrstaff:1541882446679769130> Resurrection Staff (`3Z7R`)",
+          "id": "1578910097680375879",
+          "footer": {
+            "text": "Weapon ID 3Z7R • WORN"
+          },
+          "fields": [
+            {
+              "value": "<:down:1578887648246894622> <:mythic:1521986888246755448> **91%** → <:epic:1521986864444084224> **61%**",
+              "name": "Quality",
+              "inline": true
+            },
+            {
+              "value": "<:down:1578887648246894622> <:wp:1523723591194120354> **WP:** 315 (range 400–300 → 85%)\n<:down:1578887648246894622> <:mg:1523723618016563210> **MAG:** 74.4% (range 60–90 → 48%)",
+              "name": "Breakdown",
+              "inline": false
+            },
+            {
+              "value": "<:lmanatap:1541916571419807888> **Mana Tap:** 29.25% (range 15–30 → 95%)\n<:llifesteal:1541913357374988368> **Lifesteal:** 34% (range 15–35 → 95%)",
+              "name": "Current passive",
+              "inline": false
+            },
+            {
+              "value": "<:down:1578887648246894622> <:rmanatap:1541916415450157246> **Mana Tap:** 23.4% (range 15–30 → 56%)\n<:down:1578887648246894622> <:rlifesteal:1541913250420097084> **Lifesteal:** 26% (range 15–35 → 55%)",
+              "name": "New passive",
+              "inline": false
+            }
+          ],
+          "description": "**Weapon Shards terpakai:** 200 <:shards:1521955738950439032>\n**Reroll:** Perubahan 1 • Percobaan 22",
+          "content_scan_version": 0,
+          "color": 15548997
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "1438615298012872817",
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578910087785750720",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T23:05:08.867Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578910087785750720",
+      "createdTimestamp": 1796511899659,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "1438615298012872817",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 65459,
+          "components": [
+            {
+              "type": 9,
+              "id": 2,
+              "accessory": {
+                "type": 11,
+                "spoiler": false,
+                "id": 4,
+                "description": "author",
+                "media": {
+                  "width": 128,
+                  "url": "https://cdn.discordapp.com/avatars/1515658233174294569/e15c024d1ad94c486cff17684eb4c98b.png?size=128",
+                  "proxy_url": "https://images-ext-1.discordapp.net/external/P0nnt__OZU8Ty5tCWXoedAWURMkdMoTbqvmP_kEaTsM/%3Fsize%3D128/https/cdn.discordapp.com/avatars/1515658233174294569/e15c024d1ad94c486cff17684eb4c98b.png",
+                  "placeholder_version": 1,
+                  "placeholder": "kDgKDwJah3iAh3iJiYaJZnaJiACmBmMM",
+                  "loading_state": 2,
+                  "id": "1578910124985159862",
+                  "height": 128,
+                  "content_type": "image/png"
+                }
+              },
+              "components": [
+                {
+                  "type": 10,
+                  "id": 3,
+                  "content": "## pa menghabiskan 200 Weapon Shards untuk reroll!"
+                }
+              ]
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "<:mrstaff:1541882446679769130> **[CURRENT]** Resurrection Staff\n**ID:** `3Z7R`\n**Kualitas:** <:mythic:1521986888246755448> 91%\n**Kerusakan:** `WORN`\n**Biaya WP:** 312 <:wp:1523723591194120354>\n**Deskripsi:** Hidupkan kembali sekutu yang mati dan sembuhkan sebesar **86.1%** dari <:mg:1523723618016563210>MAG kamu\n\n<:lmanatap:1541916571419807888> **Mana Tap** - Semua damage yang kamu berikan memulihkan <:wp:1523723591194120354>WP sebesar **29.25%** dari damage yang diberikan!\n<:llifesteal:1541913357374988368> **Lifesteal** - Semua damage yang kamu berikan menyembuhkanmu sebesar **34%** dari damage tersebut!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "<:rrstaff:1541882367927517246> **[NEW]** Resurrection Staff\n**ID:** `3Z7R`\n**Kualitas:** <:rare:1521986845213458482> 58%\n**Kerusakan:** `WORN`\n**Biaya WP:** 359 <:wp:1523723591194120354>\n**Deskripsi:** Hidupkan kembali sekutu yang mati dan sembuhkan sebesar **71.1%** dari <:mg:1523723618016563210>MAG kamu\n\n<:emanatap:1541916497562304614> **Mana Tap** - Semua damage yang kamu berikan memulihkan <:wp:1523723591194120354>WP sebesar **26.55%** dari damage yang diberikan!\n<:elifesteal:1541913281533313148> **Lifesteal** - Semua damage yang kamu berikan menyembuhkanmu sebesar **30.6%** dari damage tersebut!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 9,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 10,
+              "content": "-# Reroll Changes: 1 | Reroll Attempts: 23"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 11,
+              "divider": true
+            },
+            {
+              "type": 1,
+              "id": 12,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Konfirmasi",
+                  "id": 13,
+                  "emoji": {
+                    "name": "✅"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Batal",
+                  "id": 14,
+                  "emoji": {
+                    "name": "❎"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "Reroll",
+                  "id": 15,
+                  "emoji": {
+                    "name": "🔄"
+                  },
+                  "custom_id": "rr_reroll"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "31,322",
+                  "id": 16,
+                  "emoji": {
+                    "name": "shards",
+                    "id": "1521955738950439032"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_shards"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511908526,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578910087785750720",
+      "createdTimestamp": 1796511899659,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "1438615298012872817",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 65459,
+          "components": [
+            {
+              "type": 9,
+              "id": 2,
+              "accessory": {
+                "type": 11,
+                "spoiler": false,
+                "id": 4,
+                "description": "author",
+                "media": {
+                  "width": 128,
+                  "url": "https://cdn.discordapp.com/avatars/1515658233174294569/e15c024d1ad94c486cff17684eb4c98b.png?size=128",
+                  "proxy_url": "https://images-ext-1.discordapp.net/external/P0nnt__OZU8Ty5tCWXoedAWURMkdMoTbqvmP_kEaTsM/%3Fsize%3D128/https/cdn.discordapp.com/avatars/1515658233174294569/e15c024d1ad94c486cff17684eb4c98b.png",
+                  "placeholder_version": 1,
+                  "placeholder": "kDgKDwJah3iAh3iJiYaJZnaJiACmBmMM",
+                  "loading_state": 2,
+                  "id": "1578910087785750721",
+                  "height": 128,
+                  "content_type": "image/png"
+                }
+              },
+              "components": [
+                {
+                  "type": 10,
+                  "id": 3,
+                  "content": "## pa menghabiskan 200 Weapon Shards untuk reroll!"
+                }
+              ]
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "<:mrstaff:1541882446679769130> **[CURRENT]** Resurrection Staff\n**ID:** `3Z7R`\n**Kualitas:** <:mythic:1521986888246755448> 91%\n**Kerusakan:** `WORN`\n**Biaya WP:** 312 <:wp:1523723591194120354>\n**Deskripsi:** Hidupkan kembali sekutu yang mati dan sembuhkan sebesar **86.1%** dari <:mg:1523723618016563210>MAG kamu\n\n<:lmanatap:1541916571419807888> **Mana Tap** - Semua damage yang kamu berikan memulihkan <:wp:1523723591194120354>WP sebesar **29.25%** dari damage yang diberikan!\n<:llifesteal:1541913357374988368> **Lifesteal** - Semua damage yang kamu berikan menyembuhkanmu sebesar **34%** dari damage tersebut!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "<:erstaff:1541882411082850494> **[NEW]** Resurrection Staff\n**ID:** `3Z7R`\n**Kualitas:** <:epic:1521986864444084224> 61%\n**Kerusakan:** `WORN`\n**Biaya WP:** 315 <:wp:1523723591194120354>\n**Deskripsi:** Hidupkan kembali sekutu yang mati dan sembuhkan sebesar **74.4%** dari <:mg:1523723618016563210>MAG kamu\n\n<:rmanatap:1541916415450157246> **Mana Tap** - Semua damage yang kamu berikan memulihkan <:wp:1523723591194120354>WP sebesar **23.4%** dari damage yang diberikan!\n<:rlifesteal:1541913250420097084> **Lifesteal** - Semua damage yang kamu berikan menyembuhkanmu sebesar **26%** dari damage tersebut!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 9,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 10,
+              "content": "-# Reroll Changes: 1 | Reroll Attempts: 22"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 11,
+              "divider": true
+            },
+            {
+              "type": 1,
+              "id": 12,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Konfirmasi",
+                  "id": 13,
+                  "emoji": {
+                    "name": "✅"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Batal",
+                  "id": 14,
+                  "emoji": {
+                    "name": "❎"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "Reroll",
+                  "id": 15,
+                  "emoji": {
+                    "name": "🔄"
+                  },
+                  "custom_id": "rr_reroll"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "31,522",
+                  "id": 16,
+                  "emoji": {
+                    "name": "shards",
+                    "id": "1521955738950439032"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_shards"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T23:05:09.298Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578910097680375880",
+      "createdTimestamp": 1796511902018,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "1565294587336196138",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Weapon Reroll**｜<:mrstaff:1541882446679769130> Resurrection Staff (`3Z7R`)",
+          "id": "1578910127052955840",
+          "footer": {
+            "text": "Weapon ID 3Z7R • WORN"
+          },
+          "fields": [
+            {
+              "value": "<:down:1578887648246894622> <:mythic:1521986888246755448> **91%** → <:rare:1521986845213458482> **58%**",
+              "name": "Quality",
+              "inline": true
+            },
+            {
+              "value": "<:down:1578887648246894622> <:wp:1523723591194120354> **WP:** 359 (range 400–300 → 41%)\n<:down:1578887648246894622> <:mg:1523723618016563210> **MAG:** 71.1% (range 60–90 → 37%)",
+              "name": "Breakdown",
+              "inline": false
+            },
+            {
+              "value": "<:lmanatap:1541916571419807888> **Mana Tap:** 29.25% (range 15–30 → 95%)\n<:llifesteal:1541913357374988368> **Lifesteal:** 34% (range 15–35 → 95%)",
+              "name": "Current passive",
+              "inline": false
+            },
+            {
+              "value": "<:down:1578887648246894622> <:emanatap:1541916497562304614> **Mana Tap:** 26.55% (range 15–30 → 77%)\n<:down:1578887648246894622> <:elifesteal:1541913281533313148> **Lifesteal:** 30.6% (range 15–35 → 78%)",
+              "name": "New passive",
+              "inline": false
+            }
+          ],
+          "description": "**Weapon Shards terpakai:** 200 <:shards:1521955738950439032>\n**Reroll:** Perubahan 1 • Percobaan 23",
+          "content_scan_version": 0,
+          "color": 15548997
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511909028,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "1438615298012872817",
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578910087785750720",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578910097680375880",
+      "createdTimestamp": 1796511902018,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "1565294587336196138",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Weapon Reroll**｜<:mrstaff:1541882446679769130> Resurrection Staff (`3Z7R`)",
+          "id": "1578910097680375879",
+          "footer": {
+            "text": "Weapon ID 3Z7R • WORN"
+          },
+          "fields": [
+            {
+              "value": "<:down:1578887648246894622> <:mythic:1521986888246755448> **91%** → <:epic:1521986864444084224> **61%**",
+              "name": "Quality",
+              "inline": true
+            },
+            {
+              "value": "<:down:1578887648246894622> <:wp:1523723591194120354> **WP:** 315 (range 400–300 → 85%)\n<:down:1578887648246894622> <:mg:1523723618016563210> **MAG:** 74.4% (range 60–90 → 48%)",
+              "name": "Breakdown",
+              "inline": false
+            },
+            {
+              "value": "<:lmanatap:1541916571419807888> **Mana Tap:** 29.25% (range 15–30 → 95%)\n<:llifesteal:1541913357374988368> **Lifesteal:** 34% (range 15–35 → 95%)",
+              "name": "Current passive",
+              "inline": false
+            },
+            {
+              "value": "<:down:1578887648246894622> <:rmanatap:1541916415450157246> **Mana Tap:** 23.4% (range 15–30 → 56%)\n<:down:1578887648246894622> <:rlifesteal:1541913250420097084> **Lifesteal:** 26% (range 15–35 → 55%)",
+              "name": "New passive",
+              "inline": false
+            }
+          ],
+          "description": "**Weapon Shards terpakai:** 200 <:shards:1521955738950439032>\n**Reroll:** Perubahan 1 • Percobaan 22",
+          "content_scan_version": 0,
+          "color": 15548997
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": null,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "1438615298012872817",
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578910087785750720",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T23:05:12.034Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578910087785750720",
+      "createdTimestamp": 1796511899659,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "1438615298012872817",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 65459,
+          "components": [
+            {
+              "type": 9,
+              "id": 2,
+              "accessory": {
+                "type": 11,
+                "spoiler": false,
+                "id": 4,
+                "description": "author",
+                "media": {
+                  "width": 128,
+                  "url": "https://cdn.discordapp.com/avatars/1515658233174294569/e15c024d1ad94c486cff17684eb4c98b.png?size=128",
+                  "proxy_url": "https://images-ext-1.discordapp.net/external/P0nnt__OZU8Ty5tCWXoedAWURMkdMoTbqvmP_kEaTsM/%3Fsize%3D128/https/cdn.discordapp.com/avatars/1515658233174294569/e15c024d1ad94c486cff17684eb4c98b.png",
+                  "placeholder_version": 1,
+                  "placeholder": "kDgKDwJah3iAh3iJiYaJZnaJiACmBmMM",
+                  "loading_state": 2,
+                  "id": "1578910138939740190",
+                  "height": 128,
+                  "content_type": "image/png"
+                }
+              },
+              "components": [
+                {
+                  "type": 10,
+                  "id": 3,
+                  "content": "## pa menghabiskan 200 Weapon Shards untuk reroll!"
+                }
+              ]
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "<:mrstaff:1541882446679769130> **[CURRENT]** Resurrection Staff\n**ID:** `3Z7R`\n**Kualitas:** <:mythic:1521986888246755448> 91%\n**Kerusakan:** `WORN`\n**Biaya WP:** 312 <:wp:1523723591194120354>\n**Deskripsi:** Hidupkan kembali sekutu yang mati dan sembuhkan sebesar **86.1%** dari <:mg:1523723618016563210>MAG kamu\n\n<:lmanatap:1541916571419807888> **Mana Tap** - Semua damage yang kamu berikan memulihkan <:wp:1523723591194120354>WP sebesar **29.25%** dari damage yang diberikan!\n<:llifesteal:1541913357374988368> **Lifesteal** - Semua damage yang kamu berikan menyembuhkanmu sebesar **34%** dari damage tersebut!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "<:erstaff:1541882411082850494> **[NEW]** Resurrection Staff\n**ID:** `3Z7R`\n**Kualitas:** <:epic:1521986864444084224> 74%\n**Kerusakan:** `WORN`\n**Biaya WP:** 301 <:wp:1523723591194120354>\n**Deskripsi:** Hidupkan kembali sekutu yang mati dan sembuhkan sebesar **81%** dari <:mg:1523723618016563210>MAG kamu\n\n<:lmanatap:1541916571419807888> **Mana Tap** - Semua damage yang kamu berikan memulihkan <:wp:1523723591194120354>WP sebesar **29.55%** dari damage yang diberikan!\n<:ulifesteal:1541913212511981598> **Lifesteal** - Semua damage yang kamu berikan menyembuhkanmu sebesar **21.6%** dari damage tersebut!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 9,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 10,
+              "content": "-# Reroll Changes: 1 | Reroll Attempts: 24"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 11,
+              "divider": true
+            },
+            {
+              "type": 1,
+              "id": 12,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Konfirmasi",
+                  "id": 13,
+                  "emoji": {
+                    "name": "✅"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Batal",
+                  "id": 14,
+                  "emoji": {
+                    "name": "❎"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "Reroll",
+                  "id": 15,
+                  "emoji": {
+                    "name": "🔄"
+                  },
+                  "custom_id": "rr_reroll"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "31,122",
+                  "id": 16,
+                  "emoji": {
+                    "name": "shards",
+                    "id": "1521955738950439032"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_shards"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511911853,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578910087785750720",
+      "createdTimestamp": 1796511899659,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "1438615298012872817",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "id": 1,
+          "accent_color": 65459,
+          "spoiler": false,
+          "components": [
+            {
+              "type": 9,
+              "id": 2,
+              "accessory": {
+                "type": 11,
+                "id": 4,
+                "description": "author",
+                "spoiler": false,
+                "media": {
+                  "id": "1578910124985159862",
+                  "url": "https://cdn.discordapp.com/avatars/1515658233174294569/e15c024d1ad94c486cff17684eb4c98b.png?size=128",
+                  "proxy_url": "https://images-ext-1.discordapp.net/external/P0nnt__OZU8Ty5tCWXoedAWURMkdMoTbqvmP_kEaTsM/%3Fsize%3D128/https/cdn.discordapp.com/avatars/1515658233174294569/e15c024d1ad94c486cff17684eb4c98b.png",
+                  "width": 128,
+                  "height": 128,
+                  "placeholder": "kDgKDwJah3iAh3iJiYaJZnaJiACmBmMM",
+                  "placeholder_version": 1,
+                  "content_type": "image/png",
+                  "loading_state": 2,
+                  "flags": 0
+                }
+              },
+              "components": [
+                {
+                  "type": 10,
+                  "id": 3,
+                  "content": "## pa menghabiskan 200 Weapon Shards untuk reroll!"
+                }
+              ]
+            },
+            {
+              "type": 14,
+              "id": 5,
+              "spacing": 1,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "<:mrstaff:1541882446679769130> **[CURRENT]** Resurrection Staff\n**ID:** `3Z7R`\n**Kualitas:** <:mythic:1521986888246755448> 91%\n**Kerusakan:** `WORN`\n**Biaya WP:** 312 <:wp:1523723591194120354>\n**Deskripsi:** Hidupkan kembali sekutu yang mati dan sembuhkan sebesar **86.1%** dari <:mg:1523723618016563210>MAG kamu\n\n<:lmanatap:1541916571419807888> **Mana Tap** - Semua damage yang kamu berikan memulihkan <:wp:1523723591194120354>WP sebesar **29.25%** dari damage yang diberikan!\n<:llifesteal:1541913357374988368> **Lifesteal** - Semua damage yang kamu berikan menyembuhkanmu sebesar **34%** dari damage tersebut!"
+            },
+            {
+              "type": 14,
+              "id": 7,
+              "spacing": 1,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "<:rrstaff:1541882367927517246> **[NEW]** Resurrection Staff\n**ID:** `3Z7R`\n**Kualitas:** <:rare:1521986845213458482> 58%\n**Kerusakan:** `WORN`\n**Biaya WP:** 359 <:wp:1523723591194120354>\n**Deskripsi:** Hidupkan kembali sekutu yang mati dan sembuhkan sebesar **71.1%** dari <:mg:1523723618016563210>MAG kamu\n\n<:emanatap:1541916497562304614> **Mana Tap** - Semua damage yang kamu berikan memulihkan <:wp:1523723591194120354>WP sebesar **26.55%** dari damage yang diberikan!\n<:elifesteal:1541913281533313148> **Lifesteal** - Semua damage yang kamu berikan menyembuhkanmu sebesar **30.6%** dari damage tersebut!"
+            },
+            {
+              "type": 14,
+              "id": 9,
+              "spacing": 1,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 10,
+              "content": "-# Reroll Changes: 1 | Reroll Attempts: 23"
+            },
+            {
+              "type": 14,
+              "id": 11,
+              "spacing": 1,
+              "divider": true
+            },
+            {
+              "type": 1,
+              "id": 12,
+              "components": [
+                {
+                  "type": 2,
+                  "id": 13,
+                  "custom_id": "rr_confirm",
+                  "style": 3,
+                  "label": "Konfirmasi",
+                  "emoji": {
+                    "name": "✅"
+                  }
+                },
+                {
+                  "type": 2,
+                  "id": 14,
+                  "custom_id": "rr_cancel",
+                  "style": 4,
+                  "label": "Batal",
+                  "emoji": {
+                    "name": "❎"
+                  }
+                },
+                {
+                  "type": 2,
+                  "id": 15,
+                  "custom_id": "rr_reroll",
+                  "style": 2,
+                  "label": "Reroll",
+                  "emoji": {
+                    "name": "🔄"
+                  }
+                },
+                {
+                  "type": 2,
+                  "id": 16,
+                  "custom_id": "rr_shards",
+                  "style": 2,
+                  "label": "31,322",
+                  "disabled": true,
+                  "emoji": {
+                    "id": "1521955738950439032",
+                    "name": "shards"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511908526,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T23:05:12.462Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578910097680375880",
+      "createdTimestamp": 1796511902018,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "1565294587336196138",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Weapon Reroll**｜<:mrstaff:1541882446679769130> Resurrection Staff (`3Z7R`)",
+          "id": "1578910140264882227",
+          "footer": {
+            "text": "Weapon ID 3Z7R • WORN"
+          },
+          "fields": [
+            {
+              "value": "<:down:1578887648246894622> <:mythic:1521986888246755448> **91%** → <:epic:1521986864444084224> **74%**",
+              "name": "Quality",
+              "inline": true
+            },
+            {
+              "value": "<:up:1578887891201958068> <:wp:1523723591194120354> **WP:** 301 (range 400–300 → 99%)\n<:down:1578887648246894622> <:mg:1523723618016563210> **MAG:** 81% (range 60–90 → 70%)",
+              "name": "Breakdown",
+              "inline": false
+            },
+            {
+              "value": "<:lmanatap:1541916571419807888> **Mana Tap:** 29.25% (range 15–30 → 95%)\n<:llifesteal:1541913357374988368> **Lifesteal:** 34% (range 15–35 → 95%)",
+              "name": "Current passive",
+              "inline": false
+            },
+            {
+              "value": "<:up:1578887891201958068> <:lmanatap:1541916571419807888> **Mana Tap:** 29.55% (range 15–30 → 97%)\n<:down:1578887648246894622> <:ulifesteal:1541913212511981598> **Lifesteal:** 21.6% (range 15–35 → 33%)",
+              "name": "New passive",
+              "inline": false
+            }
+          ],
+          "description": "**Weapon Shards terpakai:** 200 <:shards:1521955738950439032>\n**Reroll:** Perubahan 1 • Percobaan 24",
+          "content_scan_version": 0,
+          "color": 15548997
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511912174,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "1438615298012872817",
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578910087785750720",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578910097680375880",
+      "createdTimestamp": 1796511902018,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "1565294587336196138",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Weapon Reroll**｜<:mrstaff:1541882446679769130> Resurrection Staff (`3Z7R`)",
+          "id": "1578910127052955840",
+          "footer": {
+            "text": "Weapon ID 3Z7R • WORN"
+          },
+          "fields": [
+            {
+              "value": "<:down:1578887648246894622> <:mythic:1521986888246755448> **91%** → <:rare:1521986845213458482> **58%**",
+              "name": "Quality",
+              "inline": true
+            },
+            {
+              "value": "<:down:1578887648246894622> <:wp:1523723591194120354> **WP:** 359 (range 400–300 → 41%)\n<:down:1578887648246894622> <:mg:1523723618016563210> **MAG:** 71.1% (range 60–90 → 37%)",
+              "name": "Breakdown",
+              "inline": false
+            },
+            {
+              "value": "<:lmanatap:1541916571419807888> **Mana Tap:** 29.25% (range 15–30 → 95%)\n<:llifesteal:1541913357374988368> **Lifesteal:** 34% (range 15–35 → 95%)",
+              "name": "Current passive",
+              "inline": false
+            },
+            {
+              "value": "<:down:1578887648246894622> <:emanatap:1541916497562304614> **Mana Tap:** 26.55% (range 15–30 → 77%)\n<:down:1578887648246894622> <:elifesteal:1541913281533313148> **Lifesteal:** 30.6% (range 15–35 → 78%)",
+              "name": "New passive",
+              "inline": false
+            }
+          ],
+          "description": "**Weapon Shards terpakai:** 200 <:shards:1521955738950439032>\n**Reroll:** Perubahan 1 • Percobaan 23",
+          "content_scan_version": 0,
+          "color": 15548997
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511909028,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "1438615298012872817",
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578910087785750720",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T23:05:15.510Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578910087785750720",
+      "createdTimestamp": 1796511899659,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "1438615298012872817",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "spoiler": false,
+          "id": 1,
+          "accent_color": 65459,
+          "components": [
+            {
+              "type": 9,
+              "id": 2,
+              "accessory": {
+                "type": 11,
+                "spoiler": false,
+                "id": 4,
+                "description": "author",
+                "media": {
+                  "width": 128,
+                  "url": "https://cdn.discordapp.com/avatars/1515658233174294569/e15c024d1ad94c486cff17684eb4c98b.png?size=128",
+                  "proxy_url": "https://images-ext-1.discordapp.net/external/P0nnt__OZU8Ty5tCWXoedAWURMkdMoTbqvmP_kEaTsM/%3Fsize%3D128/https/cdn.discordapp.com/avatars/1515658233174294569/e15c024d1ad94c486cff17684eb4c98b.png",
+                  "placeholder_version": 1,
+                  "placeholder": "kDgKDwJah3iAh3iJiYaJZnaJiACmBmMM",
+                  "loading_state": 2,
+                  "id": "1578910153187786823",
+                  "height": 128,
+                  "content_type": "image/png"
+                }
+              },
+              "components": [
+                {
+                  "type": 10,
+                  "id": 3,
+                  "content": "## pa menghabiskan 200 Weapon Shards untuk reroll!"
+                }
+              ]
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 5,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "<:mrstaff:1541882446679769130> **[CURRENT]** Resurrection Staff\n**ID:** `3Z7R`\n**Kualitas:** <:mythic:1521986888246755448> 91%\n**Kerusakan:** `WORN`\n**Biaya WP:** 312 <:wp:1523723591194120354>\n**Deskripsi:** Hidupkan kembali sekutu yang mati dan sembuhkan sebesar **86.1%** dari <:mg:1523723618016563210>MAG kamu\n\n<:lmanatap:1541916571419807888> **Mana Tap** - Semua damage yang kamu berikan memulihkan <:wp:1523723591194120354>WP sebesar **29.25%** dari damage yang diberikan!\n<:llifesteal:1541913357374988368> **Lifesteal** - Semua damage yang kamu berikan menyembuhkanmu sebesar **34%** dari damage tersebut!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 7,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "<:rrstaff:1541882367927517246> **[NEW]** Resurrection Staff\n**ID:** `3Z7R`\n**Kualitas:** <:rare:1521986845213458482> 45%\n**Kerusakan:** `WORN`\n**Biaya WP:** 363 <:wp:1523723591194120354>\n**Deskripsi:** Hidupkan kembali sekutu yang mati dan sembuhkan sebesar **78.9%** dari <:mg:1523723618016563210>MAG kamu\n\n<:rmanatap:1541916415450157246> **Mana Tap** - Semua damage yang kamu berikan memulihkan <:wp:1523723591194120354>WP sebesar **23.7%** dari damage yang diberikan!\n<:ulifesteal:1541913212511981598> **Lifesteal** - Semua damage yang kamu berikan menyembuhkanmu sebesar **19.4%** dari damage tersebut!"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 9,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 10,
+              "content": "-# Reroll Changes: 1 | Reroll Attempts: 25"
+            },
+            {
+              "type": 14,
+              "spacing": 1,
+              "id": 11,
+              "divider": true
+            },
+            {
+              "type": 1,
+              "id": 12,
+              "components": [
+                {
+                  "type": 2,
+                  "style": 3,
+                  "label": "Konfirmasi",
+                  "id": 13,
+                  "emoji": {
+                    "name": "✅"
+                  },
+                  "custom_id": "rr_confirm"
+                },
+                {
+                  "type": 2,
+                  "style": 4,
+                  "label": "Batal",
+                  "id": 14,
+                  "emoji": {
+                    "name": "❎"
+                  },
+                  "custom_id": "rr_cancel"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "Reroll",
+                  "id": 15,
+                  "emoji": {
+                    "name": "🔄"
+                  },
+                  "custom_id": "rr_reroll"
+                },
+                {
+                  "type": 2,
+                  "style": 2,
+                  "label": "30,922",
+                  "id": 16,
+                  "emoji": {
+                    "name": "shards",
+                    "id": "1521955738950439032"
+                  },
+                  "disabled": true,
+                  "custom_id": "rr_shards"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511915310,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578910087785750720",
+      "createdTimestamp": 1796511899659,
+      "type": 0,
+      "system": false,
+      "content": "",
+      "authorId": "1438615298012872817",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [],
+      "components": [
+        {
+          "type": 17,
+          "id": 1,
+          "accent_color": 65459,
+          "spoiler": false,
+          "components": [
+            {
+              "type": 9,
+              "id": 2,
+              "accessory": {
+                "type": 11,
+                "id": 4,
+                "description": "author",
+                "spoiler": false,
+                "media": {
+                  "id": "1578910138939740190",
+                  "url": "https://cdn.discordapp.com/avatars/1515658233174294569/e15c024d1ad94c486cff17684eb4c98b.png?size=128",
+                  "proxy_url": "https://images-ext-1.discordapp.net/external/P0nnt__OZU8Ty5tCWXoedAWURMkdMoTbqvmP_kEaTsM/%3Fsize%3D128/https/cdn.discordapp.com/avatars/1515658233174294569/e15c024d1ad94c486cff17684eb4c98b.png",
+                  "width": 128,
+                  "height": 128,
+                  "placeholder": "kDgKDwJah3iAh3iJiYaJZnaJiACmBmMM",
+                  "placeholder_version": 1,
+                  "content_type": "image/png",
+                  "loading_state": 2,
+                  "flags": 0
+                }
+              },
+              "components": [
+                {
+                  "type": 10,
+                  "id": 3,
+                  "content": "## pa menghabiskan 200 Weapon Shards untuk reroll!"
+                }
+              ]
+            },
+            {
+              "type": 14,
+              "id": 5,
+              "spacing": 1,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 6,
+              "content": "<:mrstaff:1541882446679769130> **[CURRENT]** Resurrection Staff\n**ID:** `3Z7R`\n**Kualitas:** <:mythic:1521986888246755448> 91%\n**Kerusakan:** `WORN`\n**Biaya WP:** 312 <:wp:1523723591194120354>\n**Deskripsi:** Hidupkan kembali sekutu yang mati dan sembuhkan sebesar **86.1%** dari <:mg:1523723618016563210>MAG kamu\n\n<:lmanatap:1541916571419807888> **Mana Tap** - Semua damage yang kamu berikan memulihkan <:wp:1523723591194120354>WP sebesar **29.25%** dari damage yang diberikan!\n<:llifesteal:1541913357374988368> **Lifesteal** - Semua damage yang kamu berikan menyembuhkanmu sebesar **34%** dari damage tersebut!"
+            },
+            {
+              "type": 14,
+              "id": 7,
+              "spacing": 1,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 8,
+              "content": "<:erstaff:1541882411082850494> **[NEW]** Resurrection Staff\n**ID:** `3Z7R`\n**Kualitas:** <:epic:1521986864444084224> 74%\n**Kerusakan:** `WORN`\n**Biaya WP:** 301 <:wp:1523723591194120354>\n**Deskripsi:** Hidupkan kembali sekutu yang mati dan sembuhkan sebesar **81%** dari <:mg:1523723618016563210>MAG kamu\n\n<:lmanatap:1541916571419807888> **Mana Tap** - Semua damage yang kamu berikan memulihkan <:wp:1523723591194120354>WP sebesar **29.55%** dari damage yang diberikan!\n<:ulifesteal:1541913212511981598> **Lifesteal** - Semua damage yang kamu berikan menyembuhkanmu sebesar **21.6%** dari damage tersebut!"
+            },
+            {
+              "type": 14,
+              "id": 9,
+              "spacing": 1,
+              "divider": true
+            },
+            {
+              "type": 10,
+              "id": 10,
+              "content": "-# Reroll Changes: 1 | Reroll Attempts: 24"
+            },
+            {
+              "type": 14,
+              "id": 11,
+              "spacing": 1,
+              "divider": true
+            },
+            {
+              "type": 1,
+              "id": 12,
+              "components": [
+                {
+                  "type": 2,
+                  "id": 13,
+                  "custom_id": "rr_confirm",
+                  "style": 3,
+                  "label": "Konfirmasi",
+                  "emoji": {
+                    "name": "✅"
+                  }
+                },
+                {
+                  "type": 2,
+                  "id": 14,
+                  "custom_id": "rr_cancel",
+                  "style": 4,
+                  "label": "Batal",
+                  "emoji": {
+                    "name": "❎"
+                  }
+                },
+                {
+                  "type": 2,
+                  "id": 15,
+                  "custom_id": "rr_reroll",
+                  "style": 2,
+                  "label": "Reroll",
+                  "emoji": {
+                    "name": "🔄"
+                  }
+                },
+                {
+                  "type": 2,
+                  "id": 16,
+                  "custom_id": "rr_shards",
+                  "style": 2,
+                  "label": "31,122",
+                  "disabled": true,
+                  "emoji": {
+                    "id": "1521955738950439032",
+                    "name": "shards"
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511911853,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": null,
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 32768,
+      "reference": null,
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  },
+  {
+    "event": "update",
+    "capturedAt": "2026-12-05T23:05:16.384Z",
+    "message": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578910097680375880",
+      "createdTimestamp": 1796511902018,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "1565294587336196138",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Weapon Reroll**｜<:mrstaff:1541882446679769130> Resurrection Staff (`3Z7R`)",
+          "id": "1578910155070906480",
+          "footer": {
+            "text": "Weapon ID 3Z7R • WORN"
+          },
+          "fields": [
+            {
+              "value": "<:down:1578887648246894622> <:mythic:1521986888246755448> **91%** → <:rare:1521986845213458482> **45%**",
+              "name": "Quality",
+              "inline": true
+            },
+            {
+              "value": "<:down:1578887648246894622> <:wp:1523723591194120354> **WP:** 363 (range 400–300 → 37%)\n<:down:1578887648246894622> <:mg:1523723618016563210> **MAG:** 78.9% (range 60–90 → 63%)",
+              "name": "Breakdown",
+              "inline": false
+            },
+            {
+              "value": "<:lmanatap:1541916571419807888> **Mana Tap:** 29.25% (range 15–30 → 95%)\n<:llifesteal:1541913357374988368> **Lifesteal:** 34% (range 15–35 → 95%)",
+              "name": "Current passive",
+              "inline": false
+            },
+            {
+              "value": "<:down:1578887648246894622> <:rmanatap:1541916415450157246> **Mana Tap:** 23.7% (range 15–30 → 58%)\n<:down:1578887648246894622> <:ulifesteal:1541913212511981598> **Lifesteal:** 19.4% (range 15–35 → 22%)",
+              "name": "New passive",
+              "inline": false
+            }
+          ],
+          "description": "**Weapon Shards terpakai:** 200 <:shards:1521955738950439032>\n**Reroll:** Perubahan 1 • Percobaan 25",
+          "content_scan_version": 0,
+          "color": 15548997
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511915719,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "1438615298012872817",
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578910087785750720",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    },
+    "previous": {
+      "channelId": "1563479019624857710",
+      "guildId": "1554454222416646145",
+      "id": "1578910097680375880",
+      "createdTimestamp": 1796511902018,
+      "type": 19,
+      "system": false,
+      "content": "",
+      "authorId": "1565294587336196138",
+      "pinned": false,
+      "tts": false,
+      "nonce": null,
+      "embeds": [
+        {
+          "type": "rich",
+          "title": "**Weapon Reroll**｜<:mrstaff:1541882446679769130> Resurrection Staff (`3Z7R`)",
+          "id": "1578910140264882227",
+          "footer": {
+            "text": "Weapon ID 3Z7R • WORN"
+          },
+          "fields": [
+            {
+              "value": "<:down:1578887648246894622> <:mythic:1521986888246755448> **91%** → <:epic:1521986864444084224> **74%**",
+              "name": "Quality",
+              "inline": true
+            },
+            {
+              "value": "<:up:1578887891201958068> <:wp:1523723591194120354> **WP:** 301 (range 400–300 → 99%)\n<:down:1578887648246894622> <:mg:1523723618016563210> **MAG:** 81% (range 60–90 → 70%)",
+              "name": "Breakdown",
+              "inline": false
+            },
+            {
+              "value": "<:lmanatap:1541916571419807888> **Mana Tap:** 29.25% (range 15–30 → 95%)\n<:llifesteal:1541913357374988368> **Lifesteal:** 34% (range 15–35 → 95%)",
+              "name": "Current passive",
+              "inline": false
+            },
+            {
+              "value": "<:up:1578887891201958068> <:lmanatap:1541916571419807888> **Mana Tap:** 29.55% (range 15–30 → 97%)\n<:down:1578887648246894622> <:ulifesteal:1541913212511981598> **Lifesteal:** 21.6% (range 15–35 → 33%)",
+              "name": "New passive",
+              "inline": false
+            }
+          ],
+          "description": "**Weapon Shards terpakai:** 200 <:shards:1521955738950439032>\n**Reroll:** Perubahan 1 • Percobaan 24",
+          "content_scan_version": 0,
+          "color": 15548997
+        }
+      ],
+      "components": [],
+      "attachments": [],
+      "stickers": [],
+      "position": null,
+      "roleSubscriptionData": null,
+      "resolved": null,
+      "editedTimestamp": 1796511912174,
+      "mentions": {
+        "everyone": false,
+        "users": [],
+        "roles": [],
+        "crosspostedChannels": [],
+        "repliedUser": "1438615298012872817",
+        "members": [],
+        "channels": []
+      },
+      "webhookId": null,
+      "groupActivityApplicationId": null,
+      "applicationId": null,
+      "activity": null,
+      "flags": 0,
+      "reference": {
+        "channelId": "1563479019624857710",
+        "guildId": "1554454222416646145",
+        "messageId": "1578910087785750720",
+        "type": 0
+      },
+      "interactionMetadata": null,
+      "interaction": null,
+      "poll": null,
+      "messageSnapshots": [],
+      "call": null,
+      "sharedClientTheme": null,
+      "cleanContent": ""
+    }
+  }
+]
