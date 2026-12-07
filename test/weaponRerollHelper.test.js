@@ -250,3 +250,21 @@ describe('weapon reroll helper — passive tanpa %', () => {
     assert.doesNotMatch(lines, /\?/);
   });
 });
+
+describe('weapon reroll helper — pasif multi-stat', () => {
+  it('Sacrifice dengan 2 stat menghasilkan 2 baris', () => {
+    const block = helper.parseBlock(`<:rsac:1> **[NEW]** Conduit Claw
+**ID:** \`47P9\`
+**Kualitas:** <:epic:2> 68%
+**Biaya WP:** 125 <:wp:3>
+**Deskripsi:** Di awal giliran.
+
+<:rsac:4> **Sacrifice** - Saat hewan ini mati, sembuhkan rekan satu tim sebesar **34%** dari HP maksimalnya dan pulihkan **31.4%** dari WP maksimalnya.`);
+    const sacrifice = block.entries.find(entry => entry.name === 'Sacrifice');
+    assert.deepEqual(sacrifice.values, [34, 31.4]);
+    const lines = helper.passiveBreakdownLines([{ ...sacrifice, ranges: [[25, 50], [15, 35]] }]);
+    assert.equal(lines.split('\n').length, 2);
+    assert.match(lines, /\*\*34\*\* \(25-50: .*36%\)/);
+    assert.match(lines, /\*\*31\.4\*\* \(15-35: .*82%\)/);
+  });
+});

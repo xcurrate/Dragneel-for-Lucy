@@ -280,20 +280,31 @@ function breakdownLines(block, weapon, compareBlock) {
 }
 
 function passiveBreakdownLines(list = [], compareList = []) {
-  return list.map((passive, index) => {
-    const range = passive.ranges?.[0] || statRange(passivesData.get(passive.name));
-    const percentile = valuePercentile(passive.value, range);
+  const lines = [];
+  list.forEach((passive, index) => {
+    const def = passivesData.get(passive.name);
+    const ranges = (passive.ranges && passive.ranges.length ? passive.ranges : def?.qualityList) || [];
+    const values = (passive.values && passive.values.length ? passive.values : [passive.value]);
     const previous = compareList[index];
-    const previousRange = previous?.ranges?.[0] || statRange(passivesData.get(previous?.name));
-    const previousPercentile = valuePercentile(previous?.value, previousRange);
-    const delta = deltaEmoji(
-      percentile != null ? percentile : passive.value,
-      previousPercentile != null ? previousPercentile : previous?.value,
-    );
-    const prefix = delta ? delta + ' ' : '';
-    const percentileText = percentile != null ? `: ${battleEmoji.rankEmoji(percentile)} ${Math.round(percentile)}%` : '';
-    return `> ${prefix}${passive.emoji} **${passive.value ?? '?'}** (${rangeText(range)}${percentileText})`;
-  }).join('\n') || '-';
+    const previousDef = previous ? passivesData.get(previous.name) : null;
+    const previousRanges = (previous?.ranges && previous.ranges.length ? previous.ranges : previousDef?.qualityList) || [];
+    const previousValues = (previous?.values && previous.values.length ? previous.values : [previous?.value]);
+    values.forEach((value, i) => {
+      const range = ranges[i] || ranges[0] || null;
+      const previousValue = previousValues[i];
+      const previousRange = previousRanges[i] || previousRanges[0] || range;
+      const percentile = valuePercentile(value, range);
+      const previousPercentile = valuePercentile(previousValue, previousRange);
+      const delta = deltaEmoji(
+        percentile != null ? percentile : value,
+        previousPercentile != null ? previousPercentile : previousValue,
+      );
+      const prefix = delta ? delta + ' ' : '';
+      const percentileText = percentile != null ? `: ${battleEmoji.rankEmoji(percentile)} ${Math.round(percentile)}%` : '';
+      lines.push(`> ${prefix}${passive.emoji} **${value ?? '?'}** (${rangeText(range)}${percentileText})`);
+    });
+  });
+  return lines.join('\n') || '-';
 }
 
 function resolveEmoji(token) {
