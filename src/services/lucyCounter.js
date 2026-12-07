@@ -544,7 +544,6 @@ async function handleMessage(message, { onCounted } = {}) {
   const settings = getGuildSettings(message.guildId);
   const config = settings.lucyCounter;
   const blacklistedChannelIds = config.blacklistedChannelIds || [];
-  const whitelistedChannelIds = config.whitelistedChannelIds || [];
   if (blacklistedChannelIds.includes(message.channelId)) return;
   // Pesan aksi (mis. `lucy battle`, `lb`, `l hunt`) ditangani lucyReminder
   // lewat pengingat kategorinya sendiri. Keluar di sini mencegah pengingat
@@ -560,7 +559,6 @@ async function handleMessage(message, { onCounted } = {}) {
     notifyCounted(message, message.member?.displayName || message.author.username, onCounted);
     return;
   }
-  if (whitelistedChannelIds.length > 0 && !whitelistedChannelIds.includes(message.channelId)) return;
 
   const currentSettings = getGuildSettings(message.guildId);
   const currentConfig = currentSettings.lucyCounter;

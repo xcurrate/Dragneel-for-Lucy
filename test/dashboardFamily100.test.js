@@ -34,7 +34,7 @@ const baseSettings = () => ({
   roleId: '',
   prefix: '!',
   family100: { enabled: true, channelId: '', durationSeconds: 0 },
-  lucyCounter: { enabled: false, targetEnabled: false, targetGoal: 0, targetMessage: '', targetChannelId: '', targetStartTime: '12:00', targetStopTime: '10:00', blacklistedChannelIds: [], whitelistedChannelIds: [] },
+  lucyCounter: { enabled: false, targetEnabled: false, targetGoal: 0, targetMessage: '', targetChannelId: '', targetStartTime: '12:00', targetStopTime: '10:00', blacklistedChannelIds: [] },
   autoThreadRep: { enabled: false, channelId: '', targetUserId: '1515658233174294569', amount: '50k', threadNamePrefix: 'Rep', autoArchiveDuration: 1440 }
 });
 

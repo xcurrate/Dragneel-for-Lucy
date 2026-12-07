@@ -49,7 +49,6 @@ const CHANNEL_SEARCH_IDS = [
   'reward-channel',
   'rep-channel-id',
   'lucy-blacklisted-channels',
-  'lucy-whitelisted-channels',
   'auto-delete-channels',
   'message-debug-channels',
 ];
@@ -105,8 +104,6 @@ function renderSettings(settings) {
   $('lucy-target-stop').value = settings.lucyCounter?.targetStopTime || '10:00';
   const blacklistedChannels = new Set(settings.lucyCounter?.blacklistedChannelIds || []);
   for (const option of $('lucy-blacklisted-channels').options) option.selected = blacklistedChannels.has(option.value);
-  const whitelistedChannels = new Set(settings.lucyCounter?.whitelistedChannelIds || []);
-  for (const option of $('lucy-whitelisted-channels').options) option.selected = whitelistedChannels.has(option.value);
   $('channel-id').value = settings.channelId || '';
   $('role-id').value = settings.roleId || '';
   $('prefix').value = settings.prefix || 'd';
@@ -474,7 +471,6 @@ async function loadGuild(id) {
   selectOptions($('family100-channel'), data.channels, 'Semua channel (default)', data.settings.family100?.channelId);
   selectOptions($('lucy-target-channel'), data.channels, 'Pilih channel laporan target', data.settings.lucyCounter?.targetChannelId);
   selectOptions($('lucy-blacklisted-channels'), data.channels, 'Pilih channel untuk di-blacklist', '');
-  selectOptions($('lucy-whitelisted-channels'), data.channels, 'Pilih channel untuk di-whitelist', '');
   selectOptions($('role-id'), data.roles, 'Pilih role', data.settings.roleId);
   selectOptions($('reward-channel'), data.channels, 'Pilih channel reward', data.bossRewards?.channelId);
   selectOptions($('reward-role'), data.roles, 'Pilih role reward', data.bossRewards?.roleId);
@@ -502,7 +498,6 @@ function collectSettings() {
       targetStartTime: $('lucy-target-start').value,
       targetStopTime: $('lucy-target-stop').value,
       blacklistedChannelIds: [...$('lucy-blacklisted-channels').selectedOptions].map(option => option.value),
-      whitelistedChannelIds: [...$('lucy-whitelisted-channels').selectedOptions].map(option => option.value)
     },
     channelId: $('channel-id').value,
     roleId: $('role-id').value,

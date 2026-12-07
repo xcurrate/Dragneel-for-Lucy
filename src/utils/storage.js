@@ -16,7 +16,7 @@ function matchPrefix(content, prefix) {
 const defaults = () => ({
   enabled: false, channelId: null, roleId: null, prefix: DEFAULT_PREFIX, lastBossTimestamp: null, lastNotifiedTimestamp: null,
   dmUsers: [], userModes: {}, userWarnSeconds: {},
-  lucyCounter: { enabled: false, targetEnabled: false, targetGoal: 0, targetMessage: '🎉 Target Lucy tercapai!', targetChannelId: null, targetStartTime: '12:00', targetStopTime: '10:00', blacklistedChannelIds: [], whitelistedChannelIds: [] },
+  lucyCounter: { enabled: false, targetEnabled: false, targetGoal: 0, targetMessage: '🎉 Target Lucy tercapai!', targetChannelId: null, targetStartTime: '12:00', targetStopTime: '10:00', blacklistedChannelIds: [] },
   family100: { enabled: true, channelId: null, durationSeconds: 0 },
   mathRace: { enabled: true, channelId: null, durationSeconds: 30 },
   lucyReminder: { enabled: true, premium: false, replies: {}, lucyPrefixes: null },

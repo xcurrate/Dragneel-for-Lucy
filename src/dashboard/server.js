@@ -69,7 +69,7 @@ function publicSettings(settings) {
       keepMatch: ['contains', 'exact', 'regex'].includes(settings.autoDelete?.keepMatch) ? settings.autoDelete.keepMatch : 'contains'
     },
     family100: { enabled: settings.family100?.enabled !== false, channelId: settings.family100?.channelId || '', durationSeconds: Number(settings.family100?.durationSeconds || 0) },
-    lucyCounter: { enabled: Boolean(settings.lucyCounter?.enabled), targetEnabled: Boolean(settings.lucyCounter?.targetEnabled), targetGoal: Number(settings.lucyCounter?.targetGoal || 0), targetMessage: settings.lucyCounter?.targetMessage || '🎉 Target Lucy tercapai!', targetChannelId: settings.lucyCounter?.targetChannelId || '', targetStartTime: settings.lucyCounter?.targetStartTime || '12:00', targetStopTime: settings.lucyCounter?.targetStopTime || '10:00', blacklistedChannelIds: Array.isArray(settings.lucyCounter?.blacklistedChannelIds) ? settings.lucyCounter.blacklistedChannelIds : [], whitelistedChannelIds: Array.isArray(settings.lucyCounter?.whitelistedChannelIds) ? settings.lucyCounter.whitelistedChannelIds : [] }
+    lucyCounter: { enabled: Boolean(settings.lucyCounter?.enabled), targetEnabled: Boolean(settings.lucyCounter?.targetEnabled), targetGoal: Number(settings.lucyCounter?.targetGoal || 0), targetMessage: settings.lucyCounter?.targetMessage || '🎉 Target Lucy tercapai!', targetChannelId: settings.lucyCounter?.targetChannelId || '', targetStartTime: settings.lucyCounter?.targetStartTime || '12:00', targetStopTime: settings.lucyCounter?.targetStopTime || '10:00', blacklistedChannelIds: Array.isArray(settings.lucyCounter?.blacklistedChannelIds) ? settings.lucyCounter.blacklistedChannelIds : [] }
   };
 }
 function validateSettings(input) {
@@ -83,8 +83,6 @@ function validateSettings(input) {
   if (targetChannelId && !/^\d{17,20}$/.test(targetChannelId)) throw new Error('ID channel laporan target tidak valid.');
   const blacklistedChannelIds = [...new Set(Array.isArray(lucyCounter.blacklistedChannelIds) ? lucyCounter.blacklistedChannelIds.map(String) : [])];
   if (blacklistedChannelIds.some(id => !/^\d{17,20}$/.test(id))) throw new Error('Daftar channel blacklist berisi ID channel yang tidak valid.');
-  const whitelistedChannelIds = [...new Set(Array.isArray(lucyCounter.whitelistedChannelIds) ? lucyCounter.whitelistedChannelIds.map(String) : [])];
-  if (whitelistedChannelIds.some(id => !/^\d{17,20}$/.test(id))) throw new Error('Daftar channel whitelist berisi ID channel yang tidak valid.');
   const targetMessage = typeof lucyCounter.targetMessage === 'string' ? lucyCounter.targetMessage.trim() : '';
   if (targetMessage.length > 1500) throw new Error('Pesan target maksimal 1500 karakter.');
   const validateTargetTime = (value, fallback, label) => {
@@ -153,7 +151,7 @@ function validateSettings(input) {
     channelId,
     roleId,
     prefix,
-    lucyCounter: { enabled: lucyCounter.enabled, targetEnabled: Boolean(lucyCounter.targetEnabled), targetGoal, targetMessage: targetMessage || '🎉 Target Lucy tercapai!', targetChannelId, targetStartTime, targetStopTime, blacklistedChannelIds, whitelistedChannelIds },
+    lucyCounter: { enabled: lucyCounter.enabled, targetEnabled: Boolean(lucyCounter.targetEnabled), targetGoal, targetMessage: targetMessage || '🎉 Target Lucy tercapai!', targetChannelId, targetStartTime, targetStopTime, blacklistedChannelIds },
     family100: { enabled: family100.enabled, channelId: familyChannelId, durationSeconds: familyDuration },
     autoThreadRep: {
       enabled: rep.enabled,
@@ -369,7 +367,7 @@ function startDashboard(client, tracker) {
         const value = validateSettings(input.settings);
         if (value.enabled && (!value.channelId || !value.roleId)) throw new Error('Pilih channel dan role sebelum mengaktifkan Boss Tracker.');
         if (value.autoThreadRep.enabled && !value.autoThreadRep.channelId) throw new Error('Pilih channel Auto Thread Rep sebelum mengaktifkan fitur tersebut.');
-        for (const [id, label] of [[value.channelId, 'Channel notifikasi'], [value.autoThreadRep.channelId, 'Channel Auto Thread Rep'], [value.family100.channelId, 'Channel ronde Family 100'], [value.lucyCounter.targetChannelId, 'Channel laporan target Lucy'], ...value.lucyCounter.blacklistedChannelIds.map(id => [id, 'Channel blacklist Lucy']), ...value.lucyCounter.whitelistedChannelIds.map(id => [id, 'Channel whitelist Lucy']), ...value.autoDelete.channelIds.map(id => [id, 'Channel Auto Delete'])]) {
+        for (const [id, label] of [[value.channelId, 'Channel notifikasi'], [value.autoThreadRep.channelId, 'Channel Auto Thread Rep'], [value.family100.channelId, 'Channel ronde Family 100'], [value.lucyCounter.targetChannelId, 'Channel laporan target Lucy'], ...value.lucyCounter.blacklistedChannelIds.map(id => [id, 'Channel blacklist Lucy']), ...value.autoDelete.channelIds.map(id => [id, 'Channel Auto Delete'])]) {
           if (!id) continue;
           const channel = await guild.channels.fetch(id);
           if (!channel || channel.guildId !== guild.id || !channel.isTextBased() || channel.isThread?.()) {
