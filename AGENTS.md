@@ -1,28 +1,12 @@
 # Lucy-boss-tracker — catatan repo
 
-## Push target (mulai 2026-12-02)
-- **Semua perubahan baru** di-push ke **dua repo** pada branch **feature/boss-reward-notifications**:
-  - `xcurrate/Dragneel-for-Lucy`
-  - `xcurrate/Lucy-boss-tracker`
-- Auth memakai env **`GITHUB_PERSONAL_ACCESS_TOKEN2`** (jangan tulis token ke file/config).
-- Remote lokal: `lucy` = `https://github.com/xcurrate/Dragneel-for-Lucy.git`; `lucyboss` = `https://github.com/xcurrate/Lucy-boss-tracker.git` (tanpa token).
-- **Catatan:** `Lucy-boss-tracker` adalah repo yang **sama** dengan `Dragneel-for-Lucy` (GitHub redirect, repo id `1438240109`). Push ke salah satu sudah memperbarui keduanya.
-- **DEFAULT PUSH (Titik!):** `git push` tanpa argumen → remote `lucyboss` (`xcurrate/Lucy-boss-tracker`) → branch `feature/boss-reward-notifications`.
-  - `remote.pushDefault=lucyboss`
-  - `remote.lucyboss.push=refs/heads/lucy-sync:refs/heads/feature/boss-reward-notifications`
-  - Credential helper membaca `GITHUB_PERSONAL_ACCESS_TOKEN2` (tidak ada token di config).
-- Perintah push:
-  ```
-  git push https://x-access-token:${GITHUB_PERSONAL_ACCESS_TOKEN2}@github.com/xcurrate/Dragneel-for-Lucy.git HEAD:feature/boss-reward-notifications
-  git push https://x-access-token:${GITHUB_PERSONAL_ACCESS_TOKEN2}@github.com/xcurrate/Lucy-boss-tracker.git HEAD:feature/boss-reward-notifications
-  ```
-- **Catatan divergensi:** branch target adalah root commit terpisah (unrelated). Sudah disinkronkan:
-  commit sync berisi tree `main` di atas commit "Pet tracker" (`8f89adc`).
-  Untuk perubahan baru: buat branch dari `lucy/feature/boss-reward-notifications`, terapkan perubahan,
-  lalu push (fast-forward). **Jangan force-push tanpa izin.**
-- Jangan push ke `main` repo ini.
-- **Token:** tersedia sebagai secret OpenHands `GITHUB_PERSONAL_ACCESS_TOKEN2`; jangan tulis token di file/config. Percakapan yang dimulai sebelum secret ditambahkan mungkin belum membacanya (env kosong) — buka percakapan baru atau isi ulang secret.
-
+## Git / Push policy (mulai 2026-12-06)
+- Identitas commit (per repo): `xcurrate <194347290+xcurrate@users.noreply.github.com>` (author & committer).
+- Jangan menambahkan trailer `Co-authored-by` atau trailer apa pun di pesan commit.
+- Push langsung ke `main` (`origin` = `kagonn/Dragneel`) tanpa PR, kecuali diminta lain.
+- Verifikasi setelah commit: `git log -1 --format='%an <%ae> | %cn <%ce>%n%b'` (harus xcurrate, tanpa trailer).
+- Remote/branch lama (`lucy`, `lucyboss`, `feature/boss-reward-notifications`) tidak dipakai lagi kecuali diminta.
+- Token: gunakan secret/env yang tersedia; jangan tulis token di file/config.
 ## Perintah
 - `npm run check` — syntax check semua file src (jalankan sebelum commit).
 - `npm test` — seluruh suite (`node --test test/*.test.js`). Satu test `reward OCR integration`
