@@ -19,6 +19,7 @@ const nameHistory = require('./utils/nameHistoryStorage');
 const weaponRerollHelper = require('./services/weaponRerollHelper');
 const messageExpiry = require('./services/messageExpiry');
 const mathRace = require('./services/mathRace');
+const sequence = require('./services/sequence');
 const lucyReminder = require('./services/lucyReminder');
 const bossRewards = require('./services/bossRewardNotifications');
 const bossRaidAuto = require('./services/bossRaidAuto');
@@ -162,6 +163,7 @@ client.on(Events.MessageCreate, async message => {
   lucyReminder.handleMessage(message).catch(e => console.error('[LucyReminder]', e));
   family100.handleMessage(message).catch(e => console.error('[Family100]', e));
   mathRace.handleMessage(message).catch(e => console.error('[MathRace]', e));
+  sequence.handleMessage(message).catch(e => console.error('[Sequence]', e));
   reminders.handleMessage(message).catch(e => console.error('[Reminders]', e));
   tracker.handleMessage(message).catch(console.error);
   bossRewards.enqueue(message);
@@ -243,6 +245,7 @@ client.on(Events.InteractionCreate, async i => {
     if (i.isButton() && lucyReminder.isLeaderboardNav(i.customId)) { await lucyReminder.handleLeaderboardNav(i); return; }
     if (i.isButton() && family100.isF100Nav(i.customId)) { await family100.handleNavigation(i); return; }
     if (i.isButton() && mathRace.isMathNav(i.customId)) { await mathRace.handleNavigation(i); return; }
+    if (i.isButton() && sequence.isSequenceButton(i.customId)) { await sequence.handleButton(i); return; }
     if (i.isButton() && lucyReminder.isReminderNav(i.customId)) { await lucyReminder.handleComponent(i); return; }
     if (i.isButton() && reminders.isPanelNav(i.customId)) { await reminders.handleComponent(i); return; }
     if (i.isButton() && battleTeam.isTeamButton(i.customId)) { await battleTeam.handleTeamButton(i, { prefix: prefixForGuild(i.guildId) }); return; }
