@@ -6,6 +6,7 @@ const battleData = require('../data/battleData');
 const battleEmoji = require('./battleEmoji');
 const animalDex = require('./animalDex');
 const dexStore = require('../utils/animalDexStorage');
+const weaponCalc = require('./weaponCalc');
 
 const LUCY_BOT_ID = process.env.LUCY_BOT_ID || '1438615298012872817';
 const REROLL_EMOJI = '📊';
@@ -131,7 +132,7 @@ function parseBlock(text) {
   const descriptionMatch = /\*\*__Description__\*\*\s*([\s\S]+?)(?:\n\s*\n|$)/.exec(text)
     || /\*\*(?:Deskripsi|Description):?\*\*\s*([\s\S]+?)(?:\n\s*\n|$)/.exec(text);
   const description = descriptionMatch ? descriptionMatch[1].replace(/\s+/g, ' ').trim() : null;
-  const descriptionValue = description ? firstNumber(description, [/\*\*([\d.]+)%\*\*/, /\*\*([\d.]+)\*\*\s*%/]) : null;
+  const descriptionValue = description ? firstNumber(description, [/\*\*([\d.]+)%\*\*/, /\*\*([\d.]+)\*\*\s*%/, /\*\*([\d.]+)\*\*/]) : null;
   const entries = [];
   for (const line of String(text || '').split('\n')) {
     const match = /<(a?):(\w+):(\d+)>\s*\*\*\s*(?:__)?([^*]+?)(?:__)?\s*\*\*\s*-\s*([\s\S]*)/.exec(line);
@@ -209,7 +210,7 @@ function statRange(entry) {
 }
 
 function rangeText(range) {
-  return range ? `${range[0]}–${range[1]}` : '?';
+  return range ? `${range[0]}-${range[1]}` : '?';
 }
 
 function valuePercentile(value, range) {
@@ -239,7 +240,7 @@ function classifyEntries(block, weapon) {
   return { buffs, passives };
 }
 
-function statLine(emoji, label, value, range, compareValue, compareRange, percent = true) {
+function statLine(emoji, value, range, compareValue, compareRange) {
   const percentile = valuePercentile(value, range);
   const comparePercentile = valuePercentile(compareValue, compareRange);
   const delta = deltaEmoji(
@@ -247,15 +248,8 @@ function statLine(emoji, label, value, range, compareValue, compareRange, percen
     comparePercentile != null ? comparePercentile : compareValue,
   );
   const prefix = delta ? delta + ' ' : '';
-  const valueText = `${value ?? '?'}${percent ? '%' : ''}`;
-  const labelText = label ? `**${label}:** ` : '';
   const percentileText = percentile != null ? `: ${battleEmoji.rankEmoji(percentile)} ${Math.round(percentile)}%` : '';
-  return `${prefix}${emoji || ''} ${labelText}${valueText} (range ${rangeText(range)}${percentileText})`.replace(/\s+/g, ' ').trim();
-}
-
-function buffLabel(buff, index) {
-  if (String(buff.name).toLowerCase() === 'thorn tether') return ['Damage', 'Healing', 'Replenish'][index] || `Value ${index + 1}`;
-  return `${buff.name} #${index + 1}`;
+  return `> ${prefix}${emoji || ''} **${value ?? '?'}** (${rangeText(range)}${percentileText})`;
 }
 
 function buffLabelEmoji(buff, index) {
@@ -267,12 +261,11 @@ function breakdownLines(block, weapon, compareBlock) {
   const lines = [];
   if (block.cost != null) {
     const manaRange = weapon?.manaRange || null;
-    lines.push(statLine(battleEmoji.statIcon('wp'), 'WP', block.cost, manaRange, compareBlock?.cost, manaRange, false));
+    lines.push(statLine(battleEmoji.statIcon('wp'), block.cost, manaRange, compareBlock?.cost, manaRange));
   }
   if (weapon?.ability?.stat && block.descriptionValue != null) {
     const abilityRange = weapon.qualityList?.[0] || null;
-    const statKey = weapon.ability.stat;
-    lines.push(statLine(battleEmoji.statIcon(statKey), String(statKey).toUpperCase(), block.descriptionValue, abilityRange, compareBlock?.descriptionValue, abilityRange));
+    lines.push(statLine(battleEmoji.statIcon(weapon.ability.stat), block.descriptionValue, abilityRange, compareBlock?.descriptionValue, abilityRange));
   }
   const currentBuffs = classifyEntries(compareBlock, weapon).buffs;
   classifyEntries(block, weapon).buffs.forEach((buff, buffIndex) => {
@@ -280,10 +273,27 @@ function breakdownLines(block, weapon, compareBlock) {
     (buff.values || []).forEach((value, index) => {
       const range = buff.ranges?.[index] || null;
       const compareRange = compare?.ranges?.[index] || range;
-      lines.push(statLine(buffLabelEmoji(buff, index), buffLabel(buff, index), value, range, compare?.values?.[index], compareRange, buff.percents?.[index] !== false));
+      lines.push(statLine(buffLabelEmoji(buff, index), value, range, compare?.values?.[index], compareRange));
     });
   });
   return lines.join('\n') || '-';
+}
+
+function passiveBreakdownLines(list = [], compareList = []) {
+  return list.map((passive, index) => {
+    const range = passive.ranges?.[0] || statRange(passivesData.get(passive.name));
+    const percentile = valuePercentile(passive.value, range);
+    const previous = compareList[index];
+    const previousRange = previous?.ranges?.[0] || statRange(passivesData.get(previous?.name));
+    const previousPercentile = valuePercentile(previous?.value, previousRange);
+    const delta = deltaEmoji(
+      percentile != null ? percentile : passive.value,
+      previousPercentile != null ? previousPercentile : previous?.value,
+    );
+    const prefix = delta ? delta + ' ' : '';
+    const percentileText = percentile != null ? `: ${battleEmoji.rankEmoji(percentile)} ${Math.round(percentile)}%` : '';
+    return `> ${prefix}${passive.emoji} **${passive.value ?? '?'}** (${rangeText(range)}${percentileText})`;
+  }).join('\n') || '-';
 }
 
 function resolveEmoji(token) {
@@ -301,22 +311,31 @@ function resolveCardEmojis(card) {
   return card;
 }
 
-function passiveBreakdownLines(list = [], compareList = []) {
-  return list.map((passive, index) => {
-    const range = passive.ranges?.[0] || statRange(passivesData.get(passive.name));
-    const percentile = valuePercentile(passive.value, range);
-    const previous = compareList[index];
-    const previousRange = previous?.ranges?.[0] || statRange(passivesData.get(previous?.name));
-    const previousPercentile = valuePercentile(previous?.value, previousRange);
-    const delta = deltaEmoji(
-      percentile != null ? percentile : passive.value,
-      previousPercentile != null ? previousPercentile : previous?.value,
-    );
-    const prefix = delta ? delta + ' ' : '';
-    const percentileText = percentile != null ? `: ${battleEmoji.rankEmoji(percentile)} ${Math.round(percentile)}%` : '';
-    const suffix = passive.percent === false ? '' : '%';
-    return `${prefix}${passive.emoji} **${passive.name}:** ${passive.value ?? '?'}${suffix} (range ${rangeText(range)}${percentileText})`;
-  }).join('\n') || '-';
+function qualityRangeLines(block) {
+  const calc = weaponCalc.calculate({
+    name: block.name,
+    code: block.id,
+    quality: block.quality,
+    wp: block.cost,
+    descPcts: block.descriptionValue != null ? [block.descriptionValue] : [],
+    lines: (block.entries || block.passives || []).map(entry => ({
+      emoji: entry.emoji,
+      name: entry.name,
+      desc: (entry.values || []).map(value => `**${value}**`).join(' '),
+    })),
+  });
+  const weaponValues = calc.weaponValues || [];
+  const passiveValues = calc.passiveValues || [];
+  const mean = values => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0);
+  const passiveFloor = passiveValues.length ? Math.min(...passiveValues) : 0;
+  const withoutCritMin = mean([...weaponValues, ...passiveValues.map(() => passiveFloor)]);
+  const withoutCritMax = Number(block.quality) || calc.average || 0;
+  const pct = value => Math.round(Number(value) * 10) / 10;
+  const rank = value => battleEmoji.rankEmoji(value);
+  return [
+    `Tanpa crit/sac: Min: **${rank(withoutCritMin)} ${pct(withoutCritMin)}%** ⁞ Max: **${rank(withoutCritMax)} ${pct(withoutCritMax)}%**`,
+    `Crit/Sacrifice: Min: **${rank(calc.passiveMin)} ${pct(calc.passiveMin)}%** ⁞ Max: **${rank(calc.maxQuality)} ${pct(calc.maxQuality)}%**`,
+  ].join('\n');
 }
 
 function buildPanelEmbed(card, mode) {
@@ -328,24 +347,32 @@ function buildPanelEmbed(card, mode) {
   const currentClass = classifyEntries(current, weapon);
   const nextClass = classifyEntries(next, weapon);
   const isStat = mode === 'stat' || nextClass.buffs.length > 0;
-  const titleKind = isStat ? 'Stat' : (mode === 'passive' ? 'Passive' : 'Weapon');
+  const titleKind = isStat ? 'Stat' : 'Passive';
   const weaponEmoji = current.emoji || (weapon ? battleEmoji.weaponEmoji(weapon.id, current.quality) : '');
   const currentRank = Number.isFinite(current.quality) ? battleEmoji.rankEmoji(current.quality) : '';
   const nextRank = Number.isFinite(next.quality) ? battleEmoji.rankEmoji(next.quality) : '';
-  return new EmbedBuilder()
-    .setTitle(`**${titleKind} Reroll**｜${weaponEmoji} ${current.name || 'Weapon'} (\`${current.id || '?'}\`)`)
+  const totalShards = (Number(card.shards) || 0) * (Number(card.attempts) || 1);
+  const embed = new EmbedBuilder()
+    .setTitle(`**${titleKind} reroll**｜${weaponEmoji} ${current.name || 'Weapon'} (\`${current.id || '?'}\`)`)
     .setColor(color)
-    .setDescription([
-      `**Weapon Shards terpakai:** ${(Number(card.shards) || 0) * (Number(card.attempts) || 1)}${card.shardEmoji ? ' ' + card.shardEmoji : ''}${Number(card.attempts) > 1 ? ` (${card.shards} × ${card.attempts})` : ''}`,
-      `**Reroll:** Perubahan ${card.changes ?? '?'} • Percobaan ${card.attempts ?? '?'}`,
-    ].join('\n'))
-    .addFields(
-      { name: 'Quality', value: `${qualityDelta} ${currentRank} **${current.quality ?? '?'}%** → ${nextRank} **${next.quality ?? '?'}%**`, inline: true },
-      { name: 'Breakdown', value: breakdownLines(next, weapon, current), inline: false },
-      { name: 'Current passive', value: passiveBreakdownLines(currentClass.passives), inline: false },
-      { name: 'New passive', value: passiveBreakdownLines(nextClass.passives, currentClass.passives), inline: false },
-    )
-    .setFooter({ text: `Weapon ID ${current.id || '?'} • ${current.wear || ''}`.trim() });
+    .setDescription(`**Shards spent:** ${totalShards}${card.shardEmoji ? ' ' + card.shardEmoji : ''}`);
+  if (isStat) {
+    const separator = '> ⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯';
+    const currentLines = [breakdownLines(current, weapon), separator, passiveBreakdownLines(currentClass.passives)].filter(Boolean).join('\n');
+    const nextLines = [breakdownLines(next, weapon, current), separator, passiveBreakdownLines(nextClass.passives, currentClass.passives)].filter(Boolean).join('\n');
+    embed.addFields(
+      { name: `**Current:** ${currentRank} ${current.quality ?? '?'}% max`, value: currentLines, inline: true },
+      { name: `**New:** ${nextRank} ${next.quality ?? '?'}% max`, value: nextLines, inline: true },
+    );
+  } else {
+    embed.addFields(
+      { name: 'Quality ranges', value: qualityRangeLines(current), inline: false },
+      { name: 'Breakdown', value: breakdownLines(current, weapon), inline: false },
+      { name: '**Current passive**', value: passiveBreakdownLines(currentClass.passives), inline: true },
+      { name: '**New passive**', value: passiveBreakdownLines(nextClass.passives, currentClass.passives), inline: true },
+    );
+  }
+  return embed;
 }
 
 async function handleMessage(message) {
@@ -426,7 +453,7 @@ module.exports = {
   LUCY_BOT_ID, REROLL_EMOJI, UP, DOWN, EQUAL, panels, rerollModes, parseRerollCommand, modeKey,
   isRerollCard, parseRerollCard, parseBlock, buildPanelEmbed,
   deltaEmoji, passivePercentile, componentTexts, componentCustomIds, nestedComponents, resolveEmoji, resolveCardEmojis,
-  findButtonEmoji, componentEmojiTokens, classifyEntries, statLine, buffLabel, buffLabelEmoji,
-  statRange, rangeText, valuePercentile, breakdownLines, passiveBreakdownLines,
+  findButtonEmoji, componentEmojiTokens, classifyEntries, statLine, buffLabelEmoji,
+  statRange, rangeText, valuePercentile, breakdownLines, passiveBreakdownLines, qualityRangeLines,
   handleMessage, handleReaction, handleUpdate,
 };

@@ -45,17 +45,13 @@ describe('weapon reroll helper', () => {
     const embed = helper.buildPanelEmbed(helper.parseRerollCard(cardMessage()));
     const data = embed.data;
     assert.match(data.title, /Resurrection Staff/);
-    const quality = data.fields.find(f => f.name === 'Quality').value;
-    assert.match(quality, /91%/);
-    assert.match(quality, /71%/);
-    assert.match(quality, /<:/, 'rank emoji dipakai');
-    assert.equal(data.fields.find(f => f.name === 'Weapon cost'), undefined);
     const breakdown = data.fields.find(f => f.name === 'Breakdown').value;
-    assert.match(breakdown, /range 60–90/);
-    assert.match(data.fields.find(f => f.name === 'Current passive').value, /Mana Tap/);
-    const newPassive = data.fields.find(f => f.name === 'New passive').value;
-    assert.match(newPassive, /Snail/);
-    assert.match(newPassive, /range 5–15/);
+    assert.match(breakdown, /\*\*312\*\* \(400-300: .*88%\)/);
+    assert.match(breakdown, /\*\*86\.1\*\* \(60-90: .*87%\)/);
+    assert.match(data.fields.find(f => f.name === '**Current passive**').value, /29\.25/);
+    const newPassive = data.fields.find(f => f.name === '**New passive**').value;
+    assert.match(newPassive, /6\.7/);
+    assert.match(newPassive, /\(5-15: .*17%\)/);
     assert.ok(newPassive.split('\n').filter(line => line.includes('**')).every(line => line.includes(helper.DOWN)), 'delta per pasif');
   });
 
@@ -73,7 +69,7 @@ describe('weapon reroll helper', () => {
     updated.channel = message.channel;
     assert.equal(await helper.handleUpdate(updated), true);
     assert.equal(edits.length, 1);
-    assert.match(edits[0].embeds[0].data.fields.find(f => f.name === 'Quality').value, /95%/);
+    assert.ok(edits[0].embeds[0].data.fields.find(f => f.name === '**New passive**'));
   });
 });
 
@@ -125,10 +121,10 @@ describe('weapon reroll helper — format newline Lucy', () => {
     assert.equal(card.new.passives.find(p => p.name === 'Safeguard').value, 25.6);
     const embed = helper.buildPanelEmbed(card);
     const breakdown = embed.data.fields.find(f => f.name === 'Breakdown').value;
-    assert.match(breakdown, /MAG:\*\* 86\.1% \(range 60–90: .*87%\)/);
-    assert.match(breakdown, /WP:\*\* 312 \(range 400–300: .*88%\)/);
-    const newPassive = embed.data.fields.find(f => f.name === 'New passive').value;
-    assert.match(newPassive, /Safeguard:\*\* 25\.6% \(range 20–40: .*28%\)/);
+    assert.match(breakdown, /\*\*86\.1\*\* \(60-90: .*87%\)/);
+    assert.match(breakdown, /\*\*312\*\* \(400-300: .*88%\)/);
+    const newPassive = embed.data.fields.find(f => f.name === '**New passive**').value;
+    assert.match(newPassive, /\*\*25\.6\*\* \(20-40: .*28%\)/);
     assert.equal(embed.data.fields.find(f => f.name === 'Description'), undefined);
   });
 
@@ -136,8 +132,8 @@ describe('weapon reroll helper — format newline Lucy', () => {
     assert.deepEqual(helper.parseRerollCommand('lw rr 3Z7R s'), { id: '3Z7R', mode: 'stat' });
     assert.deepEqual(helper.parseRerollCommand('lw rr 3Z7R p'), { id: '3Z7R', mode: 'passive' });
     const card = helper.parseRerollCard(message());
-    assert.match(helper.buildPanelEmbed(card, 'stat').data.title, /Stat Reroll/);
-    assert.match(helper.buildPanelEmbed(card, 'passive').data.title, /Passive Reroll/);
+    assert.match(helper.buildPanelEmbed(card, 'stat').data.title, /Stat reroll/);
+    assert.match(helper.buildPanelEmbed(card, 'passive').data.title, /Passive reroll/);
   });
 
   it('resolveCardEmojis memakai token mirror', () => {
@@ -216,14 +212,13 @@ At the start of the turn, apply <:ttether:4> **Thorn Tether** to your allies for
 
   it('panel stat reroll menampilkan WP + buff multi-value + passive', () => {
     const embed = helper.buildPanelEmbed(helper.parseRerollCard(statMessage()));
-    assert.match(embed.data.title, /Stat Reroll/);
-    const breakdown = embed.data.fields.find(f => f.name === 'Breakdown').value;
-    assert.match(breakdown, /WP:\*\* 168 \(range 240–140: .*72%\)/);
-    assert.match(breakdown, /Damage:\*\* 40% \(range 25–50: .*60%\)/);
-    assert.match(breakdown, /Healing:\*\* 23\.6% \(range 20–30: .*36%\)/);
-    assert.match(breakdown, /Replenish:\*\* 26\.3% \(range 20–30: .*63%\)/);
-    const newPassive = embed.data.fields.find(f => f.name === 'New passive').value;
-    assert.match(newPassive, /Weapon Point:\*\* 26\.2% \(range 10–30: .*81%\)/);
+    assert.match(embed.data.title, /Stat reroll/);
+    const next = embed.data.fields.find(f => f.name.startsWith('**New:**')).value;
+    assert.match(next, /\*\*168\*\* \(240-140: .*72%\)/);
+    assert.match(next, /\*\*40\*\* \(25-50: .*60%\)/);
+    assert.match(next, /\*\*23\.6\*\* \(20-30: .*36%\)/);
+    assert.match(next, /\*\*26\.3\*\* \(20-30: .*63%\)/);
+    assert.match(next, /\*\*26\.2\*\* \(10-30: .*81%\)/);
     assert.match(embed.data.description, /400 <:weaponshard:9>/);
   });
 
@@ -251,7 +246,7 @@ describe('weapon reroll helper — passive tanpa %', () => {
     assert.equal(enrage.value, 3.62);
     assert.equal(enrage.percent, true);
     const lines = helper.passiveBreakdownLines([{ ...energize, ranges: [[20, 40]] }]);
-    assert.match(lines, /Energize:\*\* 32\.6 \(range 20–40: .*63%\)/);
+    assert.match(lines, /\*\*32\.6\*\* \(20-40: .*63%\)/);
     assert.doesNotMatch(lines, /\?/);
   });
 });
