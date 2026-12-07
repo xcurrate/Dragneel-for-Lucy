@@ -3,8 +3,7 @@
 ## Git / Push policy (mulai 2026-12-06)
 - Identitas commit (per repo): `xcurrate <194347290+xcurrate@users.noreply.github.com>` (author & committer).
 - Jangan menambahkan trailer `Co-authored-by` atau trailer apa pun di pesan commit.
-- Push langsung ke `main` repo **`xcurrate/Lucy-boss-tracker`** (= `xcurrate/Dragneel-for-Lucy`, redirect), tanpa PR, kecuali diminta lain.
-- `origin` (`kagonn/Dragneel`) hanya jika token punya akses; token saat ini tidak bisa push ke sana.
+- Push langsung ke `main` (`origin` = `xcurrate/Dragneel-for-Lucy`), tanpa PR, kecuali diminta lain.
 - Verifikasi setelah commit: `git log -1 --format='%an <%ae> | %cn <%ce>%n%b'` (harus xcurrate, tanpa trailer).
 - Remote/branch lama (`lucy`, `lucyboss`, `feature/boss-reward-notifications`) tidak dipakai lagi kecuali diminta.
 - Token push: env `GITHUB_PERSONAL_ACCESS_TOKEN2` (jangan tulis token di file/config).
