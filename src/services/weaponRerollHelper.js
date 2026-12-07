@@ -340,12 +340,11 @@ function qualityRangeLines(block) {
   const mean = values => (values.length ? values.reduce((a, b) => a + b, 0) / values.length : 0);
   const passiveFloor = passiveValues.length ? Math.min(...passiveValues) : 0;
   const withoutCritMin = mean([...weaponValues, ...passiveValues.map(() => passiveFloor)]);
-  const withoutCritMax = Number(block.quality) || calc.average || 0;
   const pct = value => Math.round(Number(value) * 10) / 10;
   const rank = value => battleEmoji.rankEmoji(value);
   return [
-    `Tanpa crit/sac: Min: **${rank(withoutCritMin)} ${pct(withoutCritMin)}%** ⁞ Max: **${rank(withoutCritMax)} ${pct(withoutCritMax)}%**`,
-    `Crit/Sacrifice: Min: **${rank(calc.passiveMin)} ${pct(calc.passiveMin)}%** ⁞ Max: **${rank(calc.maxQuality)} ${pct(calc.maxQuality)}%**`,
+    `Tanpa crit/sac: Min: **${rank(withoutCritMin)} ${pct(withoutCritMin)}%** ⁞ Max: **${rank(100)} 100%**`,
+    `Crit/Sacrifice: Min: **${rank(calc.passiveMin)} ${pct(calc.passiveMin)}%** ⁞ Max: **${rank(100)} 100%**`,
   ].join('\n');
 }
 
