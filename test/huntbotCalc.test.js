@@ -150,6 +150,7 @@ describe('simulasi huntbot', () => {
     ],
     autohunt: { animals: 1.875, essence: 57.4, xp: 10, lucent: 110.4 },
   };
+  const parsedBig = { ...parsed, autohunt: { animals: 3096, essence: 64500, xp: 90300, lucent: 15480 } };
 
   it('mengikuti model Lucy (hunts & rank)', () => {
     const sim = calc.simulate(parsed);
@@ -174,7 +175,7 @@ describe('simulasi huntbot', () => {
   });
 
   it('embed simulasi berisi author/footer/earnings', async () => {
-    const embed = await calc.buildSimulationEmbed(calc.simulate(parsed), 'U');
+    const embed = await calc.buildSimulationEmbed(calc.simulate(parsedBig), 'U');
     assert.match(embed.data.author.name, /U found/);
     assert.match(embed.data.footer.text, /No patreon/);
     assert.equal(embed.data.fields[0].name, 'Earnings');
@@ -198,7 +199,7 @@ describe('simulasi huntbot', () => {
   });
 
   it('rank u-m memakai emoji unicode, c memakai emoji kustom', async () => {
-    const embed = await calc.buildSimulationEmbed(calc.simulate(parsed), 'U');
+    const embed = await calc.buildSimulationEmbed(calc.simulate(parsedBig), 'U');
     assert.match(embed.data.description, /:snail:/);
     assert.match(embed.data.description, /baby.?chick/i);
   });

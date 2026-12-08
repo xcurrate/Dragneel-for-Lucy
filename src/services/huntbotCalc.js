@@ -138,11 +138,13 @@ async function buildSimulationEmbed(sim, name) {
     const emojiMap = await animalDex.mirrorEmojiTokens(resolved.map(animalDex.animalEmoji).filter(Boolean));
     const labels = new Map();
     for (const animal of resolved) {
-      const emoji = animalDex.applyEmojiMap(animalDex.animalEmoji(animal), emojiMap)
-        || String(animal.name).replace(/:(.*?):/g, (m, inner) => ':' + inner.replace(/ /g, '_') + ':');
+      const raw = animalDex.applyEmojiMap(animalDex.animalEmoji(animal), emojiMap);
+      const nameEmoji = String(animal.name).match(/:[^:]+:/)?.[0];
+      const emoji = raw || (nameEmoji ? nameEmoji.replace(/ /g, '_') : `:${String(animal.key).replace(/ /g, '_')}:`);
       if (!labels.has(emoji)) labels.set(emoji, emoji);
     }
     const perAnimal = Math.round(total / labels.size);
+    if (perAnimal <= 0) continue;
     const list = [...labels.values()].map(emoji => `${emoji} **${formatNumber(perAnimal)}**`).join(' · ');
     lines.push(`${battleEmoji.rankEmoji(rank.threshold)} **|** ${list}`);
   }
