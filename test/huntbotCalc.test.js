@@ -45,7 +45,7 @@ describe('huntbot message parsing', () => {
     assert.deepEqual(parsed.traits.map(t => t.level), [215, 124, 5, 200, 200, 86]);
     assert.deepEqual(parsed.traits.map(t => t.currentXp), [0, 3017, 0, 0, 0, 755626]);
     assert.equal(parsed.ownedEssence, 492463);
-    assert.deepEqual(parsed.autohunt, { animals: 3096, essence: 64500, xp: 90300, lucent: 15480 });
+    assert.deepEqual(parsed.autohunt, { animals: 3.096, essence: 64.5, xp: 90.3, lucent: 15.48 });
     assert.equal(parsed.gainPerHour, 5000);
   });
 
@@ -179,6 +179,38 @@ describe('simulasi huntbot', () => {
     assert.match(embed.data.footer.text, /No patreon/);
     assert.equal(embed.data.fields[0].name, 'Earnings');
     assert.match(embed.data.description, /<:csnail:/);
+  });
+
+  it('autohunt dibaca desimal (1,875 -> 1.875)', () => {
+    const cardText = [
+      'Lvl 215 [MAX] Efficiency',
+      'Lvl 123 [MAX] Duration',
+      'Lvl 5 [MAX] Cost',
+      'Lvl 78 [MAX] Gain',
+      'Lvl 114 [MAX] Experience',
+      'Lvl 0 [0/50] Radar',
+      'Max Autohunt 1,875 hewan 57,4 essence 3,2 xp 110,4 lucent',
+    ].join('\n');
+    const parsed = calc.parseHuntBotMessage({ author: { id: calc.LUCY_BOT_ID }, components: [{ type: 10, content: cardText }] });
+    assert.equal(parsed.autohunt.animals, 1.875);
+    assert.equal(parsed.autohunt.essence, 57.4);
+    assert.equal(parsed.autohunt.lucent, 110.4);
+  });
+
+  it('rank u-m memakai emoji unicode, c memakai emoji kustom', () => {
+    const embed = calc.buildSimulationEmbed(calc.simulate(parsed), 'U');
+    assert.match(embed.data.description, /<:csnail:/);
+    assert.match(embed.data.description, /:cow2:/);
+  });
+
+  it('simulasi mengedit pesan (update), bukan reply', async () => {
+    const updates = [];
+    calc.sessions.set('x', { parsed });
+    const i = { customId: 'hbcalc:sim:x', member: { displayName: 'U' }, user: { username: 'U' }, update: async p => updates.push(p), reply: async p => updates.push(p) };
+    await calc.handleButton(i);
+    assert.equal(updates.length, 1);
+    assert.ok(updates[0].embeds);
+    calc.sessions.delete('x');
   });
 
   it('isButton mendeteksi tombol simulasi', () => {

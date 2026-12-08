@@ -97,9 +97,12 @@ function simulate(parsed, { cpatreon = false } = {}) {
     byRank, auto,
   };
 }
+const UNICODE_RANKS = new Set(['uncommon', 'rare', 'epic', 'mythic']);
 function petEmoji(rankKey, animalKey) {
+  if (!animalKey) return '';
+  if (UNICODE_RANKS.has(rankKey)) return `:${animalKey}:`;
   const prefix = RANK_PREFIX[rankKey];
-  if (!prefix || !animalKey) return '';
+  if (!prefix) return '';
   try {
     const row = animalDexStorage.getDb().prepare('SELECT app_token FROM emoji_map WHERE app_token LIKE ? LIMIT 1').get(`<:${prefix}${animalKey}:%`);
     return row?.app_token || '';
@@ -152,7 +155,7 @@ async function handleButton(i) {
     }
     const sim = simulate(session.parsed, { cpatreon: flag === 'cpatreon' });
     const name = i.member?.displayName || i.user?.username;
-    await i.reply({ embeds: [buildSimulationEmbed(sim, name)], components: buildSimButtons(sessionId) }).catch(() => {});
+    await i.update({ embeds: [buildSimulationEmbed(sim, name)], components: buildSimButtons(sessionId) }).catch(() => {});
   } catch (error) {
     console.error('[HuntBotCalc] button:', error);
   }
@@ -161,6 +164,13 @@ async function handleButton(i) {
 function numberFrom(value) {
   if (value == null) return null;
   const n = Number(String(value).replace(/[.,]/g, '').replace(/[^\d-]/g, ''));
+  return Number.isFinite(n) ? n : null;
+}
+
+function decimalFrom(value) {
+  if (value == null) return null;
+  // Titik = pemisah ribuan (3.096 -> 3096); koma = desimal (1,875 -> 1.875).
+  const n = Number(String(value).replace(/[^\d.,-]/g, '').replace(/\./g, '').replace(',', '.'));
   return Number.isFinite(n) ? n : null;
 }
 
@@ -252,10 +262,10 @@ function parseHuntBotMessage(message) {
 
   const autoMatch = text.match(/Max\s+Autohunt[^\n]*?([\d,.]+)\s*hewan[^\n]*?([\d,.]+)\s*essence[^\n]*?([\d,.]+)\s*xp[^\n]*?([\d,.]+)\s*lucent/i);
   const autohunt = autoMatch ? {
-    animals: numberFrom(autoMatch[1]),
-    essence: numberFrom(autoMatch[2]),
-    xp: numberFrom(autoMatch[3]),
-    lucent: numberFrom(autoMatch[4]),
+    animals: decimalFrom(autoMatch[1]),
+    essence: decimalFrom(autoMatch[2]),
+    xp: decimalFrom(autoMatch[3]),
+    lucent: decimalFrom(autoMatch[4]),
   } : null;
 
   const gainMatch = text.match(/Gain[^\n`]*`?([\d,.]+)\s*essence\s*\/\s*H/i);
