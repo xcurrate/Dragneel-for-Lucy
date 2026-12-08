@@ -85,7 +85,8 @@ function simulate(parsed, { cpatreon = false, random = false } = {}) {
   const baseTotal = random
     ? Math.max(0, Math.round(expected + (Math.random() * 2 - 1) * Math.sqrt(expected) * 2))
     : Math.round(expected);
-  const cpatreonCount = cpatreon ? Math.max(1, Math.round(baseTotal * CPATREON_RATE)) : 0;
+  const cpatreonExpected = baseTotal * CPATREON_RATE;
+  const cpatreonCount = cpatreon && Math.random() < (1 - Math.exp(-cpatreonExpected)) ? 1 : 0;
   const total = baseTotal + cpatreonCount;
   const byRank = {};
   let allocated = 0;

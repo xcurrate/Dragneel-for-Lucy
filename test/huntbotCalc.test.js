@@ -167,11 +167,25 @@ describe('simulasi huntbot', () => {
     assert.equal(sim.cowoncy, 110);
   });
 
-  it('cpatreon menambah pet 0,01%', () => {
-    const sim = calc.simulate(parsed, { cpatreon: true });
-    assert.equal(sim.efficiency, 240);
-    assert.equal(sim.cpatreonCount, 1);
-    assert.equal(sim.total, 3);
+  it('cpatreon menambah pet 0,01% (chance)', () => {
+    const originalRandom = Math.random;
+    Math.random = () => 0;
+    try {
+      const sim = calc.simulate(parsed, { cpatreon: true });
+      assert.equal(sim.efficiency, 240);
+      assert.equal(sim.cpatreonCount, 1);
+      assert.equal(sim.total, 3);
+    } finally {
+      Math.random = originalRandom;
+    }
+    Math.random = () => 0.99;
+    try {
+      const sim = calc.simulate(parsed, { cpatreon: true });
+      assert.equal(sim.cpatreonCount, 0);
+      assert.equal(sim.total, 2);
+    } finally {
+      Math.random = originalRandom;
+    }
   });
 
   it('embed simulasi berisi author/footer/earnings', async () => {
