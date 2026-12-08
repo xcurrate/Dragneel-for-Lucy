@@ -136,6 +136,42 @@ function parseDexInput(content, prefix) {
   return { args: parts.slice(1) };
 }
 
+function isCompactDexArgs(args) {
+  return (args || []).some(arg => /^--?c(?:ompact)?$/i.test(String(arg)));
+}
+
+async function referencedMessage(message) {
+  if (message?.reference?.resolved) return message.reference.resolved;
+  const id = message?.reference?.messageId;
+  const fetch = message?.channel?.messages?.fetch;
+  if (!id || typeof fetch !== 'function') return null;
+  return fetch.call(message.channel.messages, id).catch(() => null);
+}
+
+function referencedDexText(message) {
+  if (!message) return '';
+  const parts = [];
+  if (typeof message.content === 'string') parts.push(message.content);
+  for (const embed of message.embeds || []) {
+    for (const value of [embed.title, embed.description, embed.footer?.text]) {
+      if (typeof value === 'string') parts.push(value);
+    }
+    for (const field of embed.fields || []) {
+      for (const value of [field.name, field.value]) {
+        if (typeof value === 'string') parts.push(value);
+      }
+    }
+  }
+  const walk = node => {
+    if (!node || typeof node !== 'object') return;
+    if (Array.isArray(node)) { node.forEach(walk); return; }
+    if (typeof node.content === 'string') parts.push(node.content);
+    for (const key of ['components', 'accessory', 'items']) walk(node[key]);
+  };
+  walk(message.components);
+  return [...new Set(parts.filter(Boolean))].join('\n');
+}
+
 // Perintah chart hewan: `<prefix> pet chart <hewan...> -<stat> -<levelAwal>-<levelAkhir>`.
 function parsePetInput(content, prefix) {
   const matched = matchPrefix(content, prefix);
@@ -182,7 +218,13 @@ async function handlePrefixCommand(message, tracker, deps = {}) {
 
   const dex = parseDexInput(message.content, prefix);
   if (dex) {
-    const payload = await buildDexResponse(dex.args, { prefix });
+    let dexInput = dex.args;
+    if (isCompactDexArgs(dex.args) && message.reference?.messageId) {
+      const reply = await referencedMessage(message);
+      const replyText = referencedDexText(reply);
+      if (replyText) dexInput = [...dex.args, replyText];
+    }
+    const payload = await buildDexResponse(dexInput, { prefix });
     // Tabel ringkas yang panjang datang sebagai beberapa pesan; kirim berurutan
     // supaya semua hewan tampil, bukan terpotong di pesan pertama.
     if (payload.messages) {

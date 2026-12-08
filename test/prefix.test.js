@@ -154,6 +154,29 @@ describe('prefix command handler', () => {
     assert.strictEqual(deps.calls.length, 0);
   });
 
+  it('uses a replied zoo message for compact dex mode', async () => {
+    const { handlePrefixCommand } = require('../src/commands/prefix');
+    const dexStore = require('../src/utils/animalDexStorage');
+    const base = {
+      nickname: null, rank: 'common', quantity: null, alias: null, points: null,
+      sell: null, sacrifice: null, stats: { hp: 1, attack: 2 }, role: null,
+      weapons: null, rarity: 'common', capturedTotal: null, imageUrl: null,
+      statTokens: null, emojiName: null
+    };
+    dexStore.upsertAnimal({ ...base, nameKey: 'lawliet', name: 'lawliet' });
+    dexStore.upsertAnimal({ ...base, nameKey: 'buaya', name: 'buaya' });
+    const deps = makeDeps();
+    const message = makeMessage('d dex -c');
+    message.reference = { messageId: 'zoo-message' };
+    message.channel = { messages: { fetch: async () => ({ content: 'Zoo: <:lawliet:1> <:buaya:2>' }) } };
+
+    await handlePrefixCommand(message, null, deps);
+
+    assert.strictEqual(deps.calls.length, 1);
+    assert.match(deps.calls[0].embeds[0].data.description, /lawliet/);
+    assert.match(deps.calls[0].embeds[0].data.description, /buaya/);
+  });
+
   it('responds to ping with latency info', async () => {
     const { handlePrefixCommand } = require('../src/commands/prefix');
     const deps = makeDeps();
