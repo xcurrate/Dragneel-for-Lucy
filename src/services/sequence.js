@@ -3,12 +3,21 @@
 // Solo: naik level (urutan makin panjang); salah/timeout selesai.
 // Race: semua pemain di channel; siapa cepat mengulang benar dapat poin;
 // pertama mencapai RACE_TARGET menang.
-const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, MessageFlags } = require('discord.js');
+const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBuilder, MessageFlags, PermissionFlagsBits, SeparatorBuilder, TextDisplayBuilder } = require('discord.js');
 const { commandHelpEmbed } = require('../ui/commandHelp');
 const { getGuildSettings, DEFAULT_PREFIX, matchPrefix } = require('../utils/storage');
 const scores = require('../utils/sequenceStorage');
 
-const ITEMS = ['🍎', '🍌', '🍇', '🍉', '🍓', '🍒', '🍑', '🥝', '🐶', '🐱'];
+const DIGITS = ['0️⃣', '1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣'];
+const FRUITS = ['🍎', '🍌', '🍇', '🍉', '🍓', '🍒', '🍑', '🥝', '🍍', '🥥'];
+const ANIMALS = ['🐶', '🐱', '🐼', '🦊', '🐸', '🐵', '🐷', '🐰', '🐯', '🦁'];
+function itemsForLevel(level) {
+  const value = Number(level) || 1;
+  if (value <= 3) return DIGITS;
+  if (value <= 6) return FRUITS;
+  if (value <= 9) return ANIMALS;
+  return [...FRUITS, ...ANIMALS];
+}
 const BUTTON_PREFIX = 'seq';
 const START_LENGTH = 3;
 const MAX_LENGTH = 20;
@@ -31,12 +40,13 @@ function newId() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 }
 function sequenceForLevel(level) {
+  const items = itemsForLevel(level);
   const length = Math.min(MAX_LENGTH, START_LENGTH + Math.max(0, Number(level) - 1));
-  return Array.from({ length }, () => Math.floor(Math.random() * ITEMS.length));
+  return Array.from({ length }, () => Math.floor(Math.random() * items.length));
 }
-function itemEmoji(index) { return ITEMS[index] || '❓'; }
-function sequenceText(sequence) { return sequence.map(itemEmoji).join(' '); }
-function progressText(session) { return session.input.map(itemEmoji).join(' ') || '—'; }
+function itemEmoji(items, index) { return items?.[index] || '❓'; }
+function sequenceText(sequence, items) { return sequence.map(index => itemEmoji(items, index)).join(' '); }
+function progressText(session) { return session.input.map(index => itemEmoji(session.items, index)).join(' ') || '—'; }
 function isAdmin(message) {
   return Boolean(message.member?.permissions?.has?.(PermissionFlagsBits.ManageGuild));
 }
@@ -52,16 +62,16 @@ function addTimer(session, timer) {
 
 function buildPayload(session, { reveal = false, note = null } = {}) {
   const lines = [];
+  lines.push(`## 🧠 Memory Sequence — Level ${session.level}`);
   if (session.phase === 'memorize') {
-    lines.push(`Hafalkan urutan (**Level ${session.level}**):`);
-    lines.push(sequenceText(session.sequence));
-    lines.push('', 'Objek disembunyikan sebentar lagi…');
+    lines.push('**Hafalkan urutan:**');
+    lines.push(sequenceText(session.sequence, session.items));
+    lines.push('', '-# Objek disembunyikan sebentar lagi…');
   } else if (session.phase === 'answer') {
-    lines.push(`Ulangi urutan (**Level ${session.level}**):`);
-    lines.push(progressText(session));
-    lines.push('', 'Tekan tombol sesuai urutan.');
+    lines.push(`**Ulangi urutan:** ${progressText(session)}`);
+    lines.push('', '-# Tekan tombol sesuai urutan.');
   } else {
-    lines.push(reveal ? `Urutan yang benar: ${sequenceText(session.sequence)}` : 'Sesi selesai.');
+    lines.push(reveal ? `**Urutan yang benar:** ${sequenceText(session.sequence, session.items)}` : 'Sesi selesai.');
   }
   if (note) lines.push('', note);
   if (session.mode === 'race' && session.players) {
@@ -69,31 +79,28 @@ function buildPayload(session, { reveal = false, note = null } = {}) {
       .sort((a, b) => b.points - a.points)
       .map(player => `**${player.points}** — ${player.name}`)
       .join('\n');
-    if (standings) lines.push('', '**Poin race:**', standings);
+    if (standings) lines.push('', '### Poin race', standings);
   }
-  const embed = new EmbedBuilder()
-    .setTitle(session.mode === 'race' ? '🧠 Memory Sequence — Race' : '🧠 Memory Sequence')
-    .setColor(session.phase === 'done' ? 0xED4245 : 0x5865F2)
-    .setDescription(lines.join('\n').slice(0, 4000));
-  if (session.mode === 'solo') {
-    embed.setFooter({ text: `Level ${session.level} • Solo` });
-  } else {
-    embed.setFooter({ text: `Level ${session.level} • Race • target ${RACE_TARGET} poin` });
-  }
-  const rows = [];
-  for (let rowIndex = 0; rowIndex < 2; rowIndex++) {
+  lines.push('', `-# ${session.mode === 'race' ? `Race • target ${RACE_TARGET} poin` : 'Solo'} • Level ${session.level}`);
+
+  const container = new ContainerBuilder().setAccentColor(session.phase === 'done' ? 0xED4245 : 0x5865F2);
+  container.addTextDisplayComponents(new TextDisplayBuilder().setContent(lines.join('\n').slice(0, 4000)));
+  container.addSeparatorComponents(new SeparatorBuilder().setDivider(true).setSpacing(1));
+  const rowCount = Math.ceil(session.items.length / 5);
+  for (let rowIndex = 0; rowIndex < rowCount; rowIndex++) {
     const row = new ActionRowBuilder();
     for (let col = 0; col < 5; col++) {
       const index = rowIndex * 5 + col;
+      if (index >= session.items.length) break;
       row.addComponents(new ButtonBuilder()
         .setCustomId(`${BUTTON_PREFIX}:${session.id}:${index}`)
-        .setEmoji(ITEMS[index])
+        .setEmoji(session.items[index])
         .setStyle(ButtonStyle.Secondary)
         .setDisabled(session.phase !== 'answer'));
     }
-    rows.push(row);
+    container.addActionRowComponents(row);
   }
-  return { embeds: [embed], components: rows };
+  return { components: [container], flags: MessageFlags.IsComponentsV2 };
 }
 
 function scheduleMemorize(session) {
@@ -121,7 +128,7 @@ async function startSolo(message) {
   const session = {
     id: newId(), mode: 'solo', guildId: message.guildId, channelId: message.channelId,
     userId: message.author.id, name: message.member?.displayName || message.author.username,
-    level: 1, sequence: sequenceForLevel(1), input: [], phase: 'memorize', message: null, timers: [],
+    level: 1, items: itemsForLevel(1), sequence: sequenceForLevel(1), input: [], phase: 'memorize', message: null, timers: [],
   };
   sessions.set(key, session);
   session.message = await message.reply(buildPayload(session)).catch(() => null);
@@ -171,6 +178,7 @@ async function handleSoloButton(i, session, index) {
     await i.update(buildPayload(session, { reveal: true, note: `🏆 Level **${MAX_LEVEL}** selesai!` })).catch(() => {});
     return;
   }
+  session.items = itemsForLevel(session.level);
   session.sequence = sequenceForLevel(session.level);
   session.input = [];
   session.phase = 'memorize';
@@ -186,7 +194,7 @@ async function startRace(message) {
   }
   const session = {
     id: newId(), mode: 'race', guildId: message.guildId, channelId: message.channelId,
-    ownerId: message.author.id, level: 1, sequence: sequenceForLevel(1), input: [],
+    ownerId: message.author.id, level: 1, items: itemsForLevel(1), sequence: sequenceForLevel(1), input: [],
     phase: 'memorize', players: new Map(), message: null, timers: [],
   };
   sessions.set(key, session);
@@ -200,6 +208,7 @@ async function nextRaceRound(session, reason) {
   if (session.phase === 'done') return;
   clearTimers(session);
   session.level += 1;
+  session.items = itemsForLevel(session.level);
   session.sequence = sequenceForLevel(session.level);
   session.phase = 'memorize';
   for (const player of session.players.values()) player.progress = 0;
@@ -246,6 +255,7 @@ async function handleRaceButton(i, session, index) {
     return;
   }
   session.level += 1;
+  session.items = itemsForLevel(session.level);
   session.sequence = sequenceForLevel(session.level);
   session.phase = 'memorize';
   await i.update(buildPayload(session, { note: `✅ **${player.name}** +1 poin!` })).catch(() => {});
@@ -265,7 +275,7 @@ async function handleButton(i) {
       return;
     }
     const index = Number(indexText);
-    if (!Number.isInteger(index) || index < 0 || index >= ITEMS.length) {
+    if (!Number.isInteger(index) || index < 0 || index >= session.items.length) {
       await i.deferUpdate().catch(() => {});
       return;
     }
@@ -349,14 +359,26 @@ async function handleCommand(message) {
   return true;
 }
 
+async function handleTypedSequence(message) {
+  const session = [...sessions.values()].find(item => item.guildId === message.guildId && item.channelId === message.channelId && item.phase !== 'done');
+  if (!session) return false;
+  const typed = String(message.content || '').replace(/\s+/g, ' ').trim();
+  const sequence = sequenceText(session.sequence, session.items);
+  if (!sequence || !typed.includes(sequence)) return false;
+  await message.delete?.().catch(() => {});
+  await message.reply?.({ content: '🚫 Jangan ketik urutannya — pakai tombol!', flags: MessageFlags.Ephemeral }).catch(() => {});
+  return true;
+}
+
 async function handleMessage(message) {
   if (!message.guildId || message.author?.bot || !message.content) return false;
-  return handleCommand(message);
+  if (await handleCommand(message)) return true;
+  return handleTypedSequence(message);
 }
 
 module.exports = {
-  handleMessage, handleButton, isSequenceButton, handleCommand,
-  sessions, sequenceForLevel, setTimers, buildPayload, helpSections, helpPayload,
-  ITEMS, BUTTON_PREFIX, START_LENGTH, MAX_LENGTH, MAX_LEVEL, RACE_TARGET,
+  handleMessage, handleButton, isSequenceButton, handleCommand, handleTypedSequence,
+  sessions, sequenceForLevel, itemsForLevel, setTimers, buildPayload, helpSections, helpPayload,
+  DIGITS, FRUITS, ANIMALS, BUTTON_PREFIX, START_LENGTH, MAX_LENGTH, MAX_LEVEL, RACE_TARGET,
   DEFAULT_MEMORIZE_MS, DEFAULT_ANSWER_MS,
 };

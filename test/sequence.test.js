@@ -3,6 +3,7 @@ const assert = require('node:assert/strict');
 const fs = require('node:fs');
 const os = require('node:os');
 const path = require('node:path');
+const { MessageFlags } = require('discord.js');
 
 const ROOT = path.join(__dirname, '..');
 let dir;
@@ -102,5 +103,56 @@ describe('memory sequence', () => {
     }
     assert.equal(session.players.get('u1').points, 1);
     assert.equal(session.level, 2);
+  });
+
+  it('itemsForLevel: angka -> buah -> hewan -> mix', () => {
+    assert.deepEqual(sequence.itemsForLevel(1), sequence.DIGITS);
+    assert.deepEqual(sequence.itemsForLevel(3), sequence.DIGITS);
+    assert.deepEqual(sequence.itemsForLevel(4), sequence.FRUITS);
+    assert.deepEqual(sequence.itemsForLevel(6), sequence.FRUITS);
+    assert.deepEqual(sequence.itemsForLevel(7), sequence.ANIMALS);
+    assert.deepEqual(sequence.itemsForLevel(9), sequence.ANIMALS);
+    assert.equal(sequence.itemsForLevel(10).length, sequence.FRUITS.length + sequence.ANIMALS.length);
+  });
+
+  it('naik ke level 4 memakai buah', async () => {
+    await sequence.handleMessage(message('d seq'));
+    const session = [...sequence.sessions.values()][0];
+    await waitMemorize();
+    session.level = 3;
+    session.items = sequence.itemsForLevel(3);
+    session.sequence = sequence.sequenceForLevel(3);
+    session.input = [];
+    session.phase = 'answer';
+    for (const index of [...session.sequence]) {
+      await sequence.handleButton(button(session, index));
+    }
+    assert.equal(session.level, 4);
+    assert.deepEqual(session.items, sequence.FRUITS);
+  });
+
+  it('payload memakai Components V2', () => {
+    const session = {
+      id: 'x', mode: 'solo', level: 1, items: sequence.DIGITS,
+      sequence: [0, 1, 2], input: [], phase: 'answer', players: null,
+    };
+    const payload = sequence.buildPayload(session);
+    assert.equal(payload.flags, MessageFlags.IsComponentsV2);
+    assert.equal(payload.components[0].toJSON().type, 17);
+  });
+
+  it('menghapus pesan yang mengetik urutan', async () => {
+    await sequence.handleMessage(message('d seq'));
+    const session = [...sequence.sessions.values()][0];
+    await waitMemorize();
+    const typedText = session.sequence.map(index => session.items[index]).join(' ');
+    let deleted = false;
+    let warned = false;
+    const typed = message(typedText, 'u1');
+    typed.delete = async () => { deleted = true; };
+    typed.reply = async () => { warned = true; };
+    assert.equal(await sequence.handleMessage(typed), true);
+    assert.equal(deleted, true);
+    assert.equal(warned, true);
   });
 });
