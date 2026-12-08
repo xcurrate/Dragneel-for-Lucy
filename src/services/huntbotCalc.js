@@ -79,7 +79,8 @@ function simulate(parsed, { cpatreon = false, random = false } = {}) {
   const radarLevel = levels.radar || 0;
   const radarPct = radarLevel * 0.00000004 * 100;
   const auto = parsed?.autohunt || { animals: 0, essence: 0, xp: 0, lucent: 0 };
-  const expected = hunts * (auto.animals || 0) * (1 + radarPct / 100);
+  // Max Autohunt sudah total per autohunt.
+  const expected = (auto.animals || 0) * (1 + radarPct / 100);
   const baseTotal = random
     ? Math.max(0, Math.round(expected + (Math.random() * 2 - 1) * Math.sqrt(expected) * 2))
     : Math.round(expected);
@@ -94,9 +95,9 @@ function simulate(parsed, { cpatreon = false, random = false } = {}) {
   });
   return {
     total, baseTotal, cpatreonCount, hunts, efficiency, duration, radarLevel, radarPct, cpatreon,
-    essence: Math.round(hunts * (auto.essence || 0)),
-    cowoncy: Math.round(hunts * (auto.lucent || 0)),
-    xp: Math.round(hunts * (auto.xp || 0)),
+    essence: Math.round(auto.essence || 0),
+    cowoncy: Math.round(auto.lucent || 0),
+    xp: Math.round(auto.xp || 0),
     byRank, auto,
   };
 }
