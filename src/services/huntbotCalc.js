@@ -71,7 +71,7 @@ function pruneSessions() {
   const cutoff = Date.now() - 60 * 60 * 1000;
   for (const [id, session] of sessions) if ((session.at || 0) < cutoff) sessions.delete(id);
 }
-function simulate(parsed, { cpatreon = false } = {}) {
+function simulate(parsed, { cpatreon = false, random = false } = {}) {
   const levels = Object.fromEntries((parsed?.traits || []).map(trait => [trait.key, Number(trait.level) || 0]));
   const efficiency = 25 + 1 * (levels.efficiency || 0);
   const duration = 0.5 + 0.1 * (levels.duration || 0);
@@ -79,7 +79,10 @@ function simulate(parsed, { cpatreon = false } = {}) {
   const radarLevel = levels.radar || 0;
   const radarPct = radarLevel * 0.00000004 * 100;
   const auto = parsed?.autohunt || { animals: 0, essence: 0, xp: 0, lucent: 0 };
-  const baseTotal = Math.round(hunts * (auto.animals || 0) * (1 + radarPct / 100));
+  const expected = hunts * (auto.animals || 0) * (1 + radarPct / 100);
+  const baseTotal = random
+    ? Math.max(0, Math.round(expected + (Math.random() * 2 - 1) * Math.sqrt(expected) * 2))
+    : Math.round(expected);
   const cpatreonCount = cpatreon ? Math.max(1, Math.round(baseTotal * CPATREON_RATE)) : 0;
   const total = baseTotal + cpatreonCount;
   const byRank = {};
@@ -167,7 +170,7 @@ async function handleButton(i) {
       await i.reply({ content: 'Sesi simulasi kedaluwarsa. Jalankan `hbcalc` lagi.', flags: MessageFlags.Ephemeral }).catch(() => {});
       return;
     }
-    const sim = simulate(session.parsed, { cpatreon: flag === 'cpatreon' });
+    const sim = simulate(session.parsed, { cpatreon: flag === 'cpatreon', random: true });
     const name = i.member?.displayName || i.user?.username;
     await i.update({ embeds: [buildSimulationEmbed(sim, name)], components: buildSimButtons(sessionId) }).catch(() => {});
   } catch (error) {
