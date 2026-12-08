@@ -159,7 +159,7 @@ async function buildSimulationEmbed(sim, name) {
     .setColor(0x5865F2)
     .setAuthor({ name: `${name || 'Kamu'} found ${formatNumber(sim.total)} animals!` })
     .setDescription(lines.join('\n') || 'Tidak ada hewan.');
-  embed.addFields({ name: 'Earnings', value: `**Cowoncy:** \`${formatNumber(sim.cowoncy)}\`\n**Essence:** \`${formatNumber(sim.essence)}\``, inline: false });
+  embed.addFields({ name: 'Earnings', value: `**Lucent** <:8lucent:1564898436120059976>: \`${formatNumber(sim.cowoncy)}\`\n**Essence:** \`${formatNumber(sim.essence)}\``, inline: false });
   embed.setFooter({ text: `${sim.cpatreon ? 'Cpatreon aktif' : 'No patreon'} | Radar level ${sim.radarLevel} (${Math.round(sim.radarPct * 100) / 100}%)` });
   return embed;
 }
