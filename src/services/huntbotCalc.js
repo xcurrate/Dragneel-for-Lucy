@@ -1,6 +1,8 @@
 // Kalkulator HuntBot Lucy. Angka dibaca dari pesan Components V2 (`type: 10`)
 // atau embed biasa, bukan dari screenshot.
-const { EmbedBuilder } = require('discord.js');
+const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags } = require('discord.js');
+const battleEmoji = require('./battleEmoji');
+const animalRanks = require('../data/animalRanks.json');
 const { getGuildSettings, DEFAULT_PREFIX } = require('../utils/storage');
 
 const REACTION = '📊';
@@ -44,6 +46,99 @@ function traitTotal(trait) {
 }
 
 const MAX_ALL = TRAITS.reduce((sum, trait) => sum + traitTotal(trait), 0);
+
+// Simulasi huntbot: hasil mengikuti model Lucy (hunts = duration x efficiency,
+// hewan = hunts x Max Autohunt, rate rank dari referensi Lucy).
+const SIM_RANKS = [
+  { key: 'common', rate: 3415 / 5760, threshold: 0 },
+  { key: 'uncommon', rate: 1697 / 5760, threshold: 20 },
+  { key: 'rare', rate: 580 / 5760, threshold: 40 },
+  { key: 'epic', rate: 59 / 5760, threshold: 60 },
+  { key: 'mythic', rate: 6 / 5760, threshold: 80 },
+  { key: 'legendary', rate: 2 / 5760, threshold: 90 },
+  { key: 'fabled', rate: 1 / 5760, threshold: 100 },
+];
+const SIM_CPATREON_BONUS = 1; // +1 efficiency saat cpatreon aktif
+const sessions = new Map();
+
+function newId() {
+  return Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
+}
+function pruneSessions() {
+  const cutoff = Date.now() - 60 * 60 * 1000;
+  for (const [id, session] of sessions) if ((session.at || 0) < cutoff) sessions.delete(id);
+}
+function simulate(parsed, { cpatreon = false } = {}) {
+  const levels = Object.fromEntries((parsed?.traits || []).map(trait => [trait.key, Number(trait.level) || 0]));
+  const efficiency = 25 + 1 * (levels.efficiency || 0) + (cpatreon ? SIM_CPATREON_BONUS : 0);
+  const duration = 0.5 + 0.1 * (levels.duration || 0);
+  const hunts = duration * efficiency;
+  const radarLevel = levels.radar || 0;
+  const radarPct = radarLevel * 0.00000004 * 100;
+  const auto = parsed?.autohunt || { animals: 0, essence: 0, xp: 0, lucent: 0 };
+  const total = Math.round(hunts * (auto.animals || 0) * (1 + radarPct / 100));
+  const byRank = {};
+  let allocated = 0;
+  SIM_RANKS.forEach((rank, index) => {
+    const count = index === SIM_RANKS.length - 1 ? total - allocated : Math.round(total * rank.rate);
+    byRank[rank.key] = Math.max(0, count);
+    allocated += byRank[rank.key];
+  });
+  return {
+    total, hunts, efficiency, duration, radarLevel, radarPct, cpatreon,
+    essence: Math.round(hunts * (auto.essence || 0)),
+    cowoncy: Math.round(hunts * (auto.lucent || 0)),
+    xp: Math.round(hunts * (auto.xp || 0)),
+    byRank, auto,
+  };
+}
+function buildSimulationEmbed(sim, name) {
+  const lines = [];
+  for (const rank of SIM_RANKS) {
+    const total = sim.byRank[rank.key] || 0;
+    if (!total) continue;
+    const animals = animalRanks.animals.filter(animal => animal.rank === rank.key).slice(0, 5);
+    if (!animals.length) continue;
+    const perAnimal = Math.round(total / animals.length);
+    const list = animals.map(animal => `${animal.name} **${formatNumber(perAnimal)}**`).join(' · ');
+    lines.push(`${battleEmoji.rankEmoji(rank.threshold)} **|** ${list}`);
+  }
+  const embed = new EmbedBuilder()
+    .setColor(0x5865F2)
+    .setAuthor({ name: `${name || 'Kamu'} found ${formatNumber(sim.total)} animals!` })
+    .setDescription(lines.join('\n') || 'Tidak ada hewan.');
+  embed.addFields({ name: 'Earnings', value: `**Cowoncy:** \`${formatNumber(sim.cowoncy)}\`\n**Essence:** \`${formatNumber(sim.essence)}\``, inline: false });
+  embed.setFooter({ text: `${sim.cpatreon ? 'Cpatreon aktif' : 'No patreon'} | Radar level ${sim.radarLevel} (${Math.round(sim.radarPct * 100) / 100}%)` });
+  return embed;
+}
+function buildSimButtons(sessionId) {
+  return [new ActionRowBuilder().addComponents(
+    new ButtonBuilder().setCustomId(`hbcalc:sim:${sessionId}`).setLabel('Simulasi').setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder()
+      .setCustomId(`hbcalc:sim:${sessionId}:cpatreon`)
+      .setLabel('Simulasi')
+      .setEmoji({ id: '1579708081334653002', name: 'cpatreon', animated: true })
+      .setStyle(ButtonStyle.Secondary),
+  )];
+}
+function isButton(customId) {
+  return typeof customId === 'string' && customId.startsWith('hbcalc:sim:');
+}
+async function handleButton(i) {
+  try {
+    const [, , sessionId, flag] = String(i.customId).split(':');
+    const session = sessions.get(sessionId);
+    if (!session) {
+      await i.reply({ content: 'Sesi simulasi kedaluwarsa. Jalankan `hbcalc` lagi.', flags: MessageFlags.Ephemeral }).catch(() => {});
+      return;
+    }
+    const sim = simulate(session.parsed, { cpatreon: flag === 'cpatreon' });
+    const name = i.member?.displayName || i.user?.username;
+    await i.reply({ embeds: [buildSimulationEmbed(sim, name)], components: buildSimButtons(sessionId) }).catch(() => {});
+  } catch (error) {
+    console.error('[HuntBotCalc] button:', error);
+  }
+}
 
 function numberFrom(value) {
   if (value == null) return null;
@@ -420,9 +515,16 @@ function strictPayload(payload) {
   return { ...payload, allowedMentions: { parse: [], repliedUser: false } };
 }
 
-async function sendPages(target, embeds) {
+async function sendPages(target, embeds, session = null) {
   if (!embeds.length) return;
-  const first = strictPayload({ embeds: [embeds[0]] });
+  let sessionId = null;
+  if (session) {
+    sessionId = newId();
+    sessions.set(sessionId, { ...session, id: sessionId, at: Date.now() });
+    pruneSessions();
+  }
+  const components = sessionId ? buildSimButtons(sessionId) : [];
+  const first = strictPayload({ embeds: [embeds[0]], components });
   if (target?.reply) await target.reply(first);
   else if (target?.channel?.send) await target.channel.send(first);
   for (const embed of embeds.slice(1)) {
@@ -457,7 +559,7 @@ async function handleMessage(message) {
     return true;
   }
   const calc = calculate(parsed, options);
-  await sendPages(message, buildCalculationEmbeds(calc));
+  await sendPages(message, buildCalculationEmbeds(calc), { parsed, calc });
   return true;
 }
 
@@ -479,7 +581,7 @@ async function handleReaction(reaction, user) {
   const parsed = parseHuntBotMessage(message);
   if (!parsed) return false;
   const calc = calculate(parsed, {});
-  await sendPages(message, buildCalculationEmbeds(calc));
+  await sendPages(message, buildCalculationEmbeds(calc), { parsed, calc });
   return true;
 }
 
@@ -487,4 +589,5 @@ module.exports = {
   REACTION, LUCY_BOT_ID, TRAITS, MAX_ALL, cumulativeXp, parseHuntBotMessage,
   calculate, equivalents, buildCalculationEmbeds, helpEmbed, parseCommand, parseOptions,
   resolveSource, handleMessage, autoReact, handleReaction,
+  simulate, buildSimulationEmbed, isButton, handleButton, sessions, SIM_RANKS,
 };

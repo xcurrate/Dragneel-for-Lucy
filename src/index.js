@@ -245,6 +245,7 @@ client.on(Events.InteractionCreate, async i => {
     if (i.isButton() && lucyReminder.isLeaderboardNav(i.customId)) { await lucyReminder.handleLeaderboardNav(i); return; }
     if (i.isButton() && family100.isF100Nav(i.customId)) { await family100.handleNavigation(i); return; }
     if (i.isButton() && mathRace.isMathNav(i.customId)) { await mathRace.handleNavigation(i); return; }
+    if (i.isButton() && huntbotCalc.isButton(i.customId)) { await huntbotCalc.handleButton(i); return; }
     if (i.isButton() && sequence.isSequenceButton(i.customId)) { await sequence.handleButton(i); return; }
     if (i.isButton() && lucyReminder.isReminderNav(i.customId)) { await lucyReminder.handleComponent(i); return; }
     if (i.isButton() && reminders.isPanelNav(i.customId)) { await reminders.handleComponent(i); return; }

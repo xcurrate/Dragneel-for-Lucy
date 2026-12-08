@@ -137,3 +137,51 @@ describe('huntbot output and reactions', () => {
     assert.doesNotMatch(description, /Cowoncy/i);
   });
 });
+
+describe('simulasi huntbot', () => {
+  const parsed = {
+    traits: [
+      { key: 'efficiency', level: 215 },
+      { key: 'duration', level: 123 },
+      { key: 'cost', level: 5 },
+      { key: 'gain', level: 78 },
+      { key: 'exp', level: 114 },
+      { key: 'radar', level: 0 },
+    ],
+    autohunt: { animals: 1.875, essence: 57.4, xp: 10, lucent: 110.4 },
+  };
+
+  it('mengikuti model Lucy (hunts & rank)', () => {
+    const sim = calc.simulate(parsed);
+    assert.equal(sim.hunts, 3072);
+    assert.equal(sim.total, 5760);
+    assert.equal(sim.byRank.common, 3415);
+    assert.equal(sim.byRank.uncommon, 1697);
+    assert.equal(sim.byRank.rare, 580);
+    assert.equal(sim.byRank.epic, 59);
+    assert.equal(sim.byRank.mythic, 6);
+    assert.equal(sim.byRank.legendary, 2);
+    assert.equal(sim.byRank.fabled, 1);
+    assert.ok(Math.abs(sim.essence - 176250) < 200);
+    assert.ok(Math.abs(sim.cowoncy - 339056) < 200);
+  });
+
+  it('cpatreon menambah 1 efficiency', () => {
+    const sim = calc.simulate(parsed, { cpatreon: true });
+    assert.equal(sim.efficiency, 241);
+    assert.ok(sim.total > 5760);
+  });
+
+  it('embed simulasi berisi author/footer/earnings', () => {
+    const embed = calc.buildSimulationEmbed(calc.simulate(parsed), 'U');
+    assert.match(embed.data.author.name, /U found/);
+    assert.match(embed.data.footer.text, /No patreon/);
+    assert.equal(embed.data.fields[0].name, 'Earnings');
+  });
+
+  it('isButton mendeteksi tombol simulasi', () => {
+    assert.equal(calc.isButton('hbcalc:sim:x'), true);
+    assert.equal(calc.isButton('hbcalc:sim:x:cpatreon'), true);
+    assert.equal(calc.isButton('other'), false);
+  });
+});
