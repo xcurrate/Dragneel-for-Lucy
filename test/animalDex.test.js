@@ -277,21 +277,34 @@ describe('dex prefix command', () => {
     assert.strictEqual(compact.embeds.length, 1);
     const [header, row] = compact.embeds[0].data.description.split('\n');
     const gap = ' \u2001';
-    // Baris judul: emoji penanda + emoji statistik hp..mr (dikelompokkan 3 | 3) + total.
+    // Baris judul: emoji penanda + emoji statistik hp..mr (dikelompokkan 3 | 3) + senjata.
     assert.strictEqual(header,
       '🧬 | <:hp:1541928276165922906>' + gap + '<:att:1541928417069375498>' + gap +
       '<:pr:1541928475454079077> | <:wp:1523723591194120354>' + gap +
-      '<:mg:1523723618016563210>' + gap + '<:mr:1523723644243804281> | ∑');
-    // Baris data: emoji hewan + angka statistik + total stat, dipisah spasi em.
+      '<:mg:1523723618016563210>' + gap + '<:mr:1523723644243804281> | 🗡️');
+    // Baris data: emoji hewan + angka statistik + rekomendasi senjata.
     assert.strictEqual(row,
       '<a:lawliet:1557672128059539466> | `2`' + gap + '`0`' + gap + '`1` | `3`' + gap + '`14`' + gap +
-      '`2` | `22`');
+      '`2` | <:fstaff:1541870580272336971>');
     // Judul tidak memuat nama hewan maupun daftar query.
     assert.strictEqual(compact.embeds[0].data.title, '📖 Animal Dex (ringkas)');
     assert.strictEqual(long.embeds[0].data.description, compact.embeds[0].data.description);
     // Tanpa flag tetap kartu penuh (pakai field terpisah).
     assert.ok(full.embeds[0].data.fields.length > 3);
     assert.strictEqual(compact.embeds[0].data.fields, undefined);
+  });
+
+  it('recommends Cel Rune when protection and mr are at least 4', async () => {
+    const { captureMessage, buildDexResponse } = require('../src/services/animalDex');
+    captureMessage(makeMessage(card({
+      name: 'celrune-test',
+      emoji: 'celrune_test',
+      stats: '## <:hp:1541928276165922906> `10` <:att:1541928417069375498> `10` <:pr:1541928475454079077> `4`\n' +
+        '## <:wp:1523723591194120354> `0` <:mg:1523723618016563210> `0` <:mr:1523723644243804281> `4`'
+    })));
+
+    const res = await buildDexResponse('celrune-test -c');
+    assert.match(res.embeds[0].data.description, /<:celrune:1541866682371412182>/);
   });
 
   it('renders one compact row per result and ignores -c as a name', async () => {

@@ -487,8 +487,12 @@ async function ensureAnimalEmojis(animals) {
 // Penanda kolom pertama tabel (identitas hewan). Tiap baris memakai emoji
 // hewanya sendiri, jadi header cukup satu emoji, bukan kata "Animal".
 const TABLE_LABEL_ICON = '🧬';
-// Kolom total memakai lambang jumlah agar header bebas teks.
-const TABLE_TOTAL_ICON = '∑';
+// Kolom terakhir berisi rekomendasi senjata berdasarkan kombinasi stat.
+const TABLE_WEAPON_ICON = '🗡️';
+const WEAPON_EMOJIS = {
+  celrune: '<:celrune:1541866682371412182>',
+  fstaff: '<:fstaff:1541870580272336971>'
+};
 // Jarak antar sel: spasi biasa + spasi em (U+2001 EM QUAD). Spasi em jauh lebih
 // lebar dari spasi biasa sehingga angka code span tidak berdempetan. Spasi biasa
 // tetap disertakan sebagai jaring pengaman: seandainya klien memangkas karakter
@@ -526,6 +530,18 @@ function chunkTableRows(header, rows) {
   return messages.map(group => group.map(rowsInChunk => [header, ...rowsInChunk].join('\n')));
 }
 
+function recommendedWeapon(animal) {
+  const stats = animal?.stats || {};
+  const hp = Number(stats.hp);
+  const attack = Number(stats.attack);
+  const magic = Number(stats.magic);
+  const protection = Number(stats.protection);
+  const mr = Number(stats.mr);
+  if (protection >= 4 && mr >= 4) return WEAPON_EMOJIS.celrune;
+  if (magic >= 11 && hp >= 1 && hp <= 5 && attack >= 0 && attack <= 1) return WEAPON_EMOJIS.fstaff;
+  return '–';
+}
+
 // Tampilan ringkas: satu blok mirip tabel (tanpa tabel embed) — baris judul
 // berisi emoji statistik, baris data berisi emoji hewan + angka statistiknya.
 // Angka dibungkus code span agar lebar tiap digit sama, dan antar sel diberi
@@ -541,9 +557,9 @@ function formatCompactTable(animals, emojiMap) {
     const label = applyEmojiMap(animalEmoji(animal), emojiMap) || '**' + animal.name + '**';
     const cells = group => group.map(k => cell(animal.stats?.[k])).join(COLUMN_GAP);
     return label + ' | ' + cells(STAT_COLUMNS.slice(0, 3)) + ' | ' + cells(STAT_COLUMNS.slice(3)) +
-      ' | ' + cell(totalStats(animal));
+      ' | ' + recommendedWeapon(animal);
   });
-  const header = TABLE_LABEL_ICON + ' | ' + groups[0] + ' | ' + groups[1] + ' | ' + TABLE_TOTAL_ICON;
+  const header = TABLE_LABEL_ICON + ' | ' + groups[0] + ' | ' + groups[1] + ' | ' + TABLE_WEAPON_ICON;
   if (!rows.length) {
     return [[new EmbedBuilder().setColor(0x9B59B6)
       .setTitle('📖 Animal Dex (ringkas)')
