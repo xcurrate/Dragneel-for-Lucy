@@ -5,6 +5,7 @@ const battleEmoji = require('./battleEmoji');
 const animalRanks = require('../data/animalRanks.json');
 const animalDexStorage = require('../utils/animalDexStorage');
 const animalDex = require('./animalDex');
+const petRanks = require('../utils/petRanks');
 const { getGuildSettings, DEFAULT_PREFIX } = require('../utils/storage');
 
 const REACTION = '📊';
@@ -59,10 +60,10 @@ const SIM_RANKS = [
   { key: 'mythic', rate: 6 / 5760, threshold: 90 },
   { key: 'legendary', rate: 2 / 5760, threshold: 95 },
   { key: 'fabled', rate: 1 / 100000, threshold: 100 },
-  { key: 'patreon', rate: 0.005, emoji: '💖' },
-  { key: 'special', rate: 0.0005, emoji: '✨' },
-  { key: 'hidden', rate: 0.000001, emoji: '🕳️' },
-  { key: 'bot', rate: 0, emoji: '🤖' },
+  { key: 'patreon', rate: 0.005 },
+  { key: 'special', rate: 0.0005 },
+  { key: 'hidden', rate: 0.000001 },
+  { key: 'bot', rate: 0 },
 ];
 const CPATREON_RATE = 0.0001; // 0,01% drop cpatreon pet
 const CPATREON_EMOJI = '<a:cpatreon:1579708081334653002>';
@@ -151,7 +152,7 @@ async function buildSimulationEmbed(sim, name) {
     const perAnimal = Math.round(total / labels.size);
     if (perAnimal <= 0) continue;
     const list = [...labels.values()].map(emoji => `${emoji}${toSuperscript(perAnimal)}`).join(' · ');
-    lines.push(`${rank.emoji || battleEmoji.rankEmoji(rank.threshold)} **|** ${list}`);
+    lines.push(`${petRanks.RANK_EMOJI[rank.key] || battleEmoji.rankEmoji(rank.threshold)} **|** ${list}`);
   }
   if (sim.cpatreon && sim.cpatreonCount) {
     const pool = animalRanks.animals.filter(animal => animal.rank === 'cpatreon');
