@@ -150,6 +150,8 @@ describe('animal dex storage', () => {
     assert.strictEqual(store.searchAnimals('lawliet').length, 1);
     assert.strictEqual(store.searchAnimals('flame').length, 1);
     assert.strictEqual(store.searchAnimals('crare').length, 1);
+    assert.strictEqual(store.searchAnimals('law').length, 0);
+    assert.strictEqual(store.searchAnimals('flam').length, 0);
     assert.strictEqual(store.searchAnimals('').length, 2);
     assert.strictEqual(store.searchAnimals('nope').length, 0);
   });
@@ -330,7 +332,7 @@ describe('dex prefix command', () => {
     for (let i = 0; i < 30; i++) {
       captureMessage(makeMessage(card({ name: 'animal' + i, stats: longStats }), { id: 'm' + i }));
     }
-    const res = await buildDexResponse('animal -c');
+    const res = await buildDexResponse(Array.from({ length: 30 }, (_, i) => 'animal' + i).join(' ') + ' -c');
     const messages = res.messages || [{ embeds: res.embeds }];
     const embeds = messages.flatMap(m => m.embeds);
 

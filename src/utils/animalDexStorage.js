@@ -222,7 +222,9 @@ function listAnimals() {
   return getDb().prepare('SELECT * FROM dex_animals ORDER BY name COLLATE NOCASE').all().map(rowToAnimal);
 }
 
-// Pencarian sederhana: cocokkan nama, alias, nickname, atau rank (case-insensitive).
+// Pencarian sederhana: cocokkan nama, alias, nickname, atau rank secara persis
+// (case-insensitive). Pencocokan substring sengaja dihindari agar query seperti
+// `cat` tidak ikut menemukan `caterpie` atau nama lain yang hanya memuatnya.
 // Rank `hidden` sengaja tidak ikut dicari: token tier `:hidden:` ikut tersalin
 // saat user menempel zoo, dan dulu query itu memunculkan semua hewan hidden.
 // Hewan hidden tetap bisa dibuka lewat namanya sendiri.
@@ -233,14 +235,15 @@ function searchAnimals(query, { namesOnly = false } = {}) {
   const q = String(query || '').trim().toLowerCase();
   const all = listAnimals();
   if (!q) return all;
+  const exact = field => typeof field === 'string' && field.trim().toLowerCase() === q;
+  const exactAlias = field => typeof field === 'string'
+    && field.split(/\s*,\s*/).some(value => value.trim().toLowerCase() === q);
   return all.filter(a => {
-    const named = [a.name, a.emojiName]
-      .some(field => typeof field === 'string' && field.toLowerCase().includes(q));
+    const named = a.nameKey === q || [a.name, a.emojiName].some(exact);
     if (named) return true;
     if (namesOnly) return false;
     if (String(a.rank || '').toLowerCase() === 'hidden') return false;
-    return [a.alias, a.nickname, a.rank]
-      .some(field => typeof field === 'string' && field.toLowerCase().includes(q));
+    return exactAlias(a.alias) || exact(a.nickname) || exact(a.rank);
   });
 }
 
