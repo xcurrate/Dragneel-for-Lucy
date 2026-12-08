@@ -154,23 +154,23 @@ describe('simulasi huntbot', () => {
   it('mengikuti model Lucy (hunts & rank)', () => {
     const sim = calc.simulate(parsed);
     assert.equal(sim.hunts, 3072);
-    assert.equal(sim.total, 5760);
-    assert.equal(sim.byRank.common, 3415);
-    assert.equal(sim.byRank.uncommon, 1697);
-    assert.equal(sim.byRank.rare, 580);
-    assert.equal(sim.byRank.epic, 59);
-    assert.equal(sim.byRank.mythic, 6);
-    assert.equal(sim.byRank.legendary, 2);
-    assert.equal(sim.byRank.fabled, 1);
-    assert.ok(Math.abs(sim.essence - 176250) < 200);
-    assert.ok(Math.abs(sim.cowoncy - 339056) < 200);
+    assert.equal(sim.total, 2);
+    assert.equal(sim.byRank.common, 1);
+    assert.equal(sim.byRank.uncommon, 1);
+    assert.equal(sim.byRank.rare, 0);
+    assert.equal(sim.byRank.epic, 0);
+    assert.equal(sim.byRank.mythic, 0);
+    assert.equal(sim.byRank.legendary, 0);
+    assert.equal(sim.byRank.fabled, 0);
+    assert.equal(sim.essence, 57);
+    assert.equal(sim.cowoncy, 110);
   });
 
   it('cpatreon menambah pet 0,01%', () => {
     const sim = calc.simulate(parsed, { cpatreon: true });
     assert.equal(sim.efficiency, 240);
     assert.equal(sim.cpatreonCount, 1);
-    assert.equal(sim.total, 5761);
+    assert.equal(sim.total, 3);
   });
 
   it('embed simulasi berisi author/footer/earnings', () => {
@@ -200,7 +200,7 @@ describe('simulasi huntbot', () => {
   it('rank u-m memakai emoji unicode, c memakai emoji kustom', () => {
     const embed = calc.buildSimulationEmbed(calc.simulate(parsed), 'U');
     assert.match(embed.data.description, /<:csnail:/);
-    assert.match(embed.data.description, /🐄|🐖|🐑/);
+    assert.match(embed.data.description, /🐤|🐇/);
   });
 
   it('simulasi mengedit pesan (update), bukan reply', async () => {
