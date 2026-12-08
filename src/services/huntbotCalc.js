@@ -52,11 +52,11 @@ const MAX_ALL = TRAITS.reduce((sum, trait) => sum + traitTotal(trait), 0);
 // hewan = hunts x Max Autohunt, rate rank dari referensi Lucy).
 const SIM_RANKS = [
   { key: 'common', rate: 3415 / 5760, threshold: 0 },
-  { key: 'uncommon', rate: 1697 / 5760, threshold: 20 },
-  { key: 'rare', rate: 580 / 5760, threshold: 40 },
-  { key: 'epic', rate: 59 / 5760, threshold: 60 },
-  { key: 'mythic', rate: 6 / 5760, threshold: 80 },
-  { key: 'legendary', rate: 2 / 5760, threshold: 90 },
+  { key: 'uncommon', rate: 1697 / 5760, threshold: 25 },
+  { key: 'rare', rate: 580 / 5760, threshold: 50 },
+  { key: 'epic', rate: 59 / 5760, threshold: 75 },
+  { key: 'mythic', rate: 6 / 5760, threshold: 90 },
+  { key: 'legendary', rate: 2 / 5760, threshold: 95 },
   { key: 'fabled', rate: 1 / 5760, threshold: 100 },
 ];
 const CPATREON_RATE = 0.0001; // 0,01% drop cpatreon pet
@@ -108,7 +108,13 @@ const UNICODE_EMOJI = {
 };
 function petEmoji(rankKey, animalKey) {
   if (!animalKey) return '';
-  if (UNICODE_RANKS.has(rankKey)) return UNICODE_EMOJI[animalKey] || `:${animalKey}:`;
+  if (UNICODE_RANKS.has(rankKey)) {
+    const key = String(animalKey);
+    return UNICODE_EMOJI[key]
+      || UNICODE_EMOJI[key.replace(/ /g, '_')]
+      || UNICODE_EMOJI[key.split(' ')[0]]
+      || `:${key}:`;
+  }
   const prefix = RANK_PREFIX[rankKey];
   if (!prefix) return '';
   try {
@@ -121,7 +127,7 @@ function buildSimulationEmbed(sim, name) {
   for (const rank of SIM_RANKS) {
     const total = sim.byRank[rank.key] || 0;
     if (!total) continue;
-    const animals = animalRanks.animals.filter(animal => animal.rank === rank.key && animal.emojiName == null);
+    const animals = animalRanks.animals.filter(animal => animal.rank === rank.key);
     if (!animals.length) continue;
     const perAnimal = Math.round(total / animals.length);
     const list = animals.map(animal => `${petEmoji(rank.key, animal.key) || animal.name} **${formatNumber(perAnimal)}**`).join(' · ');
