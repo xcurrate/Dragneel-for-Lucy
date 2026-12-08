@@ -173,12 +173,12 @@ describe('simulasi huntbot', () => {
     assert.equal(sim.total, 3);
   });
 
-  it('embed simulasi berisi author/footer/earnings', () => {
-    const embed = calc.buildSimulationEmbed(calc.simulate(parsed), 'U');
+  it('embed simulasi berisi author/footer/earnings', async () => {
+    const embed = await calc.buildSimulationEmbed(calc.simulate(parsed), 'U');
     assert.match(embed.data.author.name, /U found/);
     assert.match(embed.data.footer.text, /No patreon/);
     assert.equal(embed.data.fields[0].name, 'Earnings');
-    assert.match(embed.data.description, /<:csnail:/);
+    assert.match(embed.data.description, /:snail:/);
   });
 
   it('autohunt dibaca desimal (1,875 -> 1.875)', () => {
@@ -197,10 +197,10 @@ describe('simulasi huntbot', () => {
     assert.equal(parsed.autohunt.lucent, 1104);
   });
 
-  it('rank u-m memakai emoji unicode, c memakai emoji kustom', () => {
-    const embed = calc.buildSimulationEmbed(calc.simulate(parsed), 'U');
-    assert.match(embed.data.description, /<:csnail:/);
-    assert.match(embed.data.description, /🐤|🐇/);
+  it('rank u-m memakai emoji unicode, c memakai emoji kustom', async () => {
+    const embed = await calc.buildSimulationEmbed(calc.simulate(parsed), 'U');
+    assert.match(embed.data.description, /:snail:/);
+    assert.match(embed.data.description, /baby.?chick/i);
   });
 
   it('simulasi mengedit pesan (update), bukan reply', async () => {

@@ -4,6 +4,7 @@ const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags
 const battleEmoji = require('./battleEmoji');
 const animalRanks = require('../data/animalRanks.json');
 const animalDexStorage = require('../utils/animalDexStorage');
+const animalDex = require('./animalDex');
 const { getGuildSettings, DEFAULT_PREFIX } = require('../utils/storage');
 
 const REACTION = '📊';
@@ -126,20 +127,30 @@ function petEmoji(rankKey, animalKey) {
     return row?.app_token || '';
   } catch { return ''; }
 }
-function buildSimulationEmbed(sim, name) {
+async function buildSimulationEmbed(sim, name) {
   const lines = [];
   for (const rank of SIM_RANKS) {
     const total = sim.byRank[rank.key] || 0;
     if (!total) continue;
     const animals = animalRanks.animals.filter(animal => animal.rank === rank.key);
     if (!animals.length) continue;
-    const perAnimal = Math.round(total / animals.length);
-    const list = animals.map(animal => `${petEmoji(rank.key, animal.key) || animal.name} **${formatNumber(perAnimal)}**`).join(' · ');
+    const resolved = animals.map(animal => animalDexStorage.resolveAnimal(animal.key) || animal);
+    const emojiMap = await animalDex.mirrorEmojiTokens(resolved.map(animalDex.animalEmoji).filter(Boolean));
+    const labels = new Map();
+    for (const animal of resolved) {
+      const emoji = animalDex.applyEmojiMap(animalDex.animalEmoji(animal), emojiMap)
+        || String(animal.name).replace(/:(.*?):/g, (m, inner) => ':' + inner.replace(/ /g, '_') + ':');
+      if (!labels.has(emoji)) labels.set(emoji, emoji);
+    }
+    const perAnimal = Math.round(total / labels.size);
+    const list = [...labels.values()].map(emoji => `${emoji} **${formatNumber(perAnimal)}**`).join(' · ');
     lines.push(`${battleEmoji.rankEmoji(rank.threshold)} **|** ${list}`);
   }
   if (sim.cpatreon && sim.cpatreonCount) {
     const animals = animalRanks.animals.filter(animal => animal.rank === 'cpatreon').slice(0, 5);
-    const list = animals.map(animal => petEmoji('cpatreon', animal.key) || animal.name).join(' · ');
+    const resolved = animals.map(animal => animalDexStorage.resolveAnimal(animal.key) || animal);
+    const emojiMap = await animalDex.mirrorEmojiTokens(resolved.map(animalDex.animalEmoji).filter(Boolean));
+    const list = resolved.map(animal => animalDex.applyEmojiMap(animalDex.animalEmoji(animal), emojiMap) || animal.name).join(' · ');
     if (list) lines.push(`${CPATREON_EMOJI} **|** ${list} **${formatNumber(sim.cpatreonCount)}**`);
   }
   const embed = new EmbedBuilder()
@@ -173,7 +184,7 @@ async function handleButton(i) {
     }
     const sim = simulate(session.parsed, { cpatreon: flag === 'cpatreon', random: true });
     const name = i.member?.displayName || i.user?.username;
-    await i.update({ embeds: [buildSimulationEmbed(sim, name)], components: buildSimButtons(sessionId) }).catch(() => {});
+    await i.update({ embeds: [await buildSimulationEmbed(sim, name)], components: buildSimButtons(sessionId) }).catch(() => {});
   } catch (error) {
     console.error('[HuntBotCalc] button:', error);
   }
