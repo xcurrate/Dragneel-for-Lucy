@@ -15,9 +15,7 @@ const TYPES = Object.freeze({
   action: { label: 'Aksi', emoji: '🤗', command: 'hug' },
   cookie: { label: 'Cookie', emoji: '🍪', command: 'cookie' },
 });
-// Action dinonaktifkan sementara. Parser tetap menyimpan datanya supaya
-// revisi berikutnya tidak kehilangan quest yang sudah terbaca.
-const TYPE_ORDER = ['pray', 'curse', 'cookie'];
+const TYPE_ORDER = ['pray', 'curse', 'action', 'cookie'];
 const ACTION_COMMANDS = new Set([
   'bite', 'boop', 'cuddle', 'fuck', 'greet', 'handholding', 'highfive', 'hold',
   'hug', 'kill', 'kiss', 'lick', 'nom', 'pat', 'pats', 'poke', 'punch', 'sex',
@@ -139,6 +137,7 @@ function parseLucyHelp(message) {
   let type = null;
   if (/berdoa|pray/i.test(text)) type = 'pray';
   else if (/mengutuk|ngutuk|kutuk|curse/i.test(text)) type = 'curse';
+  else if (new RegExp(`\\b(?:${[...ACTION_COMMANDS].join('|')})\\b|aksi|action`, 'i').test(text)) type = 'action';
   if (!type) return null;
   const [actorId, targetId] = mentions;
   if (actorId === targetId) return null;
