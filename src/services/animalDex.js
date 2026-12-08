@@ -491,7 +491,9 @@ const TABLE_LABEL_ICON = '🧬';
 const TABLE_WEAPON_ICON = '🗡️';
 const WEAPON_EMOJIS = {
   celrune: '<:celrune:1541866682371412182>',
-  fstaff: '<:fstaff:1541870580272336971>'
+  fstaff: '<:fstaff:1541870580272336971>',
+  greatsword: '<:greatsword:1541874790539985017>',
+  shield: '<:shield:1541886592946409576>'
 };
 // Jarak antar sel: spasi biasa + spasi em (U+2001 EM QUAD). Spasi em jauh lebih
 // lebar dari spasi biasa sehingga angka code span tidak berdempetan. Spasi biasa
@@ -539,6 +541,8 @@ function recommendedWeapon(animal) {
   const mr = Number(stats.mr);
   if (protection >= 4 && mr >= 4) return WEAPON_EMOJIS.celrune;
   if (magic >= 11 && hp >= 1 && hp <= 5 && attack >= 0 && attack <= 1) return WEAPON_EMOJIS.fstaff;
+  if (attack >= 11 && hp >= 0 && hp <= 5) return WEAPON_EMOJIS.greatsword;
+  if (hp >= 10 && hp <= 25) return WEAPON_EMOJIS.shield;
   return '–';
 }
 

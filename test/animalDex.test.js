@@ -307,6 +307,21 @@ describe('dex prefix command', () => {
     assert.match(res.embeds[0].data.description, /<:celrune:1541866682371412182>/);
   });
 
+  it('recommends Greatsword and Shield from attack and hp', async () => {
+    const { captureMessage, buildDexResponse } = require('../src/services/animalDex');
+    const stats = (hp, attack) =>
+      '## <:hp:1541928276165922906> `' + hp + '` <:att:1541928417069375498> `' + attack + '`' +
+      ' <:pr:1541928475454079077> `0`\n## <:wp:1523723591194120354> `0`' +
+      ' <:mg:1523723618016563210> `0` <:mr:1523723644243804281> `0`';
+    captureMessage(makeMessage(card({ name: 'greatsword-test', emoji: 'greatsword_test', stats: stats(5, 11) })));
+    captureMessage(makeMessage(card({ name: 'shield-test', emoji: 'shield_test', stats: stats(10, 2) }), { id: 'm2' }));
+
+    const res = await buildDexResponse('greatsword-test shield-test -c');
+    const description = res.embeds[0].data.description;
+    assert.match(description, /<:greatsword:1541874790539985017>/);
+    assert.match(description, /<:shield:1541886592946409576>/);
+  });
+
   it('renders one compact row per result and ignores -c as a name', async () => {
     const { captureMessage, buildDexResponse } = require('../src/services/animalDex');
     captureMessage(makeMessage(card({ name: 'lawliet', emoji: 'lawliet' })));
