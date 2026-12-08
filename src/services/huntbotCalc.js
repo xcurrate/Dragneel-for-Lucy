@@ -152,7 +152,10 @@ async function buildSimulationEmbed(sim, name) {
     const perAnimal = Math.round(total / labels.size);
     if (perAnimal <= 0) continue;
     const list = [...labels.values()].map(emoji => `${emoji}${toSuperscript(perAnimal)}`).join(' · ');
-    lines.push(`${petRanks.RANK_EMOJI[rank.key] || battleEmoji.rankEmoji(rank.threshold)} **|** ${list}`);
+    const rankEmoji = rank.threshold != null
+      ? battleEmoji.rankEmoji(rank.threshold)
+      : (petRanks.RANK_EMOJI[rank.key] || '');
+    lines.push(`${rankEmoji} **|** ${list}`);
   }
   if (sim.cpatreon && sim.cpatreonCount) {
     const pool = animalRanks.animals.filter(animal => animal.rank === 'cpatreon');
