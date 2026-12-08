@@ -79,8 +79,7 @@ function simulate(parsed, { cpatreon = false } = {}) {
   const radarLevel = levels.radar || 0;
   const radarPct = radarLevel * 0.00000004 * 100;
   const auto = parsed?.autohunt || { animals: 0, essence: 0, xp: 0, lucent: 0 };
-  // Max Autohunt sudah total per autohunt (bukan per hunt).
-  const baseTotal = Math.round((auto.animals || 0) * (1 + radarPct / 100));
+  const baseTotal = Math.round(hunts * (auto.animals || 0) * (1 + radarPct / 100));
   const cpatreonCount = cpatreon ? Math.max(1, Math.round(baseTotal * CPATREON_RATE)) : 0;
   const total = baseTotal + cpatreonCount;
   const byRank = {};
@@ -92,9 +91,9 @@ function simulate(parsed, { cpatreon = false } = {}) {
   });
   return {
     total, baseTotal, cpatreonCount, hunts, efficiency, duration, radarLevel, radarPct, cpatreon,
-    essence: Math.round(auto.essence || 0),
-    cowoncy: Math.round(auto.lucent || 0),
-    xp: Math.round(auto.xp || 0),
+    essence: Math.round(hunts * (auto.essence || 0)),
+    cowoncy: Math.round(hunts * (auto.lucent || 0)),
+    xp: Math.round(hunts * (auto.xp || 0)),
     byRank, auto,
   };
 }
@@ -277,10 +276,10 @@ function parseHuntBotMessage(message) {
 
   const autoMatch = text.match(/Max\s+Autohunt[^\n]*?([\d,.]+)\s*hewan[^\n]*?([\d,.]+)\s*essence[^\n]*?([\d,.]+)\s*xp[^\n]*?([\d,.]+)\s*lucent/i);
   const autohunt = autoMatch ? {
-    animals: decimalFrom(autoMatch[1]),
-    essence: decimalFrom(autoMatch[2]),
-    xp: decimalFrom(autoMatch[3]),
-    lucent: decimalFrom(autoMatch[4]),
+    animals: numberFrom(autoMatch[1]),
+    essence: numberFrom(autoMatch[2]),
+    xp: numberFrom(autoMatch[3]),
+    lucent: numberFrom(autoMatch[4]),
   } : null;
 
   const gainMatch = text.match(/Gain[^\n`]*`?([\d,.]+)\s*essence\s*\/\s*H/i);

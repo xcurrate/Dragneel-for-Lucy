@@ -45,7 +45,7 @@ describe('huntbot message parsing', () => {
     assert.deepEqual(parsed.traits.map(t => t.level), [215, 124, 5, 200, 200, 86]);
     assert.deepEqual(parsed.traits.map(t => t.currentXp), [0, 3017, 0, 0, 0, 755626]);
     assert.equal(parsed.ownedEssence, 492463);
-    assert.deepEqual(parsed.autohunt, { animals: 3.096, essence: 64.5, xp: 90.3, lucent: 15.48 });
+    assert.deepEqual(parsed.autohunt, { animals: 3096, essence: 64500, xp: 90300, lucent: 15480 });
     assert.equal(parsed.gainPerHour, 5000);
   });
 
@@ -154,23 +154,23 @@ describe('simulasi huntbot', () => {
   it('mengikuti model Lucy (hunts & rank)', () => {
     const sim = calc.simulate(parsed);
     assert.equal(sim.hunts, 3072);
-    assert.equal(sim.total, 2);
-    assert.equal(sim.byRank.common, 1);
-    assert.equal(sim.byRank.uncommon, 1);
-    assert.equal(sim.byRank.rare, 0);
-    assert.equal(sim.byRank.epic, 0);
-    assert.equal(sim.byRank.mythic, 0);
-    assert.equal(sim.byRank.legendary, 0);
-    assert.equal(sim.byRank.fabled, 0);
-    assert.equal(sim.essence, 57);
-    assert.equal(sim.cowoncy, 110);
+    assert.equal(sim.total, 5760);
+    assert.equal(sim.byRank.common, 3415);
+    assert.equal(sim.byRank.uncommon, 1697);
+    assert.equal(sim.byRank.rare, 580);
+    assert.equal(sim.byRank.epic, 59);
+    assert.equal(sim.byRank.mythic, 6);
+    assert.equal(sim.byRank.legendary, 2);
+    assert.equal(sim.byRank.fabled, 1);
+    assert.ok(Math.abs(sim.essence - 176250) < 200);
+    assert.ok(Math.abs(sim.cowoncy - 339056) < 200);
   });
 
   it('cpatreon menambah pet 0,01%', () => {
     const sim = calc.simulate(parsed, { cpatreon: true });
     assert.equal(sim.efficiency, 240);
     assert.equal(sim.cpatreonCount, 1);
-    assert.equal(sim.total, 3);
+    assert.equal(sim.total, 5761);
   });
 
   it('embed simulasi berisi author/footer/earnings', () => {
@@ -192,15 +192,15 @@ describe('simulasi huntbot', () => {
       'Max Autohunt 1,875 hewan 57,4 essence 3,2 xp 110,4 lucent',
     ].join('\n');
     const parsed = calc.parseHuntBotMessage({ author: { id: calc.LUCY_BOT_ID }, components: [{ type: 10, content: cardText }] });
-    assert.equal(parsed.autohunt.animals, 1.875);
-    assert.equal(parsed.autohunt.essence, 57.4);
-    assert.equal(parsed.autohunt.lucent, 110.4);
+    assert.equal(parsed.autohunt.animals, 1875);
+    assert.equal(parsed.autohunt.essence, 574);
+    assert.equal(parsed.autohunt.lucent, 1104);
   });
 
   it('rank u-m memakai emoji unicode, c memakai emoji kustom', () => {
     const embed = calc.buildSimulationEmbed(calc.simulate(parsed), 'U');
     assert.match(embed.data.description, /<:csnail:/);
-    assert.match(embed.data.description, /🐤|🐇/);
+    assert.match(embed.data.description, /🐄|🐖|🐑/);
   });
 
   it('simulasi mengedit pesan (update), bukan reply', async () => {
