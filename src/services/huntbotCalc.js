@@ -145,15 +145,18 @@ async function buildSimulationEmbed(sim, name) {
     }
     const perAnimal = Math.round(total / labels.size);
     if (perAnimal <= 0) continue;
-    const list = [...labels.values()].map(emoji => `${emoji} **${formatNumber(perAnimal)}**`).join(' · ');
+    const list = [...labels.values()].map(emoji => `${emoji}${toSuperscript(perAnimal)}`).join(' · ');
     lines.push(`${battleEmoji.rankEmoji(rank.threshold)} **|** ${list}`);
   }
   if (sim.cpatreon && sim.cpatreonCount) {
-    const animals = animalRanks.animals.filter(animal => animal.rank === 'cpatreon').slice(0, 5);
-    const resolved = animals.map(animal => animalDexStorage.resolveAnimal(animal.key) || animal);
-    const emojiMap = await animalDex.mirrorEmojiTokens(resolved.map(animalDex.animalEmoji).filter(Boolean));
-    const list = resolved.map(animal => animalDex.applyEmojiMap(animalDex.animalEmoji(animal), emojiMap) || animal.name).join(' · ');
-    if (list) lines.push(`${CPATREON_EMOJI} **|** ${list} **${formatNumber(sim.cpatreonCount)}**`);
+    const pool = animalRanks.animals.filter(animal => animal.rank === 'cpatreon');
+    const pick = pool[Math.floor(Math.random() * pool.length)];
+    if (pick) {
+      const resolvedPick = animalDexStorage.resolveAnimal(pick.key) || pick;
+      const emojiMap = await animalDex.mirrorEmojiTokens([animalDex.animalEmoji(resolvedPick)].filter(Boolean));
+      const emoji = animalDex.applyEmojiMap(animalDex.animalEmoji(resolvedPick), emojiMap) || `:${String(pick.key).replace(/ /g, '_')}:`;
+      lines.push(`${CPATREON_EMOJI} **|** ${emoji}${toSuperscript(sim.cpatreonCount)}`);
+    }
   }
   const embed = new EmbedBuilder()
     .setColor(0x5865F2)
@@ -203,6 +206,12 @@ function decimalFrom(value) {
   // Titik = pemisah ribuan (3.096 -> 3096); koma = desimal (1,875 -> 1.875).
   const n = Number(String(value).replace(/[^\d.,-]/g, '').replace(/\./g, '').replace(',', '.'));
   return Number.isFinite(n) ? n : null;
+}
+
+const SUPERSCRIPT_DIGITS = { 0: '⁰', 1: '¹', 2: '²', 3: '³', 4: '⁴', 5: '⁵', 6: '⁶', 7: '⁷', 8: '⁸', 9: '⁹' };
+function toSuperscript(value) {
+  return String(Math.max(0, Math.trunc(Number(value) || 0))).padStart(3, '0')
+    .split('').map(digit => SUPERSCRIPT_DIGITS[digit] || digit).join('');
 }
 
 function formatNumber(value) {
