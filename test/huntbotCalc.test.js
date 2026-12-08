@@ -200,7 +200,7 @@ describe('simulasi huntbot', () => {
   it('rank u-m memakai emoji unicode, c memakai emoji kustom', () => {
     const embed = calc.buildSimulationEmbed(calc.simulate(parsed), 'U');
     assert.match(embed.data.description, /<:csnail:/);
-    assert.match(embed.data.description, /:cow2:/);
+    assert.match(embed.data.description, /🐄|🐖|🐑/);
   });
 
   it('simulasi mengedit pesan (update), bukan reply', async () => {

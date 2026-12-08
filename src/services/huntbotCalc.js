@@ -98,9 +98,17 @@ function simulate(parsed, { cpatreon = false } = {}) {
   };
 }
 const UNICODE_RANKS = new Set(['uncommon', 'rare', 'epic', 'mythic']);
+const UNICODE_EMOJI = {
+  snail: '🐌', crocodile: '🐊', bee: '🐝', beetle: '🪲', bug: '🐛',
+  mouse: '🐭', chipmunk: '🐿️', rooster: '🐓',
+  cow2: '🐄', pig2: '🐖', sheep: '🐑', cat2: '🐈', dog2: '🐕',
+  penguin: '🐧', elephant: '🐘', tiger2: '🐅', whale: '🐋',
+  dove: '🕊️', dragon: '🐉', ghost: '👻', snowman2: '⛄', unicorn: '🦄',
+  baby_chick: '🐤', rabbit2: '🐇', deer: '🦌', squid: '🦑', eagle: '🦅',
+};
 function petEmoji(rankKey, animalKey) {
   if (!animalKey) return '';
-  if (UNICODE_RANKS.has(rankKey)) return `:${animalKey}:`;
+  if (UNICODE_RANKS.has(rankKey)) return UNICODE_EMOJI[animalKey] || `:${animalKey}:`;
   const prefix = RANK_PREFIX[rankKey];
   if (!prefix) return '';
   try {
@@ -113,7 +121,7 @@ function buildSimulationEmbed(sim, name) {
   for (const rank of SIM_RANKS) {
     const total = sim.byRank[rank.key] || 0;
     if (!total) continue;
-    const animals = animalRanks.animals.filter(animal => animal.rank === rank.key && animal.emojiName == null).slice(0, 5);
+    const animals = animalRanks.animals.filter(animal => animal.rank === rank.key && animal.emojiName == null);
     if (!animals.length) continue;
     const perAnimal = Math.round(total / animals.length);
     const list = animals.map(animal => `${petEmoji(rank.key, animal.key) || animal.name} **${formatNumber(perAnimal)}**`).join(' · ');
