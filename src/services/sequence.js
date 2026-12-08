@@ -103,6 +103,17 @@ function buildPayload(session, { reveal = false, note = null } = {}) {
   return { components: [container], flags: MessageFlags.IsComponentsV2 };
 }
 
+function resetAnswerTimer(session) {
+  if (session.answerTimer) clearTimeout(session.answerTimer);
+  session.answerTimer = setTimeout(() => {
+    if (session.phase !== 'answer') return;
+    if (session.mode === 'solo') endSolo(session, 'timeout');
+    else nextRaceRound(session, 'timeout');
+  }, answerMs);
+  session.answerTimer.unref?.();
+  session.timers.push(session.answerTimer);
+}
+
 function scheduleMemorize(session) {
   clearTimers(session);
   session.phase = 'memorize';
@@ -111,11 +122,7 @@ function scheduleMemorize(session) {
     session.phase = 'answer';
     session.input = [];
     await session.message?.edit?.(buildPayload(session)).catch(() => {});
-    addTimer(session, setTimeout(() => {
-      if (session.phase !== 'answer') return;
-      if (session.mode === 'solo') endSolo(session, 'timeout');
-      else nextRaceRound(session, 'timeout');
-    }, answerMs));
+    resetAnswerTimer(session);
   }, memorizeMs));
 }
 
@@ -168,6 +175,7 @@ async function handleSoloButton(i, session, index) {
     return;
   }
   session.input.push(index);
+  resetAnswerTimer(session);
   if (session.input.length < session.sequence.length) {
     await i.update(buildPayload(session)).catch(() => {});
     return;
@@ -243,6 +251,7 @@ async function handleRaceButton(i, session, index) {
     return;
   }
   player.progress += 1;
+  resetAnswerTimer(session);
   if (player.progress < session.sequence.length) {
     await i.update(buildPayload(session)).catch(() => {});
     return;
