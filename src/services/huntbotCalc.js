@@ -3,6 +3,7 @@
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, EmbedBuilder, MessageFlags } = require('discord.js');
 const battleEmoji = require('./battleEmoji');
 const animalRanks = require('../data/animalRanks.json');
+const animalDexStorage = require('../utils/animalDexStorage');
 const { getGuildSettings, DEFAULT_PREFIX } = require('../utils/storage');
 
 const REACTION = '📊';
@@ -58,7 +59,9 @@ const SIM_RANKS = [
   { key: 'legendary', rate: 2 / 5760, threshold: 90 },
   { key: 'fabled', rate: 1 / 5760, threshold: 100 },
 ];
-const SIM_CPATREON_BONUS = 1; // +1 efficiency saat cpatreon aktif
+const CPATREON_RATE = 0.0001; // 0,01% drop cpatreon pet
+const CPATREON_EMOJI = '<a:cpatreon:1579708081334653002>';
+const RANK_PREFIX = { common: 'c', uncommon: 'u', rare: 'r', epic: 'e', mythic: 'm', legendary: 'l', fabled: 'f' };
 const sessions = new Map();
 
 function newId() {
@@ -70,38 +73,53 @@ function pruneSessions() {
 }
 function simulate(parsed, { cpatreon = false } = {}) {
   const levels = Object.fromEntries((parsed?.traits || []).map(trait => [trait.key, Number(trait.level) || 0]));
-  const efficiency = 25 + 1 * (levels.efficiency || 0) + (cpatreon ? SIM_CPATREON_BONUS : 0);
+  const efficiency = 25 + 1 * (levels.efficiency || 0);
   const duration = 0.5 + 0.1 * (levels.duration || 0);
   const hunts = duration * efficiency;
   const radarLevel = levels.radar || 0;
   const radarPct = radarLevel * 0.00000004 * 100;
   const auto = parsed?.autohunt || { animals: 0, essence: 0, xp: 0, lucent: 0 };
-  const total = Math.round(hunts * (auto.animals || 0) * (1 + radarPct / 100));
+  const baseTotal = Math.round(hunts * (auto.animals || 0) * (1 + radarPct / 100));
+  const cpatreonCount = cpatreon ? Math.max(1, Math.round(baseTotal * CPATREON_RATE)) : 0;
+  const total = baseTotal + cpatreonCount;
   const byRank = {};
   let allocated = 0;
   SIM_RANKS.forEach((rank, index) => {
-    const count = index === SIM_RANKS.length - 1 ? total - allocated : Math.round(total * rank.rate);
+    const count = index === SIM_RANKS.length - 1 ? baseTotal - allocated : Math.round(baseTotal * rank.rate);
     byRank[rank.key] = Math.max(0, count);
     allocated += byRank[rank.key];
   });
   return {
-    total, hunts, efficiency, duration, radarLevel, radarPct, cpatreon,
+    total, baseTotal, cpatreonCount, hunts, efficiency, duration, radarLevel, radarPct, cpatreon,
     essence: Math.round(hunts * (auto.essence || 0)),
     cowoncy: Math.round(hunts * (auto.lucent || 0)),
     xp: Math.round(hunts * (auto.xp || 0)),
     byRank, auto,
   };
 }
+function petEmoji(rankKey, animalKey) {
+  const prefix = RANK_PREFIX[rankKey];
+  if (!prefix || !animalKey) return '';
+  try {
+    const row = animalDexStorage.getDb().prepare('SELECT app_token FROM emoji_map WHERE app_token LIKE ? LIMIT 1').get(`<:${prefix}${animalKey}:%`);
+    return row?.app_token || '';
+  } catch { return ''; }
+}
 function buildSimulationEmbed(sim, name) {
   const lines = [];
   for (const rank of SIM_RANKS) {
     const total = sim.byRank[rank.key] || 0;
     if (!total) continue;
-    const animals = animalRanks.animals.filter(animal => animal.rank === rank.key).slice(0, 5);
+    const animals = animalRanks.animals.filter(animal => animal.rank === rank.key && animal.emojiName == null).slice(0, 5);
     if (!animals.length) continue;
     const perAnimal = Math.round(total / animals.length);
-    const list = animals.map(animal => `${animal.name} **${formatNumber(perAnimal)}**`).join(' · ');
+    const list = animals.map(animal => `${petEmoji(rank.key, animal.key) || animal.name} **${formatNumber(perAnimal)}**`).join(' · ');
     lines.push(`${battleEmoji.rankEmoji(rank.threshold)} **|** ${list}`);
+  }
+  if (sim.cpatreon && sim.cpatreonCount) {
+    const animals = animalRanks.animals.filter(animal => animal.rank === 'cpatreon').slice(0, 5);
+    const list = animals.map(animal => petEmoji('cpatreon', animal.key) || animal.name).join(' · ');
+    if (list) lines.push(`${CPATREON_EMOJI} **|** ${list} **${formatNumber(sim.cpatreonCount)}**`);
   }
   const embed = new EmbedBuilder()
     .setColor(0x5865F2)

@@ -166,10 +166,11 @@ describe('simulasi huntbot', () => {
     assert.ok(Math.abs(sim.cowoncy - 339056) < 200);
   });
 
-  it('cpatreon menambah 1 efficiency', () => {
+  it('cpatreon menambah pet 0,01%', () => {
     const sim = calc.simulate(parsed, { cpatreon: true });
-    assert.equal(sim.efficiency, 241);
-    assert.ok(sim.total > 5760);
+    assert.equal(sim.efficiency, 240);
+    assert.equal(sim.cpatreonCount, 1);
+    assert.equal(sim.total, 5761);
   });
 
   it('embed simulasi berisi author/footer/earnings', () => {
@@ -177,6 +178,7 @@ describe('simulasi huntbot', () => {
     assert.match(embed.data.author.name, /U found/);
     assert.match(embed.data.footer.text, /No patreon/);
     assert.equal(embed.data.fields[0].name, 'Earnings');
+    assert.match(embed.data.description, /<:csnail:/);
   });
 
   it('isButton mendeteksi tombol simulasi', () => {
