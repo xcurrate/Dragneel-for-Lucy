@@ -23,7 +23,7 @@ describe('data battle Lucy', () => {
   it('memuat hewan, senjata, dan buff dengan jumlah yang diharapkan', () => {
     assert.strictEqual(data.animals().length, 20);
     assert.strictEqual(data.weapons().length, 33);
-    assert.strictEqual(data.buffs().length, 20);
+    assert.strictEqual(data.buffs().length, 21);
   });
 
   it('mencari hewan lewat alias', () => {

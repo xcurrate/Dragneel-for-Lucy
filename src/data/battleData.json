@@ -1822,7 +1822,9 @@
         250
       ],
       "passiveCount": 1,
-      "buffList": [],
+      "buffList": [
+        23
+      ],
       "ability": {
         "kind": "damage_all_heal",
         "stat": "mag"
@@ -2110,6 +2112,19 @@
         ]
       ],
       "note": "Pemilik senjata menyerap 25-50% damage masuk ke hewan yang ditautkan, serta menyerap 20-30% heal dan 20-30% replenish WP yang diterima hewan itu. Tidak bisa dipasang jika hewan sudah punya defense buff."
+    },
+    {
+      "id": 23,
+      "name": "Noel Blessing",
+      "debuff": false,
+      "qualityList": [
+        [
+          3,
+          5
+        ]
+      ],
+      "note": "Perisai ke sekutu HP terendah 3-5% dari HP yang dipulihkan; menaikkan STR & MAG sekutu hidup (?% belum tersedia).",
+      "emoji": "<:noelblessing:1579606429181153362>"
     }
   ],
   "limits": {
