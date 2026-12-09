@@ -67,12 +67,13 @@ function parseQuestLine(raw, ownerId) {
   const target = Number(match[3]);
   const progress = Number(match[2]);
   if (!Number.isFinite(target) || target <= 0 || !Number.isFinite(progress)) return null;
+  const targetArg = type === 'action' ? `<@${ownerId}>` : ownerId;
   return {
     type,
     text,
     target,
     progress: Math.max(0, Math.min(target, progress)),
-    command: `lucy ${TYPES[type].command} ${ownerId}`,
+    command: `lucy ${TYPES[type].command} ${targetArg}`,
   };
 }
 

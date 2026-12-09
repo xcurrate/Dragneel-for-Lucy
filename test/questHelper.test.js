@@ -69,6 +69,7 @@ test('parser mengenali Curse, Aksi, dan Cookie', () => {
   }));
   assert.deepEqual(parsed.quests.map(q => q.type), ['curse', 'action', 'cookie']);
   assert.deepEqual(parsed.quests.map(q => q.target), [3, 4, 2]);
+  assert.equal(parsed.quests[1].command, `lucy hug <@${OWNER}>`);
 });
 
 test('panel menampilkan quest, progres, dan command salin', () => {
@@ -91,7 +92,7 @@ test('panel menampilkan quest, progres, dan command salin', () => {
 test('panel menampilkan Action', () => {
   store.setChannel('guild-1', 'quest-channel');
   store.upsertCard('guild-1', 'quest-channel', OWNER, 'msg-1', [{
-    type: 'action', text: 'Minta teman gunakan command aksi ke kamu 4x', target: 4, progress: 0, command: `lucy hug ${OWNER}`,
+    type: 'action', text: 'Minta teman gunakan command aksi ke kamu 4x', target: 4, progress: 0, command: `lucy hug <@${OWNER}>`,
   }]);
   const payload = helper.panelPayload('guild-1', 'quest-channel');
   const container = payload.components[0].toJSON();
