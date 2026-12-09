@@ -918,30 +918,6 @@
         "conser",
         "conservation"
       ]
-    },
-    {
-      "id": 31,
-      "name": "Noel Blessing",
-      "emojis": [
-        "<:noelblessing:1579606429181153362>"
-      ],
-      "category": "defense",
-      "summary": "Memberi perisai ke sekutu HP terendah sebesar [3-5]% dari HP yang dipulihkan, dan menaikkan STR & MAG sekutu hidup.",
-      "sourceText": "Give a shield to the lowest HP ally equal to **[3 - 5]%** of the HP restored to them, and increase STR and MAG of all living allies by **?%**.",
-      "qualityList": [
-        [
-          3,
-          5
-        ]
-      ],
-      "hooks": [
-        "heal"
-      ],
-      "aliases": [
-        "noel",
-        "nblessing"
-      ],
-      "emojiNote": "Baru tersedia 1 token emoji (snoel/noelblessing); varian rank lain belum ada."
     }
   ]
 }

@@ -68,7 +68,6 @@ test('data battle memakai token dari katalog', () => {
     for (const key of [p.name, p.key, ...(p.aliases || [])]) passiveByName.set(String(key).toLowerCase(), p);
   }
   for (const passive of passives.passives) {
-    if (passive.emojiNote) continue;
     const source = passiveByName.get(passive.name.toLowerCase())
       || passiveByName.get(String((passive.aliases || [])[0] || '').toLowerCase());
     assert.ok(source, passive.name);
