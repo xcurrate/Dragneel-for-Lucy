@@ -130,7 +130,8 @@ function parseBlock(text) {
   const wear = (/\*\*Kerusakan:\*\*\s*`([^`]+)`/.exec(text) || /\*\*Wear:\*\*\s*`([^`]+)`/.exec(text) || [])[1] || null;
   const cost = firstNumber(text, [/\*\*Biaya WP:\*\*\s*(\d+)/, /\*\*Weapon Cost:\*\*\s*(\d+)/]);
   const descriptionMatch = /\*\*__Description__\*\*\s*([\s\S]+?)(?:\n\s*\n|$)/.exec(text)
-    || /\*\*(?:Deskripsi|Description):?\*\*\s*([\s\S]+?)(?:\n\s*\n|$)/.exec(text);
+    || /\*\*(?:Deskripsi|Description):?\*\*\s*([\s\S]+?)(?:\n\s*\n|$)/.exec(text)
+    || /(?:^|\n)\s*#{1,3}\s*_{0,2}Deskripsi_{0,2}\s*\n([\s\S]+?)(?=\n\s*>?\s*<a?:\w+:\d+>\s*(?:__)?\*\*|\n\s*-\s*Rekomendasi|$)/.exec(text);
   const description = descriptionMatch ? descriptionMatch[1].replace(/\s+/g, ' ').trim() : null;
   const descriptionValue = description ? firstNumber(description, [/\*\*([\d.]+)%\*\*/, /\*\*([\d.]+)\*\*\s*%/, /\*\*([\d.]+)\*\*/]) : null;
   const descriptionValues = description
@@ -138,7 +139,7 @@ function parseBlock(text) {
     : [];
   const entries = [];
   for (const line of String(text || '').split('\n')) {
-    const match = /<(a?):(\w+):(\d+)>\s*\*\*\s*(?:__)?([^*]+?)(?:__)?\s*\*\*\s*-\s*([\s\S]*)/.exec(line);
+    const match = /^>?\s*<(a?):(\w+):(\d+)>\s*(?:__)?\*\*(?:__)?([^*]+?)\s*(?:__)?\*\*(?:__)?\s*-\s*([\s\S]*)/.exec(line.trim());
     if (!match) continue;
     const entryName = match[4].trim();
     if (/^defense buff$/i.test(entryName)) continue;
@@ -161,9 +162,12 @@ function parseRerollCard(message) {
   if (!isRerollCard(message)) return null;
   const texts = componentTexts(message.components);
   const joined = texts.join('\n');
-  const currentText = texts.find(text => /\*\*\s*`?\[CURRENT\]`?\s*\*\*/.test(text));
-  const newText = texts.find(text => /\*\*\s*`?\[NEW\]`?\s*\*\*/.test(text));
-  if (!currentText || !newText) return null;
+  const ci = texts.findIndex(text => /\*\*\s*`?\[CURRENT\]`?\s*\*\*/.test(text));
+  const ni = texts.findIndex(text => /\*\*\s*`?\[NEW\]`?\s*\*\*/.test(text));
+  if (ci < 0 || ni < 0) return null;
+  // Kartu baru memecah blok jadi beberapa komponen; ambil seluruh rentang blok.
+  const currentText = texts.slice(ci, ni > ci ? ni : undefined).join('\n');
+  const newText = texts.slice(ni).join('\n');
   return {
     shardEmoji: findButtonEmoji(message.components, 'rr_shards') || findButtonEmoji(message.components, 'rr_count'),
     shards: firstNumber(joined, [/(\d+)\s*(?:<a?:\w+:\d+>\s*)?Weapon Shards/i]),
@@ -366,7 +370,10 @@ function buildPanelEmbed(card, mode) {
   const weapon = battleData.findWeapon(current.name);
   const currentClass = classifyEntries(current, weapon);
   const nextClass = classifyEntries(next, weapon);
-  const isStat = mode === 'stat' || nextClass.buffs.length > 0;
+  const isStat = mode === 'stat' || (mode !== 'passive' && (
+    nextClass.buffs.length > 0
+    || (Array.isArray(next.descriptionValues) && next.descriptionValues.length > 0 && weapon?.ability?.kind !== 'revive')
+  ));
   const titleKind = isStat ? 'Stat' : 'Passive';
   const weaponEmoji = current.emoji || (weapon ? battleEmoji.weaponEmoji(weapon.id, current.quality) : '');
   const currentRank = Number.isFinite(current.quality) ? battleEmoji.rankEmoji(current.quality) : '';
