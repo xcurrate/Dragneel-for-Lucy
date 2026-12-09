@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-12-05T07:05:02.465Z",
   "source": "animal-dex.db (2026-12-01)",
-  "count": 305,
+  "count": 304,
   "animals": [
     {
       "key": "2026march miku",
@@ -1933,7 +1933,8 @@
         "wisdom": 2,
         "magic": 13,
         "mr": 2
-      }
+      },
+      "alias": "lizard"
     },
     {
       "key": "hmonkey",
@@ -4257,20 +4258,6 @@
         "wisdom": 1,
         "magic": 18,
         "mr": 1
-      }
-    },
-    {
-      "key": "lizard",
-      "name": "Lizard",
-      "rank": "hidden",
-      "emojiName": "lizard",
-      "stats": {
-        "hp": 2,
-        "attack": 1,
-        "protection": 2,
-        "wisdom": 2,
-        "magic": 13,
-        "mr": 2
       }
     }
   ]

@@ -41,7 +41,7 @@ function findAnimal(query) {
   if (known) return known;
   const animal = dexStore.resolveAnimal(query) || dexStore.searchAnimals(query)[0];
   if (animal) return fromDexAnimal(animal);
-  const ranked = (animalRanks.animals || []).find(a => a.key === query || a.emojiName === query);
+  const ranked = (animalRanks.animals || []).find(a => a.key === query || a.emojiName === query || a.alias === query);
   return ranked ? fromDexAnimal(ranked) : null;
 }
 
