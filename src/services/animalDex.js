@@ -394,6 +394,29 @@ function captureMessage(message) {
   return animal;
 }
 
+// Backfill: baca history channel, parse kartu "HEWAN BARU"/"Informasi animal",
+// lalu simpan ke dex. Dipakai untuk memulihkan hewan lama sebelum fitur parse.
+async function backfillChannel(channel, { limit = 5000 } = {}) {
+  const stats = { scanned: 0, cards: 0, saved: 0, errors: 0 };
+  let before;
+  while (stats.scanned < limit) {
+    const batch = await channel.messages.fetch({ limit: 100, ...(before ? { before } : {}) }).catch(() => null);
+    if (!batch || !batch.size) break;
+    for (const message of batch.values()) {
+      stats.scanned += 1;
+      if (isAnimalCard(message)) {
+        stats.cards += 1;
+        if (captureMessage(message)) stats.saved += 1;
+        else stats.errors += 1;
+      }
+      if (stats.scanned >= limit) break;
+    }
+    before = batch.last()?.id;
+    if (!before || batch.size < 100) break;
+  }
+  return stats;
+}
+
 function formatAnimalEmbed(animal, emojiMap) {
   const statParts = Object.keys(STAT_LABELS)
     .filter(key => animal.stats?.[key] != null)
@@ -782,7 +805,7 @@ function formatDexUsage(prefix) {
 }
 
 module.exports = {
-  parseAnimalCard, isAnimalCard, captureMessage, buildDexResponse,
+  parseAnimalCard, isAnimalCard, captureMessage, backfillChannel, buildDexResponse,
   formatAnimalEmbed, formatCompactTable, formatListEmbed, formatStatFilterEmbed, extractFlags, toQueries, parseStatFilter,
   normalizeName, parseStats, STAT_LABELS, STAT_ICONS, setClient, mirrorEmojiTokens, collectEmojiTokens,
   applyEmojiMap, allEmojiTokens, animalEmoji, animalEmojiId, isRenderableToken, tokenIsLive, syncAnimalEmoji, ensureAnimalEmoji, ensureAnimalEmojis

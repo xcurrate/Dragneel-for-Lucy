@@ -3,7 +3,7 @@ const { modeLabel, warnLabel, personalPanel, statusEmbed, helpEmbed } = require(
 const { helpCategoryRow } = require('../ui/helpPages');
 const { PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const { handlePersonalCommand } = require('./bossRewardNotify');
-const { buildDexResponse } = require('../services/animalDex');
+const { buildDexResponse, backfillChannel } = require('../services/animalDex');
 const { handleTeamCommand } = require('./battleTeam');
 const { handleSimCommand } = require('./battleSim');
 const { buildDonationPayload } = require('./donation');
@@ -218,6 +218,16 @@ async function handlePrefixCommand(message, tracker, deps = {}) {
 
   const dex = parseDexInput(message.content, prefix);
   if (dex) {
+    if ((dex.args[0] || '').toLowerCase() === 'backfill') {
+      if (!_isAdmin(message) && !_isDeveloper(message)) return _sendText(message, 'Hanya admin/developer yang bisa backfill.');
+      const channelId = dex.args[1] || message.channelId;
+      const channel = message.client.channels.cache.get(channelId)
+        || await message.client.channels.fetch(channelId).catch(() => null);
+      if (!channel) return _sendText(message, 'Channel tidak ditemukan.');
+      const limit = Math.min(20000, Math.max(100, Number(dex.args[2]) || 5000));
+      const stats = await backfillChannel(channel, { limit });
+      return _sendText(message, `Backfill selesai: **${stats.saved}** hewan tersimpan dari **${stats.scanned}** pesan (${stats.cards} kartu, ${stats.errors} gagal).`);
+    }
     let dexInput = dex.args;
     if (isCompactDexArgs(dex.args) && message.reference?.messageId) {
       const reply = await referencedMessage(message);
