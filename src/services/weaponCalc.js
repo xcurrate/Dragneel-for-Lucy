@@ -126,7 +126,7 @@ function aliasOf(entry) {
 function slotLines(text) {
   const out = [];
   for (const line of String(text || '').split(/\r?\n/)) {
-    const match = /^(<a?:\w+:\d+>)\s*\*\*(.+?)\*\*\s*-\s*(.+)$/.exec(line.trim());
+    const match = /^>?\s*(<a?:\w+:\d+>)\s*(?:__)?\*\*(.+?)\*\*(?:__)?\s*-\s*(.+)$/.exec(line.trim());
     if (match) out.push({ emoji: match[1], name: match[2].trim(), desc: match[3].trim() });
   }
   return out;
@@ -143,7 +143,9 @@ function parseWeaponCard(message) {
 
   const name = (/\*\*Nama:\*\*\s*(.+?)\s*$/m.exec(text) || [])[1];
   if (!name) return null;
-  const descLine = (/\*\*Deskripsi:\*\*\s*(.+)$/m.exec(text) || [])[1] || '';
+  const descLine = (/\*\*Deskripsi:\*\*\s*(.+)$/m.exec(text) || [])[1]
+    || (/(?:^|\n)\s*#{1,3}\s*_{0,2}Deskripsi_{0,2}\s*\n([\s\S]+?)(?=\n\s*>?\s*<a?:\w+:\d+>\s*(?:__)?\*\*|\n\s*-\s*Rekomendasi|$)/.exec(text) || [])[1]
+    || '';
   return {
     messageId: data.id || message?.id || null,
     name: name.trim(),
@@ -225,6 +227,18 @@ function calculate(card) {
     const pdef = passiveData.get(line.name);
     if (!pdef) continue;
     const values = effectValues(line.desc);
+    // Pasif multi-stat (mis. Living Hive -> Pest) menaruh stat kedua di sub-baris.
+    const needed = (pdef.qualityList || []).length;
+    if (values.length < needed) {
+      const hint = `${pdef.sourceText || ''} ${pdef.summary || ''} ${pdef.qualityNote || ''}`.toLowerCase();
+      for (const sub of card.lines) {
+        if (sub === line) continue;
+        const bdef = battleData.buffs().find(b => b.name.toLowerCase() === sub.name.toLowerCase());
+        if (!bdef || !hint.includes(sub.name.toLowerCase())) continue;
+        values.push(...effectValues(sub.desc));
+        if (values.length >= needed) break;
+      }
+    }
     result.passiveSlots.push({
       def: pdef,
       slots: (pdef.qualityList || []).map((range, i) => ({
