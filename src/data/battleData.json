@@ -2119,15 +2119,15 @@
       "debuff": false,
       "qualityList": [
         [
-          3,
-          5
+          10,
+          15
         ],
         [
           3,
           5
         ]
       ],
-      "note": "Perisai ke sekutu HP terendah 3-5% dari HP yang dipulihkan; menaikkan STR & MAG sekutu hidup 3-5%.",
+      "note": "Perisai ke sekutu HP terendah 10-15% dari HP yang dipulihkan; menaikkan STR & MAG sekutu hidup 3-5%.",
       "emoji": "<:noelblessing:1579606429181153362>"
     }
   ],
