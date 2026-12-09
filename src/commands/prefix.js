@@ -224,9 +224,14 @@ async function handlePrefixCommand(message, tracker, deps = {}) {
       const channel = message.client.channels.cache.get(channelId)
         || await message.client.channels.fetch(channelId).catch(() => null);
       if (!channel) return _sendText(message, 'Channel tidak ditemukan.');
-      const limit = Math.min(20000, Math.max(100, Number(dex.args[2]) || 5000));
-      const stats = await backfillChannel(channel, { limit });
-      return _sendText(message, `Backfill selesai: **${stats.saved}** hewan tersimpan dari **${stats.scanned}** pesan (${stats.cards} kartu, ${stats.errors} gagal).`);
+      const isDate = value => /^\d{4}-\d{2}-\d{2}$/.test(String(value || ''));
+      const from = isDate(dex.args[2]) ? dex.args[2] : null;
+      const to = isDate(dex.args[3]) ? dex.args[3] : null;
+      const limitArg = [dex.args[2], dex.args[3], dex.args[4]].find(v => /^\d+$/.test(String(v || '')));
+      const limit = Math.min(20000, Math.max(100, Number(limitArg) || 5000));
+      const stats = await backfillChannel(channel, { limit, from, to });
+      const range = from || to ? ` (${from || 'awal'} s/d ${to || 'akhir'})` : '';
+      return _sendText(message, `Backfill${range} selesai: **${stats.saved}** hewan tersimpan dari **${stats.scanned}** pesan (${stats.cards} kartu, ${stats.errors} gagal).`);
     }
     let dexInput = dex.args;
     if (isCompactDexArgs(dex.args) && message.reference?.messageId) {

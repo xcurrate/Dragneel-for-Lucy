@@ -396,13 +396,19 @@ function captureMessage(message) {
 
 // Backfill: baca history channel, parse kartu "HEWAN BARU"/"Informasi animal",
 // lalu simpan ke dex. Dipakai untuk memulihkan hewan lama sebelum fitur parse.
-async function backfillChannel(channel, { limit = 5000 } = {}) {
+async function backfillChannel(channel, { limit = 5000, from = null, to = null } = {}) {
   const stats = { scanned: 0, cards: 0, saved: 0, errors: 0 };
+  const fromTs = from ? new Date(from).getTime() : null;
+  const toTs = to ? new Date(to).getTime() : null;
   let before;
   while (stats.scanned < limit) {
     const batch = await channel.messages.fetch({ limit: 100, ...(before ? { before } : {}) }).catch(() => null);
     if (!batch || !batch.size) break;
+    let reachedOlder = false;
     for (const message of batch.values()) {
+      const ts = message.createdTimestamp;
+      if (toTs != null && ts > toTs) continue;
+      if (fromTs != null && ts < fromTs) { reachedOlder = true; continue; }
       stats.scanned += 1;
       if (isAnimalCard(message)) {
         stats.cards += 1;
@@ -413,6 +419,7 @@ async function backfillChannel(channel, { limit = 5000 } = {}) {
     }
     before = batch.last()?.id;
     if (!before || batch.size < 100) break;
+    if (fromTs != null && reachedOlder) break;
   }
   return stats;
 }
