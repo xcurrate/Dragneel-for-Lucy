@@ -262,6 +262,39 @@ const ABILITIES = {
     return true;
   },
 
+  damage_all_heal(ctx, weapon, actor) {
+    const e = engine();
+    const ab = weapon.ability;
+    const foes = e.aliveOf(actor.foes);
+    if (!foes.length) return false;
+    e.useMana(actor, weapon.manaCost);
+    const [dmgPct = 0, penPct = 0, healPct = 0, stealPct = 0] = weapon.stats;
+    let totalDealt = 0;
+    for (const target of foes) {
+      const raw = e.getDamage(actor.stats[ab.stat], dmgPct / 100, ctx.rng);
+      const dealt = e.inflictDamage(ctx, actor, target, raw, e.MAGICAL, { penetration: penPct / 100 });
+      totalDealt += dealt;
+      if (stealPct > 0) {
+        const stolen = Math.min((dealt * stealPct) / 100, target.stats.wp[0]);
+        if (stolen > 0) {
+          target.stats.wp[0] -= stolen;
+          e.replenish(ctx, e.lowestWp(actor.team) || actor, stolen, actor);
+        }
+      }
+    }
+    const allies = e.aliveOf(actor.team);
+    if (allies.length && totalDealt > 0) {
+      const per = (totalDealt * healPct) / 100 / allies.length;
+      for (const unit of allies) e.heal(ctx, unit, per, actor, { capRatio: 1.25 });
+    }
+    const buffId = (weapon.def.buffList || [])[0];
+    if (buffId != null) {
+      const quality = buffQuality(weapon.def, weapon.quality);
+      for (const unit of allies) applyBuff(ctx, buffId, actor, unit, ab.duration || 1, quality);
+    }
+    return true;
+  },
+
   damage_one_steal_wp(ctx, weapon, actor) {
     const e = engine();
     const ab = weapon.ability;

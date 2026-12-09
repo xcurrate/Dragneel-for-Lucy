@@ -120,11 +120,12 @@ function chooseTarget(attacker, allies, enemies, rng, { hasBuff, excludeBuffId, 
 
 // Satu-satunya jalur damage. Urutan hook mengikuti inflictDamage Lucy:
 // attacked (penerima) → attack (penyerang) → kurangi HP → postAttacked → postAttack.
-function inflictDamage(ctx, attacker, target, rawDamage, type, { bypassRes = false } = {}) {
+function inflictDamage(ctx, attacker, target, rawDamage, type, { bypassRes = false, penetration = 0 } = {}) {
   let amount = rawDamage;
   if (!bypassRes) {
-    if (type === PHYSICAL) amount *= 1 - resToPercent(target.stats.pr);
-    else if (type === MAGICAL) amount *= 1 - resToPercent(target.stats.mr);
+    const res = type === PHYSICAL ? resToPercent(target.stats.pr) : (type === MAGICAL ? resToPercent(target.stats.mr) : 0);
+    const pen = Math.max(0, Math.min(1, Number(penetration) || 0));
+    amount *= 1 - res * (1 - pen);
   }
   if (amount < 0) amount = 0;
   const bucket = { amount, bonus: 0 };
@@ -157,10 +158,10 @@ function inflictDamage(ctx, attacker, target, rawDamage, type, { bypassRes = fal
 
 // `revive` membolehkan target ber-HP 0 ikut disembuhkan. Lucy memanggil heal
 // setelah menyetel `hp[0] = 0`, jadi jalur revive memang lewat sini.
-function heal(ctx, target, amount, from, { overheal = false, revive = false } = {}) {
+function heal(ctx, target, amount, from, { overheal = false, revive = false, capRatio = null } = {}) {
   if (!target) return 0;
   if (!revive && !isAlive(target)) return 0;
-  const cap = maxHp(target) * (overheal ? 1.5 : 1);
+  const cap = maxHp(target) * (capRatio != null ? capRatio : (overheal ? 1.5 : 1));
   if (target.stats.hp[0] >= cap) return 0;
   const bucket = { amount, bonus: 0 };
 
