@@ -279,8 +279,8 @@ function parseStats(text) {
   return { stats, statTokens };
 }
 
-// Format "HEWAN BARU" (pengumuman hewan baru di channel info). Tidak punya
-// alias/nickname/role; hanya nama, kelangkaan, statistik, dan gambar emoji.
+// Format "HEWAN BARU" (pengumuman hewan baru di channel info): nama,
+// kelangkaan, statistik, gambar emoji, dan alias (baris "Alias · a, b").
 function parseNewAnimalCard({ texts, imageUrl }) {
   const header = texts.find(t => /HEWAN BARU/i.test(t) && /^\s*##\s/m.test(t));
   if (!header) return null;
@@ -297,13 +297,18 @@ function parseNewAnimalCard({ texts, imageUrl }) {
     || '';
   const { stats, statTokens } = parseStats(statsText);
   const captured = statsText.match(/(\d+)\s*total/i);
+  const aliasLine = texts
+    .flatMap(t => String(t).split('\n'))
+    .find(line => /Alias\s*·/i.test(line)) || '';
+  const aliasRaw = aliasLine.replace(/^.*?Alias\s*·\s*/i, '').trim();
+  const aliases = aliasRaw ? [...new Set(aliasRaw.split(',').map(v => v.trim()).filter(Boolean))] : [];
   return {
     name,
     nameKey: normalizeName(name),
     nickname: null,
     quantity: null,
     rank,
-    alias: null,
+    alias: aliases.join(', ') || null,
     points: null,
     sell: null,
     sacrifice: null,
