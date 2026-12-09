@@ -10,6 +10,7 @@
 const data = require('../data/battleData');
 const passiveData = require('../data/passiveData');
 const dexStore = require('./animalDexStorage');
+const animalRanks = require('../data/animalRanks.json');
 
 const NUMBER = /^\d+$/;
 const NUMBER_LIST = /^\d+(?:\s*,\s*\d+)+$/;
@@ -39,7 +40,9 @@ function findAnimal(query) {
   const known = data.findAnimal(query);
   if (known) return known;
   const animal = dexStore.resolveAnimal(query) || dexStore.searchAnimals(query)[0];
-  return animal ? fromDexAnimal(animal) : null;
+  if (animal) return fromDexAnimal(animal);
+  const ranked = (animalRanks.animals || []).find(a => a.key === query || a.emojiName === query);
+  return ranked ? fromDexAnimal(ranked) : null;
 }
 
 function tokenize(input) {
