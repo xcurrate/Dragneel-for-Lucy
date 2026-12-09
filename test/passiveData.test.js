@@ -3,15 +3,15 @@ const assert = require('node:assert');
 
 const passives = require('../src/data/passiveData');
 
-test('memuat 30 pasif dengan id unik', () => {
+test('memuat 31 pasif dengan id unik', () => {
   const all = passives.all();
-  assert.equal(all.length, 30);
+  assert.equal(all.length, 31);
   const ids = all.map(p => p.id).sort((a, b) => a - b);
-  assert.equal(new Set(ids).size, 30, 'id tidak boleh duplikat');
+  assert.equal(new Set(ids).size, 31, 'id tidak boleh duplikat');
   // Giant Slayer (22) sampai Resonance (28), lalu Purification (29).
   // Id lama tidak boleh bergeser karena dipakai penyimpanan tim.
-  assert.deepEqual(ids, Array.from({ length: 30 }, (_, i) => i + 1));
-  assert.equal(new Set(all.map(p => p.name)).size, 30, 'nama tidak boleh duplikat');
+  assert.deepEqual(ids, Array.from({ length: 31 }, (_, i) => i + 1));
+  assert.equal(new Set(all.map(p => p.name)).size, 31, 'nama tidak boleh duplikat');
 });
 
 test('setiap pasif punya kategori yang dikenal dan qualityList tidak kosong', () => {

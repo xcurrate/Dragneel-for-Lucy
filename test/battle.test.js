@@ -22,7 +22,7 @@ const COEFFS_WEAK = { hp: 4, att: 2, pr: 3, wp: 1, mag: 1, mr: 2 };
 describe('data battle Lucy', () => {
   it('memuat hewan, senjata, dan buff dengan jumlah yang diharapkan', () => {
     assert.strictEqual(data.animals().length, 20);
-    assert.strictEqual(data.weapons().length, 32);
+    assert.strictEqual(data.weapons().length, 33);
     assert.strictEqual(data.buffs().length, 20);
   });
 

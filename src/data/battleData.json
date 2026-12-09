@@ -1784,6 +1784,55 @@
         "virtueLimit": 10
       },
       "sourceText": "Unleash judgement upon an enemy. Consume all stacks of Sin and Virtue. Gain a stack of Sin when an ally deals damage to an animal. Gain a stack of Virtue when an ally heals or replenishes an animal. Sin: when consumed, each stack deals 10-20% of your highest offense stat as physical damage to an enemy; stack limit 10. Virtue: when consumed, each stack deals 20-30% of your lowest offense stat as magical damage to an enemy; stack limit 10."
+    },
+    {
+      "id": 134,
+      "name": "Staff of Noel",
+      "emojis": [
+        "<:snoel:1579606725332566062>"
+      ],
+      "aliases": [
+        "noel",
+        "snoel",
+        "staffnoel",
+        "staff of noel"
+      ],
+      "lucyId": 133,
+      "type": "MAGICAL",
+      "qualityList": [
+        [
+          35,
+          45
+        ],
+        [
+          10,
+          20
+        ],
+        [
+          90,
+          110
+        ],
+        [
+          5,
+          15
+        ]
+      ],
+      "manaRange": [
+        300,
+        250
+      ],
+      "passiveCount": 1,
+      "buffList": [],
+      "ability": {
+        "kind": "damage_all_heal",
+        "stat": "mag"
+      },
+      "statCount": 5,
+      "manaCostNote": "manaCost = stats[last] dari quality manaRange; q0 = nilai pertama, q100 = nilai kedua (biaya TURUN saat quality naik)",
+      "pristineEmojis": [
+        "<:snoel:1579606725332566062>"
+      ],
+      "emojiNote": "Baru tersedia 1 token emoji (snoel); varian rank lain belum ada."
     }
   ],
   "buffs": [
