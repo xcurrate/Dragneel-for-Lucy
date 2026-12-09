@@ -2121,9 +2121,13 @@
         [
           3,
           5
+        ],
+        [
+          3,
+          5
         ]
       ],
-      "note": "Perisai ke sekutu HP terendah 3-5% dari HP yang dipulihkan; menaikkan STR & MAG sekutu hidup (?% belum tersedia).",
+      "note": "Perisai ke sekutu HP terendah 3-5% dari HP yang dipulihkan; menaikkan STR & MAG sekutu hidup 3-5%.",
       "emoji": "<:noelblessing:1579606429181153362>"
     }
   ],
