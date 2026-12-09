@@ -133,6 +133,9 @@ function parseBlock(text) {
     || /\*\*(?:Deskripsi|Description):?\*\*\s*([\s\S]+?)(?:\n\s*\n|$)/.exec(text);
   const description = descriptionMatch ? descriptionMatch[1].replace(/\s+/g, ' ').trim() : null;
   const descriptionValue = description ? firstNumber(description, [/\*\*([\d.]+)%\*\*/, /\*\*([\d.]+)\*\*\s*%/, /\*\*([\d.]+)\*\*/]) : null;
+  const descriptionValues = description
+    ? [...description.matchAll(/\*\*([\d.]+)%\*\*/g)].map(m => Number(m[1])).filter(Number.isFinite)
+    : [];
   const entries = [];
   for (const line of String(text || '').split('\n')) {
     const match = /<(a?):(\w+):(\d+)>\s*\*\*\s*(?:__)?([^*]+?)(?:__)?\s*\*\*\s*-\s*([\s\S]*)/.exec(line);
@@ -151,7 +154,7 @@ function parseBlock(text) {
       percent: values[0]?.percent ?? true,
     });
   }
-  return { emoji, name, id, quality, wear, cost, description, descriptionValue, entries, passives: entries };
+  return { emoji, name, id, quality, wear, cost, description, descriptionValue, descriptionValues, entries, passives: entries };
 }
 
 function parseRerollCard(message) {
@@ -263,9 +266,15 @@ function breakdownLines(block, weapon, compareBlock) {
     const manaRange = weapon?.manaRange || null;
     lines.push(statLine(battleEmoji.statIcon('wp'), block.cost, manaRange, compareBlock?.cost, manaRange));
   }
-  if (weapon?.ability?.stat && block.descriptionValue != null) {
-    const abilityRange = weapon.qualityList?.[0] || null;
-    lines.push(statLine(battleEmoji.statIcon(weapon.ability.stat), block.descriptionValue, abilityRange, compareBlock?.descriptionValue, abilityRange));
+  if (weapon?.ability?.stat) {
+    const values = (block.descriptionValues && block.descriptionValues.length)
+      ? block.descriptionValues
+      : (block.descriptionValue != null ? [block.descriptionValue] : []);
+    values.forEach((value, index) => {
+      const abilityRange = weapon.qualityList?.[index] || null;
+      const compareValue = compareBlock?.descriptionValues?.[index];
+      lines.push(statLine(battleEmoji.statIcon(weapon.ability.stat), value, abilityRange, compareValue, abilityRange));
+    });
   }
   const currentBuffs = classifyEntries(compareBlock, weapon).buffs;
   classifyEntries(block, weapon).buffs.forEach((buff, buffIndex) => {
