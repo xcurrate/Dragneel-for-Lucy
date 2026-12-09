@@ -257,6 +257,15 @@ function collect(raw) {
     for (const key of ['components', 'accessory', 'items']) walk(node[key]);
   }
   walk(raw?.components || []);
+  for (const embed of raw?.embeds || []) {
+    for (const value of [embed?.title, embed?.description, embed?.footer?.text]) {
+      if (typeof value === 'string' && value) out.texts.push(value);
+    }
+    for (const field of embed?.fields || []) {
+      if (typeof field?.name === 'string') out.texts.push(field.name);
+      if (typeof field?.value === 'string') out.texts.push(field.value);
+    }
+  }
   return out;
 }
 
@@ -282,16 +291,21 @@ function parseStats(text) {
 // Format "HEWAN BARU" (pengumuman hewan baru di channel info): nama,
 // kelangkaan, statistik, gambar emoji, dan alias (baris "Alias · a, b").
 function parseNewAnimalCard({ texts, imageUrl }) {
-  const header = texts.find(t => /HEWAN BARU/i.test(t) && /^\s*##\s/m.test(t));
+  const phraseText = texts.find(t => /(?:HEWAN BARU|hewan baru muncul)/i.test(t)) || '';
+  const header = phraseText && (/\*\*/.test(phraseText) || /^\s*##\s/m.test(phraseText))
+    ? phraseText
+    : (texts.find(t => /\*\*(?:Rarity|Kelangkaan|Alias):?\*\*/i.test(t)) || phraseText);
   if (!header) return null;
   const lines = String(header).split('\n');
-  const headingLine = lines.find(line => /^\s*##\s/.test(line));
+  const headingLine = lines.find(line => /^\s*##\s/.test(line))
+    || lines.find(line => /\*\*[^*]+\*\*/.test(line))
+    || '';
   if (!headingLine) return null;
-  const name = stripEmoji(headingLine.replace(/^\s*##\s*/, ''));
+  const name = stripEmoji(headingLine.replace(/^\s*##\s*/, '').replace(/\*\*/g, ''));
   if (!name) return null;
-  const rarityLine = lines.find(line => /Kelangkaan/i.test(line)) || '';
-  const rarityRaw = rarityLine.replace(/^.*?Kelangkaan\**\s*:?\s*·?\s*/i, '');
-  const rank = stripEmoji(rarityRaw) || null;
+  const rarityLine = lines.find(line => /Kelangkaan|Rarity/i.test(line)) || '';
+  const rarityRaw = rarityLine.replace(/^.*?(?:Kelangkaan|Rarity)\**\s*:?\s*·?\s*/i, '');
+  const rank = stripEmoji(rarityRaw).replace(/^\*+\s*/, '') || null;
   const statsText = texts.find(t => /Statistik/i.test(t) && /<a?:\w+:\d+>\s*`/i.test(t))
     || texts.find(t => /<a?:\w+:\d+>\s*`/.test(t))
     || '';
@@ -299,8 +313,8 @@ function parseNewAnimalCard({ texts, imageUrl }) {
   const captured = statsText.match(/(\d+)\s*total/i);
   const aliasLine = texts
     .flatMap(t => String(t).split('\n'))
-    .find(line => /Alias\s*·/i.test(line)) || '';
-  const aliasRaw = aliasLine.replace(/^.*?Alias\s*·\s*/i, '').trim();
+    .find(line => /Alias\s*[:·]/i.test(line)) || '';
+  const aliasRaw = aliasLine.replace(/^.*?Alias\s*[:·]\s*/i, '').replace(/^\*+\s*/, '').trim();
   const aliases = aliasRaw ? [...new Set(aliasRaw.split(',').map(v => v.trim()).filter(Boolean))] : [];
   return {
     name,
@@ -378,7 +392,7 @@ function parseAnimalCard(raw) {
 }
 
 function isAnimalCard(raw) {
-  return collect(raw).texts.some(t => /Informasi animal/i.test(t) || /HEWAN BARU/i.test(t));
+  return collect(raw).texts.some(t => /(?:Informasi animal|HEWAN BARU|hewan baru muncul)/i.test(t));
 }
 
 // Simpan/merge kartu animal dari sebuah pesan (global, lintas server).
