@@ -18,6 +18,7 @@ const dexStore = require('../utils/animalDexStorage');
 const animalDex = require('../services/animalDex');
 const sim = require('../services/battleSim');
 const simParser = require('../utils/simParser');
+const globalSim = require('../services/globalSim');
 const blueprintUtil = require('../utils/blueprint');
 const data = require('../data/battleData');
 const passiveData = require('../data/passiveData');
@@ -306,6 +307,40 @@ async function handleTeamCommand(message, args, prefix, deps = {}) {
   const userId = message.author.id;
   const sub = (args[0] || '').toLowerCase();
   const rest = args.slice(1);
+
+  if (sub === 'auto') {
+    const slotNum = Number(rest[0]) || 1;
+    const vsIdx = rest.findIndex(x => String(x).toLowerCase() === 'vs');
+    const blueprint = vsIdx >= 0 ? rest.slice(vsIdx + 1).join(' ') : '';
+    if (!blueprint) return say(send, message, `Format: \`${prefix} tm auto <slot> vs <blueprint>\``);
+    const team = store.getActiveTeam(userId);
+    const slot = team?.slots?.[slotNum - 1];
+    if (!slot?.animalKey) return say(send, message, `Slot ${slotNum} kosong atau belum ada hewan.`);
+    const dexAnimal = dexStore.resolveAnimal(slot.animalKey);
+    const opp = simParser.parseInlineSide(blueprint, { prefix });
+    if (opp.error) return say(send, message, `❌ ${opp.error}`);
+    const runs = 10;
+    const allPassives = passiveData.passives || passiveData.all?.() || [];
+    const results = [];
+    for (const weapon of data.weapons()) {
+      const slots = Math.max(1, Number(weapon.passiveCount) || 1);
+      const sets = [[]];
+      for (const p of allPassives) sets.push([p.id]);
+      if (slots >= 2) {
+        const top = allPassives.slice(0, 6);
+        for (let i = 0; i < top.length; i += 1) for (let j = i + 1; j < top.length; j += 1) sets.push([top[i].id, top[j].id]);
+      }
+      for (const passives of sets) {
+        const built = sim.toSpecs({ slots: [{ slot: 1, level: slot.level, animalKey: slot.animalKey, dexAnimal, weaponId: weapon.id, weaponQuality: 100, passives }] });
+        if (built.error) continue;
+        const res = await globalSim.runGlobalSim(built.specs, [opp.specs], { runs });
+        results.push({ weapon: weapon.name, passives, winRate: (res.tally?.player || 0) / runs });
+      }
+    }
+    results.sort((a, b) => b.winRate - a.winRate);
+    const lines = results.slice(0, 5).map((r, i) => `${i + 1}. **${r.weapon}**${r.passives.length ? ' + ' + r.passives.join(', ') : ''} — ${Math.round(r.winRate * 100)}%`);
+    return say(send, message, `## 🤖 Auto team (slot ${slotNum}, ${runs} runs)\n${lines.join('\n')}`);
+  }
 
   if (sub === 'help' || sub === 'bantuan') {
     return send(message, commandHelpEmbed({ title: '🐾 Tim Kustom', sections: usageSections(prefix) }));
