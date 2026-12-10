@@ -23,6 +23,7 @@ const sequence = require('./services/sequence');
 const lucyReminder = require('./services/lucyReminder');
 const bossRewards = require('./services/bossRewardNotifications');
 const bossRaidAuto = require('./services/bossRaidAuto');
+const bossDamage = require('./services/bossDamage');
 const bossRaidCopy = require('./services/bossRaidCopy');
 const animalDex = require('./services/animalDex');
 const battleEmoji = require('./services/battleEmoji');
@@ -168,6 +169,7 @@ client.on(Events.MessageCreate, async message => {
   tracker.handleMessage(message).catch(console.error);
   bossRewards.enqueue(message);
   bossRaidAuto.handleMessage(message).catch(e => console.error('[BossRaidAuto]', e));
+  bossDamage.captureMessage(message);
   captureAnimalDex(message);
   lucyTeamImport.prepareLucyTeamMessage(message).catch(e => console.error('[LucyTeamImport] prepare:', e));
   huntbotCalc.autoReact(message).catch(e => console.error('[HuntBotCalc] react:', e));
@@ -216,6 +218,7 @@ client.on(Events.MessageUpdate, async (oldMessage, message) => {
     await tracker.handleMessage(message);
     bossRewards.enqueue(message);
     bossRaidAuto.handleMessage(message).catch(e => console.error('[BossRaidAuto]', e));
+  bossDamage.captureMessage(message);
     captureAnimalDex(message);
     huntbotCalc.autoReact(message).catch(e => console.error('[HuntBotCalc] update react:', e));
     blackjackHint.autoReact(message).catch(e => console.error('[BlackjackHint] update react:', e));

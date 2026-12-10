@@ -5,6 +5,7 @@ const { PermissionFlagsBits, EmbedBuilder } = require('discord.js');
 const { handlePersonalCommand } = require('./bossRewardNotify');
 const { buildDexResponse, backfillChannel } = require('../services/animalDex');
 const { handleTeamCommand } = require('./battleTeam');
+const bossDamage = require('../services/bossDamage');
 const { handleSimCommand } = require('./battleSim');
 const { buildDonationPayload } = require('./donation');
 const { handleStealCommand } = require('./steal');
@@ -28,6 +29,7 @@ const ALIASES = {
   on: ['nyalakan', 'aktifkan', 'enable', 'on'],
   off: ['matikan', 'nonaktifkan', 'disable', 'off'],
   status: ['cek', 'info', 'state', 'status'],
+  lb: ['lb', 'leaderboard', 'top', 'rank', 'damage'],
   warn: ['peringatan', 'warn', 'ingatkan'],
   setup: ['set', 'atur', 'konfigurasi', 'config', 'setup'],
   'server-on': ['server-nyalakan', 'aktif', 'server-on', 'enable-server'],
@@ -361,6 +363,16 @@ async function handlePrefixCommand(message, tracker, deps = {}) {
     return _sendText(message, seconds === 0
       ? '🔕 Peringatan DM dimatikan.'
       : '✅ DM peringatan disetel: **' + warnLabel(seconds) + '**. Kamu akan menerima DM pengingat saat waktunya tiba.');
+  }
+
+  if (sub === 'lb') {
+    const kindArg = (args[0] || '').toLowerCase();
+    const kind = kindArg === 'guild' ? 'guild' : kindArg === 'global' ? 'global' : null;
+    const rows = bossDamage.leaderboard(message.guildId, { kind });
+    if (!rows.length) return _sendText(message, 'Belum ada data boss. Pastikan bot melihat kartu boss Lucy (Guild/Global).');
+    const lines = rows.map((row, i) => `${i + 1}. <@${row.userId}> — **${row.damage.toLocaleString('en-US')}** (${row.bosses} boss, best ${row.best.toLocaleString('en-US')})`);
+    const label = kind ? (kind === 'global' ? 'Global Raid Boss' : 'Guild Boss') : 'semua boss';
+    return _sendText(message, `## 🏆 Leaderboard damage (${label})\n${lines.join('\n')}`);
   }
 
   if (sub === 'status') {
