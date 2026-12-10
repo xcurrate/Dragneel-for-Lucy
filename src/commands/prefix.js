@@ -368,11 +368,13 @@ async function handlePrefixCommand(message, tracker, deps = {}) {
   if (sub === 'lb') {
     const kindArg = (args[0] || '').toLowerCase();
     const kind = kindArg === 'guild' ? 'guild' : kindArg === 'global' ? 'global' : null;
-    const rows = bossDamage.leaderboard(message.guildId, { kind });
-    if (!rows.length) return _sendText(message, 'Belum ada data boss. Pastikan bot melihat kartu boss Lucy (Guild/Global).');
-    const lines = rows.map((row, i) => `${i + 1}. <@${row.userId}> — **${row.damage.toLocaleString('en-US')}** (${row.bosses} boss, best ${row.best.toLocaleString('en-US')})`);
+    const pageArg = Number(args.slice(1).find(v => /^\d+$/.test(String(v)))) || 1;
+    const pageSize = 10;
+    const result = bossDamage.leaderboard(message.guildId, { kind, page: pageArg, pageSize });
+    if (!result.rows.length) return _sendText(message, 'Belum ada data boss. Pastikan bot melihat kartu boss Lucy (Guild/Global).');
+    const lines = result.rows.map((row, i) => `${(result.page - 1) * pageSize + i + 1}. <@${row.userId}> — **${row.damage.toLocaleString('en-US')}** (${row.bosses} boss, best ${row.best.toLocaleString('en-US')})`);
     const label = kind ? (kind === 'global' ? 'Global Raid Boss' : 'Guild Boss') : 'semua boss';
-    return _sendText(message, `## 🏆 Leaderboard damage (${label})\n${lines.join('\n')}`);
+    return _sendText(message, `## 🏆 Leaderboard damage (${label})\n${lines.join('\n')}\n-# Halaman ${result.page}/${result.pages} • ${result.total} member`);
   }
 
   if (sub === 'status') {

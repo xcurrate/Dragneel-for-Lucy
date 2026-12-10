@@ -36,3 +36,31 @@ test('parse kartu global boss', () => {
 test('abaikan pesan bukan Lucy/bukan boss', () => {
   assert.equal(bossDamage.parseBossCard({ author: { id: '1' }, components: [] }), null);
 });
+
+test('dedupe boss yang sama + pagination', () => {
+  const os = require('node:os');
+  const fs = require('node:fs');
+  const path = require('node:path');
+  const old = process.cwd();
+  const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'boss-'));
+  process.chdir(tmp);
+  try {
+    const store = require('../src/utils/bossDamageStorage');
+    const base = { kind: 'guild', guildId: 'g1', endedAt: 111, entries: [
+      { userId: 'u1', username: 'a', damage: 100 },
+      { userId: 'u2', username: 'b', damage: 50 },
+    ] };
+    store.saveBoss({ ...base, id: 'm1' });
+    store.saveBoss({ ...base, id: 'm2' }); // boss sama, pesan beda
+    const lb = store.leaderboard('g1', { page: 1, pageSize: 1 });
+    assert.equal(lb.total, 2);
+    assert.equal(lb.pages, 2);
+    assert.equal(lb.rows.length, 1);
+    assert.equal(lb.rows[0].userId, 'u1');
+    assert.equal(lb.rows[0].damage, 100);
+    assert.equal(store.leaderboard('g1', { page: 2, pageSize: 1 }).rows[0].userId, 'u2');
+  } finally {
+    process.chdir(old);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+});
