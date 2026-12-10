@@ -1491,7 +1491,9 @@
         "kind": "bleeding_gaze",
         "stat": "mag"
       },
-      "abilityNote": "Biaya WP 0, biaya HP 20-10% Max HP (stats[2]). Satu musuh dipaksa menyerang sekutunya dengan 30-50% efektivitas; kalau musuh cuma satu, damage langsung 150-200% MAG."
+      "abilityNote": "Biaya WP 0, biaya HP 20-10% Max HP (stats[2]). Satu musuh dipaksa menyerang sekutunya dengan 30-50% efektivitas; kalau musuh cuma satu, damage langsung 150-200% MAG.",
+      "manaStat": "hp",
+      "manaCostIndex": 2
     },
     {
       "id": 124,

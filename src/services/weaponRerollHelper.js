@@ -121,7 +121,9 @@ function firstNumber(text, regexes) {
 function parseBlock(text) {
   const emojiMatch = /<(a?):(\w+):(\d+)>\s*\*\*\s*`?\[(?:CURRENT|NEW)\]`?\s*\*\*/.exec(text);
   const emoji = emojiMatch ? `<${emojiMatch[1] ? 'a' : ''}:${emojiMatch[2]}:${emojiMatch[3]}>` : null;
-  const name = (/\*\*\s*`?\[(?:CURRENT|NEW)\]`?\s*\*\*\s*(.+?)(?:\s*\||\s*\n)\s*\*\*ID:\*\*/.exec(text) || [])[1]?.trim() || null;
+  const rawName = (/\*\*\s*`?\[(?:CURRENT|NEW)\]`?\s*\*\*\s*(.+?)(?:\s*\||\s*\n)\s*\*\*ID:\*\*/.exec(text) || [])[1]?.trim() || null;
+  // Nama di kartu bisa diawali wear (mis. "Decent Bleeding Gaze").
+  const name = rawName ? rawName.replace(/^(?:Pristine|Decent|Worn|Broken|Good)\s+/i, '') : null;
   const id = (/\*\*ID:\*\*\s*`([^`]+)`/.exec(text) || [])[1] || null;
   const quality = firstNumber(text, [
     /\*\*Kualitas:\*\*\s*(?:<a?:\w+:\d+>\s*)?(\d+(?:\.\d+)?)\s*%/,
@@ -242,7 +244,9 @@ function classifyEntries(block, weapon) {
       continue;
     }
     const passive = passivesData.get(entry.name);
-    passives.push({ ...entry, def: passive || null, ranges: passive?.qualityList || [] });
+    // Sub-efek seperti Pest bukan pasif resmi; ambil range dari buff yang namanya sama.
+    const subBuff = passive ? null : (battleData.buffs() || []).find(b => String(b.name).toLowerCase() === String(entry.name).toLowerCase());
+    passives.push({ ...entry, def: passive || null, ranges: passive?.qualityList || subBuff?.qualityList || [] });
   }
   return { buffs, passives };
 }
@@ -267,8 +271,12 @@ function buffLabelEmoji(buff, index) {
 function breakdownLines(block, weapon, compareBlock) {
   const lines = [];
   if (block.cost != null) {
-    const manaRange = weapon?.manaRange || null;
-    lines.push(statLine(battleEmoji.statIcon('wp'), block.cost, manaRange, compareBlock?.cost, manaRange));
+    // Sebagian senjata (mis. Bleeding Gaze) membayar biaya dengan HP, bukan WP.
+    const manaStat = weapon?.manaStat || 'wp';
+    const manaRange = weapon?.manaStat === 'hp' && weapon?.manaCostIndex != null
+      ? (weapon.qualityList?.[weapon.manaCostIndex] || null)
+      : (weapon?.manaRange || null);
+    lines.push(statLine(battleEmoji.statIcon(manaStat), block.cost, manaRange, compareBlock?.cost, manaRange));
   }
   if (weapon?.ability?.stat) {
     const values = (block.descriptionValues && block.descriptionValues.length)
