@@ -370,10 +370,9 @@ function buildPanelEmbed(card, mode) {
   const weapon = battleData.findWeapon(current.name);
   const currentClass = classifyEntries(current, weapon);
   const nextClass = classifyEntries(next, weapon);
-  const isStat = mode === 'stat' || (mode !== 'passive' && (
-    nextClass.buffs.length > 0
-    || (Array.isArray(next.descriptionValues) && next.descriptionValues.length > 0 && weapon?.ability?.kind !== 'revive')
-  ));
+  // Ikuti panel "Stat reroll" (format yang dianggap benar): default selalu Stat,
+  // mode passive hanya bila diminta eksplisit.
+  const isStat = mode !== 'passive';
   const titleKind = isStat ? 'Stat' : 'Passive';
   const weaponEmoji = current.emoji || (weapon ? battleEmoji.weaponEmoji(weapon.id, current.quality) : '');
   const currentRank = Number.isFinite(current.quality) ? battleEmoji.rankEmoji(current.quality) : '';

@@ -45,14 +45,15 @@ describe('weapon reroll helper', () => {
     const embed = helper.buildPanelEmbed(helper.parseRerollCard(cardMessage()));
     const data = embed.data;
     assert.match(data.title, /Resurrection Staff/);
-    const breakdown = data.fields.find(f => f.name === 'Breakdown').value;
+    const breakdown = data.fields.find(f => f.name.startsWith('**Current:**')).value;
     assert.match(breakdown, /\*\*312\*\* \(400-300: .*88%\)/);
     assert.match(breakdown, /\*\*86\.1\*\* \(60-90: .*87%\)/);
-    assert.match(data.fields.find(f => f.name === '**Current passive**').value, /29\.25/);
-    const newPassive = data.fields.find(f => f.name === '**New passive**').value;
+    assert.match(breakdown, /29\.25/);
+    const newPassive = data.fields.find(f => f.name.startsWith('**New:**')).value;
     assert.match(newPassive, /6\.7/);
     assert.match(newPassive, /\(5-15: .*17%\)/);
-    assert.ok(newPassive.split('\n').filter(line => line.includes('**')).every(line => line.includes(helper.DOWN)), 'delta per pasif');
+    const passivePart = newPassive.split('⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯⋯').pop();
+    assert.ok(passivePart.split('\n').filter(line => line.includes('**')).every(line => line.includes(helper.DOWN)), 'delta per pasif');
   });
 
   it('reaction 📊 membuat panel lalu update saat kartu diedit', async () => {
@@ -69,7 +70,7 @@ describe('weapon reroll helper', () => {
     updated.channel = message.channel;
     assert.equal(await helper.handleUpdate(updated), true);
     assert.equal(edits.length, 1);
-    assert.ok(edits[0].embeds[0].data.fields.find(f => f.name === '**New passive**'));
+    assert.ok(edits[0].embeds[0].data.fields.find(f => f.name.startsWith('**New:**')));
   });
 });
 
@@ -120,10 +121,10 @@ describe('weapon reroll helper — format newline Lucy', () => {
     assert.equal(card.current.name, 'Resurrection Staff');
     assert.equal(card.new.passives.find(p => p.name === 'Safeguard').value, 25.6);
     const embed = helper.buildPanelEmbed(card);
-    const breakdown = embed.data.fields.find(f => f.name === 'Breakdown').value;
+    const breakdown = embed.data.fields.find(f => f.name.startsWith('**Current:**')).value;
     assert.match(breakdown, /\*\*86\.1\*\* \(60-90: .*87%\)/);
     assert.match(breakdown, /\*\*312\*\* \(400-300: .*88%\)/);
-    const newPassive = embed.data.fields.find(f => f.name === '**New passive**').value;
+    const newPassive = embed.data.fields.find(f => f.name.startsWith('**New:**')).value;
     assert.match(newPassive, /\*\*25\.6\*\* \(20-40: .*28%\)/);
     assert.equal(embed.data.fields.find(f => f.name === 'Description'), undefined);
   });
