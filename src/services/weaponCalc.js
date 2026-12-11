@@ -407,10 +407,14 @@ function detailSections(calc) {
     const breakdown = breakdownLines(calc);
     if (breakdown.length) sections.push(['### Breakdown', ...breakdown].join('\n'));
 
-    sections.push([
-      '### Potensi (reroll pasif)',
-      `Min: **${pct(calc.passiveMin)}%** • Sekarang: **${pct(calc.average)}%** • Max: **${pct(calc.maxQuality)}%**`,
-    ].join('\n'));
+    // Senjata tanpa stat sendiri (mis. Orb: ability none) tidak punya "potensi"
+    // yang bermakna; cukup tampilkan Breakdown.
+    if (calc.weaponSlots.length || calc.buffSlots.length) {
+      sections.push([
+        '### Potensi (reroll pasif)',
+        `Min: **${pct(calc.passiveMin)}%** • Sekarang: **${pct(calc.average)}%** • Max: **${pct(calc.maxQuality)}%**`,
+      ].join('\n'));
+    }
 
     if (calc.rerollChances.length) {
       sections.push([
