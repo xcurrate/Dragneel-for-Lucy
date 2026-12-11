@@ -238,7 +238,10 @@ function classifyEntries(block, weapon) {
   const buffs = [];
   const passives = [];
   for (const entry of block?.entries || block?.passives || []) {
-    const buff = buffMap.get(String(entry.name).toLowerCase());
+    const entryName = String(entry.name).toLowerCase();
+    // Buff/debuff (mis. Leech, Pest) bukan pasif meski tampil di kartu.
+    const buff = buffMap.get(entryName)
+      || (battleData.buffs() || []).find(b => String(b.name).toLowerCase() === entryName);
     if (buff) {
       buffs.push({ ...entry, def: buff, ranges: buff.qualityList || [] });
       continue;
