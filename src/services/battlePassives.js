@@ -150,7 +150,7 @@ const PASSIVES = {
       if (unit.stats.wp[0] < negate) negate = unit.stats.wp[0];
       if (negate <= 0) return;
       withTag(ctx, 'safeguard', unit, () => {
-        bucket.bonus -= useMana(unit, negate);
+        bucket.bonus -= useMana(unit, negate, ctx);
       });
     },
   }),
@@ -285,7 +285,7 @@ const PASSIVES = {
       const raw = ctx.lastHit?.raw ?? total;
       if (!(raw > 0)) return;
       withTag(ctx, 'doubleStrike', unit, () => {
-        if (cost > 0) useMana(unit, cost);
+        if (cost > 0) useMana(unit, cost, ctx);
         inflictDamage(ctx, unit, victim, raw * (stats[1] / 100), type || PHYSICAL);
       });
     },
@@ -333,7 +333,7 @@ const PASSIVES = {
       if (tagged(ctx, 'livingHive', unit) || tagged(ctx, 'pest', unit) || !isAlive(target)) return;
       if (unit.stats.wp[0] < stats[0]) return;
       withTag(ctx, 'livingHive', unit, () => {
-        useMana(unit, stats[0]);
+        useMana(unit, stats[0], ctx);
         const pest = buffs().createBuff(18, { quality: null, from: unit, rng: ctx.rng });
         if (pest) engine().bindBuff(ctx, target, pest);
       });

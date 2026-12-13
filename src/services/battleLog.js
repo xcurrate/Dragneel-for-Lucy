@@ -110,7 +110,7 @@ function createRecorder({ seed, playerSpecs, enemySpecs } = {}) {
     },
     wp(target, amount, from) {
       const t = refOf(target);
-      if (t == null || amount <= 0) return;
+      if (t == null || amount === 0) return;
       push({ k: 'wp', t: turn, r: t, s: refOf(from) ?? null, v: Math.round(amount), wp: Math.round(target.stats.wp[0]) });
     },
     buff(target, buff, from) {

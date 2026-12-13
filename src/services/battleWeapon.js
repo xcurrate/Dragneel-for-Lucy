@@ -209,7 +209,7 @@ const ABILITIES = {
   damage_all(ctx, weapon, actor) {
     const e = engine();
     const ab = weapon.ability;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     const raw = e.getDamage(actor.stats[ab.stat], weapon.stats[0] / 100, ctx.rng);
     for (const target of e.aliveOf(actor.foes)) e.inflictDamage(ctx, actor, target, raw, damageType(weapon.def, e.PHYSICAL));
     return true;
@@ -220,7 +220,7 @@ const ABILITIES = {
     const ab = weapon.ability;
     const target = e.chooseTarget(actor, actor.team, actor.foes, ctx.rng);
     if (!target) return false;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     const raw = e.getDamage(actor.stats[ab.stat], weapon.stats[0] / 100, ctx.rng);
     e.inflictDamage(ctx, actor, target, raw, damageType(weapon.def, e.PHYSICAL));
     return true;
@@ -234,7 +234,7 @@ const ABILITIES = {
       excludeBuffId: ab.skipIfBuffed ? buffId : undefined,
     });
     if (!target) return false;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     const already = target.buffs.some(b => b.id === buffId);
     const pct = weapon.stats[0] + (already && ab.bonusIfBuffed ? weapon.stats[ab.bonusIfBuffed] : 0);
     const raw = e.getDamage(actor.stats[ab.stat], pct / 100, ctx.rng);
@@ -253,7 +253,7 @@ const ABILITIES = {
   damage_all_heal_team(ctx, weapon, actor) {
     const e = engine();
     const ab = weapon.ability;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     const raw = e.getDamage(actor.stats[ab.stat], weapon.stats[0] / 100, ctx.rng);
     let dealt = 0;
     for (const target of e.aliveOf(actor.foes)) dealt += e.inflictDamage(ctx, actor, target, raw, e.MAGICAL);
@@ -267,7 +267,7 @@ const ABILITIES = {
     const ab = weapon.ability;
     const foes = e.aliveOf(actor.foes);
     if (!foes.length) return false;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     const [dmgPct = 0, penPct = 0, healPct = 0, stealPct = 0] = weapon.stats;
     let totalDealt = 0;
     for (const target of foes) {
@@ -300,7 +300,7 @@ const ABILITIES = {
     const ab = weapon.ability;
     const target = e.chooseTarget(actor, actor.team, actor.foes, ctx.rng);
     if (!target) return false;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     const raw = e.getDamage(actor.stats[ab.stat], weapon.stats[0] / 100, ctx.rng);
     const dealt = e.inflictDamage(ctx, actor, target, raw, e.MAGICAL);
     const stolen = Math.min((dealt * weapon.stats[1]) / 100, target.stats.wp[0]);
@@ -317,7 +317,7 @@ const ABILITIES = {
     const target = e.lowestHp(actor.team);
     if (!target) return false;
     if (target.stats.hp[0] + 1 >= e.maxHp(target) * 1.5) return false;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     const raw = e.getDamage(actor.stats[ab.stat], weapon.stats[0] / 100, ctx.rng);
     e.heal(ctx, target, raw, actor, { overheal: true });
     return true;
@@ -326,7 +326,7 @@ const ABILITIES = {
   heal_all_buff(ctx, weapon, actor) {
     const e = engine();
     const ab = weapon.ability;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     const raw = e.getDamage(actor.stats[ab.stat], weapon.stats[0] / 100, ctx.rng);
     for (const unit of e.aliveOf(actor.team)) {
       e.heal(ctx, unit, raw, actor);
@@ -341,7 +341,7 @@ const ABILITIES = {
     const target = e.lowestWp(actor.team, actor);
     if (!target) return false;
     if (target.stats.wp[0] + 1 >= e.maxWp(target) * 1.5) return false;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     const raw = e.getDamage(actor.stats[ab.stat], weapon.stats[0] / 100, ctx.rng);
     e.replenish(ctx, target, raw, actor, { overreplenish: true });
     return true;
@@ -353,7 +353,7 @@ const ABILITIES = {
     // Lucy WeaponInterface.getDead(): ambil rekan mati pertama (urutan slot).
     const dead = actor.team.find(u => u.stats.hp[0] <= 0);
     if (!dead) return false;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     dead.stats.hp[0] = 0;
     const raw = e.getDamage(actor.stats[ab.stat], weapon.stats[0] / 100, ctx.rng);
     // Tanpa `revive`, heal() menolak target ber-HP 0 sehingga rekan tidak
@@ -368,7 +368,7 @@ const ABILITIES = {
     if (actor.buffs.some(b => b.id === 1)) return false;
     // preTurn dipanggil di luar `act()`, jadi cek WP dilakukan di sini.
     if (actor.stats.wp[0] < weapon.manaCost) return false;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     applyBuff(ctx, 1, actor, actor, weapon.ability.duration, buffQuality(weapon.def, weapon.quality));
     actor.skippedAttack = true;
     return true;
@@ -384,7 +384,7 @@ const ABILITIES = {
     const current = actor.buffs.find(b => tiers.includes(b.id));
     if (current && current.duration > 1) return false;
     const nextId = current ? Math.min(current.id + 1, tiers[tiers.length - 1]) : tiers[0];
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     for (const unit of e.aliveOf(actor.team)) {
       if (current) unit.buffs = unit.buffs.filter(b => !(b.id === current.id && b.from === actor));
       // Durasi +1 karena mesin menurunkan durasi di akhir turn pemasangan juga.
@@ -408,7 +408,7 @@ const ABILITIES = {
     const enemies = e.aliveOf(foes || actor.foes || []).filter(u => !u.buffs.some(b => b.id === buffId));
     if (!enemies.length) return false;
     if (actor.stats.wp[0] < weapon.manaCost) return false;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     // Tanpa +1: mesin menurunkan durasi di akhir turn pemasangan, jadi durasi 2
     // menghasilkan tepat 2 kali damage akhir turn.
     for (const target of enemies) {
@@ -427,7 +427,7 @@ const ABILITIES = {
     const turn = ctx.turn || 1;
     if ((turn - 1) % every !== 0) return false;
     if (actor.stats.wp[0] < weapon.manaCost) return false;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     for (const ally of e.aliveOf(actor.team)) {
       applyBuff(ctx, weapon.def.buffList[0], actor, ally, ab.duration, buffQuality(weapon.def, weapon.quality));
     }
@@ -444,7 +444,7 @@ const ABILITIES = {
     if (!enemies.length) return false;
     const hpCost = e.maxHp(actor) * (weapon.stats[2] / 100);
     if (actor.stats.hp[0] <= hpCost) return false;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     actor.stats.hp[0] -= hpCost;
 
     const target = e.pickRandom(enemies, ctx.rng);
@@ -477,7 +477,7 @@ const ABILITIES = {
     // lawan. Kalau yang dihitung tim musuh, debuff Frostbite justru menumpuk
     // di lawan dan ability kehilangan penerima begitu tinggal satu lawan.
     const receiver = allies.sort((a, b) => b.buffs.length - a.buffs.length)[0];
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
 
     const idx = target.buffs.findIndex(b => b.debuff);
     const [moved] = target.buffs.splice(idx, 1);
@@ -498,7 +498,7 @@ const ABILITIES = {
     const targets = e.aliveOf(actor.foes || []).filter(u => u.buffs.length);
     const target = e.pickRandom(targets, ctx.rng);
     if (!target) return false;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
 
     const buff = e.pickRandom(target.buffs, ctx.rng);
     buff.effectiveness = (buff.effectiveness ?? 1) * (weapon.stats[0] / 100);
@@ -512,7 +512,7 @@ const ABILITIES = {
     const target = e.lowestHp(actor.team, 10);
     if (!target) return false;
     if (target.stats.hp[0] + 1 >= e.maxHp(target)) return false;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     applyBuff(ctx, 10, actor, target, weapon.ability.duration, buffQuality(weapon.def, weapon.quality));
     return true;
   },
@@ -524,7 +524,7 @@ const ABILITIES = {
     const ab = weapon.ability;
     const debuffed = e.pickRandom(e.aliveOf(actor.team).filter(u => u.buffs.some(b => b.debuff)), ctx.rng);
     if (!debuffed) return false;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     const idx = debuffed.buffs.findIndex(b => b.debuff);
     if (idx >= 0) debuffed.buffs.splice(idx, 1);
     const raw = e.getDamage(actor.stats[ab.stat], weapon.stats[0] / 100, ctx.rng);
@@ -543,7 +543,7 @@ const ABILITIES = {
       .filter(unit => unit !== actor && !hasDefenseBuff(unit));
     if (!targets.length) return false;
     if (actor.stats.wp[0] < weapon.manaCost) return false;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     let applied = false;
     for (const target of targets) {
       applyBuff(ctx, 22, actor, target, ab.duration, buffQuality(weapon.def, weapon.quality));
@@ -564,7 +564,7 @@ const ABILITIES = {
     const pct = weapon.stats[0] / 100;
     const totalWp = allies.reduce((sum, unit) => sum + Math.max(0, unit.stats.wp[0]), 0);
     if (totalWp <= 0) return false;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     let absorbed = 0;
     for (const unit of allies) {
       const amount = Math.max(0, unit.stats.wp[0]) * pct;
@@ -587,7 +587,7 @@ const ABILITIES = {
     const virtue = weapon.virtueStacks || 0;
     if (!sin && !virtue) return false;
     if (!e.aliveOf(actor.foes || []).length) return false;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     weapon.sinStacks = 0;
     weapon.virtueStacks = 0;
     const high = actor.stats.att[0] + actor.stats.att[1] >= actor.stats.mag[0] + actor.stats.mag[1]
@@ -612,7 +612,7 @@ const ABILITIES = {
     const e = engine();
     const target = e.chooseTarget(actor, actor.team, actor.foes, ctx.rng);
     if (!target) return false;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     for (let i = 0; i < weapon.ability.hits; i++) {
       const physical = ctx.rng.next() < 0.5;
       const stat = physical ? 'att' : 'mag';
@@ -637,7 +637,7 @@ const ABILITIES = {
     }
     const target = e.chooseTarget(actor, actor.team, actor.foes, ctx.rng);
     if (!target) return false;
-    e.useMana(actor, weapon.manaCost);
+    e.useMana(actor, weapon.manaCost, ctx);
     weapon.arrowLoaded = false;
     const raw = e.getDamage(actor.stats[ab.stat], weapon.stats[0] / 100, ctx.rng);
     e.inflictDamage(ctx, actor, target, raw, damageType(weapon.def, e.PHYSICAL));

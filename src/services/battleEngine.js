@@ -234,9 +234,11 @@ function replenish(ctx, target, amount, from, { overreplenish = false } = {}) {
   return Math.round(total);
 }
 
-function useMana(unit, amount) {
+function useMana(unit, amount, ctx = null) {
   const used = Math.min(amount, Math.max(0, unit.stats.wp[0]));
   unit.stats.wp[0] = Math.max(0, unit.stats.wp[0] - amount);
+  // Log WP keluar (spend) agar halaman battle bisa menampilkan input/output WP.
+  ctx?.log?.wp(unit, -used, null);
   return Math.round(used);
 }
 
