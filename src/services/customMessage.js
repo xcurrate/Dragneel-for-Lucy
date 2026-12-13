@@ -3,8 +3,10 @@
 const storage = require('../utils/customMessageStorage');
 
 function parsePayload(input) {
+  // Terima JSON mentah atau yang dibungkus code block (```json ... ```).
+  const text = String(input || '').trim().replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/, '');
   let raw;
-  try { raw = JSON.parse(String(input || '')); } catch { return { error: 'JSON tidak valid.' }; }
+  try { raw = JSON.parse(text); } catch { return { error: 'JSON tidak valid.' }; }
   if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return { error: 'JSON harus berupa objek.' };
   const payload = {};
   if (typeof raw.content === 'string') payload.content = raw.content;
