@@ -466,6 +466,7 @@ async function loadGuild(id) {
   setStatus('Memuat konfigurasi…');
   const data = await api('/api/settings?guildId=' + encodeURIComponent(id));
   selectOptions($('channel-id'), data.channels, 'Pilih channel teks', data.settings.channelId);
+  selectOptions($('msg-channel'), data.channels, 'Pilih channel', '');
   selectOptions($('rep-channel-id'), data.channels, 'Pilih channel Auto Thread Rep', data.settings.autoThreadRep.channelId);
   selectOptions($('auto-delete-channels'), data.channels, 'Pilih channel target', '');
   selectOptions($('family100-channel'), data.channels, 'Semua channel (default)', data.settings.family100?.channelId);
@@ -699,3 +700,33 @@ document.querySelectorAll('.sidebar .nav').forEach(link => {
 });
 mobileSidebar.addEventListener?.('change', applySidebarState);
 applySidebarState();
+
+// Panel Kirim Pesan kustom (content/embed/Components V2).
+{
+  const status = $('msg-status');
+  const setStatus = text => { if (status) status.textContent = text; };
+  $('msg-send')?.addEventListener('click', async () => {
+    try {
+      const res = await api('/api/custom-message/send', { method: 'POST', body: JSON.stringify({ channelId: $('msg-channel')?.value, json: $('msg-json')?.value }) });
+      setStatus(res.ok ? '✅ Terkirim.' : '❌ ' + (res.error || 'Gagal mengirim.'));
+    } catch (error) { setStatus('❌ ' + error.message); }
+  });
+  $('msg-save')?.addEventListener('click', async () => {
+    try {
+      const res = await api('/api/custom-message/save', { method: 'POST', body: JSON.stringify({ name: $('msg-name')?.value, json: $('msg-json')?.value }) });
+      setStatus(res.ok ? '✅ Template tersimpan.' : '❌ ' + (res.error || 'Gagal menyimpan.'));
+    } catch (error) { setStatus('❌ ' + error.message); }
+  });
+  $('msg-list')?.addEventListener('click', async () => {
+    try {
+      const res = await api('/api/custom-message');
+      setStatus('📦 ' + (((res.templates || []).join(', ')) || 'Belum ada template.'));
+    } catch (error) { setStatus('❌ ' + error.message); }
+  });
+  $('msg-del')?.addEventListener('click', async () => {
+    try {
+      const res = await api('/api/custom-message?name=' + encodeURIComponent($('msg-name')?.value || ''), { method: 'DELETE' });
+      setStatus(res.ok ? '🗑️ Template terhapus.' : '❌ ' + (res.error || 'Gagal menghapus.'));
+    } catch (error) { setStatus('❌ ' + error.message); }
+  });
+}

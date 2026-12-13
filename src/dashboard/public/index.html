@@ -104,7 +104,17 @@
             <div class="field"><label for="reward-xp">EXPERIENCE TARGET</label><input id="reward-xp" type="number" min="1" step="1" placeholder="Nonaktifkan kategori"></div>
           </div>
           <p>Target server menggunakan operator minimal (≥). Target tetap tersimpan setelah notifikasi; notifikasi berikutnya menunggu cooldown 30 menit. Target personal anggota tetap dikelola melalui perintah chat.</p>
-          <div class="savebar"><span>Konfigurasi reward server terpisah dari Boss Tracker.</span><button id="reward-save" class="primary">Simpan pengaturan reward <span>→</span></button></div>
+          <section class="panel" id="custom-message">
+          <div class="panel-heading"><div><div class="eyebrow">CATEGORY 04 / UTILITY</div><h2>📨 Kirim Pesan</h2><p>Kirim content/embed/Components V2 dari JSON.</p></div></div>
+          <div class="grid">
+            <div class="field"><label for="msg-channel">CHANNEL TUJUAN</label><select id="msg-channel"></select></div>
+            <div class="field"><label for="msg-name">NAMA TEMPLATE</label><input id="msg-name" placeholder="contoh: pengumuman"></div>
+          </div>
+          <div class="field"><label for="msg-json">JSON PESAN</label><textarea id="msg-json" rows="8" placeholder='{"content":"Halo"}'></textarea></div>
+          <div class="actions"><button id="msg-send" class="primary" type="button">Kirim</button><button id="msg-save" type="button">Simpan</button><button id="msg-list" type="button">Daftar</button><button id="msg-del" type="button">Hapus</button></div>
+          <div id="msg-status" class="muted"></div>
+        </section>
+        <div class="savebar"><span>Konfigurasi reward server terpisah dari Boss Tracker.</span><button id="reward-save" class="primary">Simpan pengaturan reward <span>→</span></button></div>
         </section>
         <section class="panel" id="rep">
           <div class="panel-heading"><div><div class="eyebrow">CATEGORY 02 / AUTOMATION</div><h2>🧵 Auto Thread Rep</h2><p>Buat thread otomatis dari pesan *rep dengan mention target yang benar.</p></div><label class="switch"><input id="rep-enabled" type="checkbox"><span></span></label></div>

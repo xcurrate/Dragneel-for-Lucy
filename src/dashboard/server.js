@@ -10,6 +10,7 @@ const noteStorage = require('../utils/noteStorage');
 const family100Scores = require('../utils/family100Storage');
 const family100 = require('../services/family100');
 const battleLogStore = require('../utils/battleLogStorage');
+const customMessage = require('../services/customMessage');
 const messageDebugStore = require('../utils/messageDebugStorage');
 const messageDebug = require('../services/messageDebug');
 
@@ -230,6 +231,33 @@ function startDashboard(client, tracker) {
           : family100Scores.topByRange(guild.id, ...Object.values(family100.weekRange()));
         return json(res, 200, { scope, rows: rows.slice(0, 50) });
       }
+      if (url.pathname === '/api/custom-message' && req.method === 'GET') {
+        return json(res, 200, { templates: customMessage.list() });
+      }
+      if (url.pathname === '/api/custom-message/send' && req.method === 'POST') {
+        const body = await readBody(req);
+        const parsed = customMessage.parsePayload(body.json);
+        if (parsed.error) return json(res, 400, { error: parsed.error });
+        const channelId = String(body.channelId || '');
+        const channel = client.channels.cache.get(channelId) || await client.channels.fetch(channelId).catch(() => null);
+        if (!channel) return json(res, 404, { error: 'Channel tidak ditemukan.' });
+        try { await channel.send(parsed.payload); } catch (error) { return json(res, 400, { error: error.message }); }
+        return json(res, 200, { ok: true });
+      }
+      if (url.pathname === '/api/custom-message/save' && req.method === 'POST') {
+        const body = await readBody(req);
+        const name = String(body.name || '').trim();
+        if (!name) return json(res, 400, { error: 'Nama template wajib.' });
+        const parsed = customMessage.parsePayload(body.json);
+        if (parsed.error) return json(res, 400, { error: parsed.error });
+        customMessage.save(name, parsed.payload);
+        return json(res, 200, { ok: true, templates: customMessage.list() });
+      }
+      if (url.pathname === '/api/custom-message' && req.method === 'DELETE') {
+        const ok = customMessage.remove(url.searchParams.get('name') || '');
+        return json(res, ok ? 200 : 404, ok ? { ok: true, templates: customMessage.list() } : { error: 'Template tidak ada.' });
+      }
+
       if (req.method === 'GET' && url.pathname === '/api/settings') {
         const guild = getGuild(client, url.searchParams.get('guildId'));
         const channels = [...guild.channels.cache.values()]
