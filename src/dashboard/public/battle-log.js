@@ -58,8 +58,10 @@ function describe(event) {
         body: `${name(event.r)} pulih ${event.v}${event.s != null ? ` (dari ${name(event.s)})` : ''}`,
         hint: `HP ${event.hp}`,
       };
-    case 'wp':
-      return { tag: 'wp', body: `${name(event.r)} +${event.v} WP`, hint: `WP ${event.wp}` };
+    case 'wp': {
+      const gain = event.v > 0;
+      return { tag: gain ? 'wp' : 'wp-spend', body: `${name(event.r)} ${gain ? '+' : ''}${event.v} WP`, hint: `WP ${event.wp}` };
+    }
     case 'buff':
       return {
         tag: event.d ? 'debuff' : 'buff',

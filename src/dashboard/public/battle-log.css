@@ -258,6 +258,7 @@ body {
 .ev.buff .ev-tag { color: var(--blue); }
 .ev.debuff .ev-tag { color: var(--purple); }
 .ev.wp .ev-tag { color: var(--gold); }
+.ev.wp-spend .ev-tag { color: var(--red); }
 .ev.start .ev-tag { color: var(--text); }
 .ev.start .ev-body { color: var(--muted); }
 .ev-body { flex: 1 1 auto; min-width: 0; }
