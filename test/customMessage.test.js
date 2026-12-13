@@ -34,3 +34,10 @@ test('simpan, ambil, list, hapus template', () => {
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 });
+
+test('komponen V2 otomatis memakai flag 32768', () => {
+  const v2 = customMessage.buildPayload({ components: [{ type: 17, components: [{ type: 10, content: 'hi' }] }] });
+  assert.equal(v2.flags, 32768);
+  assert.equal(customMessage.buildPayload({ content: 'hi' }).flags, undefined);
+  assert.equal(customMessage.buildPayload({ components: [{ type: 1, components: [{ type: 2, style: 1, label: 'x', custom_id: 'y' }] }] }).flags, undefined);
+});

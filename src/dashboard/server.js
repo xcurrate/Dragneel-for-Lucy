@@ -244,7 +244,7 @@ function startDashboard(client, tracker) {
         const channelId = String(body.channelId || '');
         const channel = client.channels.cache.get(channelId) || await client.channels.fetch(channelId).catch(() => null);
         if (!channel) return json(res, 404, { error: 'Channel tidak ditemukan.' });
-        try { await channel.send(parsed.payload); } catch (error) { return json(res, 400, { error: error.message }); }
+        try { await channel.send(customMessage.buildPayload(parsed.payload)); } catch (error) { return json(res, 400, { error: error.message }); }
         return json(res, 200, { ok: true });
       }
       if (url.pathname === '/api/custom-message/save' && req.method === 'POST') {

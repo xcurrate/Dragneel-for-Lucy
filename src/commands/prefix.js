@@ -330,7 +330,7 @@ async function handlePrefixCommand(message, tracker, deps = {}) {
       if (!channel) return _sendText(message, `Format: \`${prefix} msg send #channel {json}\``);
       const parsed = customMessage.parsePayload(args.slice(2).join(' '));
       if (parsed.error) return _sendText(message, `❌ ${parsed.error}`);
-      try { await channel.send(parsed.payload); return _sendText(message, `✅ Terkirim ke <#${channel.id}>.`); }
+      try { await channel.send(customMessage.buildPayload(parsed.payload)); return _sendText(message, `✅ Terkirim ke <#${channel.id}>.`); }
       catch (e) { return _sendText(message, `❌ Gagal kirim: ${e.message}`); }
     }
     if (action === 'save') {

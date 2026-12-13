@@ -18,9 +18,21 @@ function parsePayload(input) {
   return { payload };
 }
 
+// Komponen V2 (Container/Section/TextDisplay/Separator/MediaGallery) wajib
+// dikirim dengan flag IS_COMPONENTS_V2 (32768).
+const V2_TYPES = new Set([9, 10, 12, 14, 17]);
+function buildPayload(payload) {
+  const components = Array.isArray(payload.components) ? payload.components : [];
+  const hasV2 = components.some(component => V2_TYPES.has(Number(component?.type)));
+  if (!hasV2) return payload;
+  const out = { ...payload, flags: (Number(payload.flags) || 0) | (1 << 15) };
+  if (!payload.content) delete out.content;
+  return out;
+}
+
 function save(name, payload) { return storage.set(name, payload); }
 function get(name) { return storage.get(name); }
 function list() { return storage.list(); }
 function remove(name) { return storage.remove(name); }
 
-module.exports = { parsePayload, save, get, list, remove };
+module.exports = { parsePayload, buildPayload, save, get, list, remove };
