@@ -232,7 +232,10 @@ function startDashboard(client, tracker) {
         return json(res, 200, { scope, rows: rows.slice(0, 50) });
       }
       if (url.pathname === '/api/custom-message' && req.method === 'GET') {
-        return json(res, 200, { templates: customMessage.list() });
+        const names = customMessage.list();
+        const payloads = {};
+        for (const name of names) payloads[name] = customMessage.get(name);
+        return json(res, 200, { templates: names, payloads });
       }
       if (url.pathname === '/api/custom-message/send' && req.method === 'POST') {
         const body = await readBody(req);

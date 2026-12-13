@@ -734,10 +734,41 @@ applySidebarState();
       setStatus(res.ok ? '✅ Template tersimpan.' : '❌ ' + (res.error || 'Gagal menyimpan.'));
     } catch (error) { setStatus('❌ ' + error.message); }
   });
+  const tpl = $('msg-tpl');
+  const loadTemplates = async () => {
+    const res = await api('/api/custom-message');
+    const names = res.templates || [];
+    if (tpl) {
+      tpl.innerHTML = '<option value="">— pilih template —</option>' + names.map(name => '<option value="' + name.replace(/"/g, '&quot;') + '">' + name + '</option>').join('');
+    }
+    return res;
+  };
   $('msg-list')?.addEventListener('click', async () => {
     try {
-      const res = await api('/api/custom-message');
+      const res = await loadTemplates();
       setStatus('📦 ' + (((res.templates || []).join(', ')) || 'Belum ada template.'));
+    } catch (error) { setStatus('❌ ' + error.message); }
+  });
+  $('msg-load')?.addEventListener('click', async () => {
+    try {
+      const res = await loadTemplates();
+      const name = tpl?.value;
+      const payload = res.payloads?.[name];
+      if (!name || !payload) return setStatus('❌ Pilih template dulu.');
+      $('msg-name').value = name;
+      $('msg-type').value = 'json';
+      $('msg-json').value = JSON.stringify(payload, null, 2);
+      setStatus('✅ Template dimuat. Klik Kirim atau edit dulu.');
+    } catch (error) { setStatus('❌ ' + error.message); }
+  });
+  $('msg-sendtpl')?.addEventListener('click', async () => {
+    try {
+      const res = await loadTemplates();
+      const name = tpl?.value;
+      const payload = res.payloads?.[name];
+      if (!name || !payload) return setStatus('❌ Pilih template dulu.');
+      const sent = await api('/api/custom-message/send', { method: 'POST', body: JSON.stringify({ channelId: $('msg-channel')?.value, json: JSON.stringify(payload) }) });
+      setStatus(sent.ok ? '✅ Template terkirim.' : '❌ ' + (sent.error || 'Gagal mengirim.'));
     } catch (error) { setStatus('❌ ' + error.message); }
   });
   $('msg-del')?.addEventListener('click', async () => {
