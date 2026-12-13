@@ -6,6 +6,7 @@ const { handlePersonalCommand } = require('./bossRewardNotify');
 const { buildDexResponse, backfillChannel } = require('../services/animalDex');
 const { handleTeamCommand } = require('./battleTeam');
 const bossDamage = require('../services/bossDamage');
+const customMessage = require('../services/customMessage');
 const { handleSimCommand } = require('./battleSim');
 const { buildDonationPayload } = require('./donation');
 const { handleStealCommand } = require('./steal');
@@ -69,7 +70,7 @@ const ALIAS_MAP = expandAliases();
 // mis. "duh"/"dah" saat prefix = "d" — tidak memicu balasan bot.
 const KNOWN_SUBS = new Set(Object.keys(ALIAS_MAP));
 // Perintah tingkat bot, tidak di bawah kategori `boss`: bantuan & ubah prefix.
-const TOP_SUBS = new Set(['help', 'prefix', 'count', 'settings', 'team', 'sim', 'donation', 'steal', 'sticker', 'emoji', 'first', 'names', 'debugmsg', 'dumpmsg', 'autodelete', 'pettrack']);
+const TOP_SUBS = new Set(['help', 'prefix', 'count', 'settings', 'team', 'sim', 'donation', 'steal', 'sticker', 'emoji', 'first', 'names', 'debugmsg', 'dumpmsg', 'autodelete', 'pettrack', 'msg']);
 
 function parsePrefixInput(content, prefix) {
   const matched = matchPrefix(content, prefix);
@@ -317,6 +318,48 @@ async function handlePrefixCommand(message, tracker, deps = {}) {
 
   if (sub === 'pettrack') {
     return handlePetTrackCommand(message, args, prefix, { send: _send, rawSub: parsed.rawSub, admin: _isAdmin(message) || _isDeveloper(message) });
+  }
+
+  if (sub === 'msg') {
+    if (!_isAdmin(message) && !_isDeveloper(message)) return _sendText(message, 'Fitur ini khusus admin/developer.');
+    const action = (args[0] || '').toLowerCase();
+    const resolveChannel = () => message.mentions.channels.first()
+      || (args[1] && message.guild?.channels?.cache?.get(String(args[1]).replace(/[<#>]/g, '')));
+    if (action === 'send') {
+      const channel = resolveChannel();
+      if (!channel) return _sendText(message, `Format: \`${prefix} msg send #channel {json}\``);
+      const parsed = customMessage.parsePayload(args.slice(2).join(' '));
+      if (parsed.error) return _sendText(message, `❌ ${parsed.error}`);
+      try { await channel.send(parsed.payload); return _sendText(message, `✅ Terkirim ke <#${channel.id}>.`); }
+      catch (e) { return _sendText(message, `❌ Gagal kirim: ${e.message}`); }
+    }
+    if (action === 'save') {
+      const name = args[1];
+      if (!name) return _sendText(message, `Format: \`${prefix} msg save <nama> {json}\``);
+      const parsed = customMessage.parsePayload(args.slice(2).join(' '));
+      if (parsed.error) return _sendText(message, `❌ ${parsed.error}`);
+      customMessage.save(name, parsed.payload);
+      return _sendText(message, `✅ Template **${name}** disimpan.`);
+    }
+    if (action === 'sendtpl' || action === 'tpl') {
+      const channel = resolveChannel();
+      const name = args[2];
+      const payload = name && customMessage.get(name);
+      if (!channel || !payload) return _sendText(message, `Format: \`${prefix} msg sendtpl #channel <nama>\``);
+      try { await channel.send(payload); return _sendText(message, `✅ Template **${name}** terkirim ke <#${channel.id}>.`); }
+      catch (e) { return _sendText(message, `❌ Gagal kirim: ${e.message}`); }
+    }
+    if (action === 'list') {
+      const names = customMessage.list();
+      return _sendText(message, names.length ? '📦 Template: ' + names.map(n => '`' + n + '`').join(', ') : 'Belum ada template.');
+    }
+    if (['del', 'delete', 'hapus'].includes(action)) {
+      const name = args[1];
+      if (!name) return _sendText(message, `Format: \`${prefix} msg del <nama>\``);
+      const ok = customMessage.remove(name);
+      return _sendText(message, ok ? `🗑️ Template **${name}** dihapus.` : `Template **${name}** tidak ada.`);
+    }
+    return _sendText(message, `Subcommand: send, save, sendtpl, list, del.\nContoh: \`${prefix} msg send #channel {"content":"halo"}\``);
   }
 
   if (sub === 'team') {
