@@ -271,7 +271,9 @@ const FACTORIES = {
     postTurn(ctx, unit) {
       if (unit.stats.hp[0] <= 0) return;
       const e = engine();
-      e.heal(ctx, unit, (e.maxHp(unit) * eff(this, stats[2])), from);
+      const pct = eff(this, stats[2]);
+      e.heal(ctx, unit, e.maxHp(unit) * pct, from);
+      e.replenish(ctx, unit, e.maxWp(unit) * pct, from);
     },
   }),
 

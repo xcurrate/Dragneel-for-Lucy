@@ -1423,15 +1423,15 @@ describe('batch senjata baru: Bleeding Gaze, Conduit Claw, Corruption, Scepter',
     const bless = a.buffs[0];
     let bucket = { amount: 100, bonus: 0 };
     bless.attack(ctxOf(), a, b, bucket);
-    assert.strictEqual(bucket.amount + bucket.bonus, 150, '+50%');
+    assert.strictEqual(bucket.amount + bucket.bonus, 170, '+70%');
     bucket = { amount: 100, bonus: 0 };
     bless.attacked(ctxOf(), a, b, bucket);
-    assert.strictEqual(bucket.amount + bucket.bonus, 70, '-30%');
+    assert.strictEqual(bucket.amount + bucket.bonus, 55, '-45%');
     bless.postTurn(ctxOf(), a, [a], [b]);
-    assert.strictEqual(a.stats.hp[0], 1200, '10% dari Max HP 2000');
+    assert.strictEqual(a.stats.hp[0], 1400, '20% dari Max HP 2000');
   });
 
-  it('Scepter of Celebrations memasang blessing tiap 4 giliran', () => {
+  it('Scepter of Celebrations memasang blessing tiap 3 giliran', () => {
     const me = [unit('me')];
     const them = [unit('e1')];
     link(me, them);
@@ -1444,7 +1444,7 @@ describe('batch senjata baru: Bleeding Gaze, Conduit Claw, Corruption, Scepter',
       turns.push(ok);
       me[0].buffs = me[0].buffs.filter(x => x.id !== 16);
     }
-    assert.deepStrictEqual(turns, [true, false, false, false, true, false, false, false, true]);
+    assert.deepStrictEqual(turns, [true, false, false, true, false, false, true, false, false]);
   });
 
   it('Giant Slayer menambah damage hanya ke sasaran boss', () => {

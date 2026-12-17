@@ -1674,8 +1674,8 @@
       "type": "BUFF",
       "qualityList": [],
       "manaRange": [
-        200,
-        100
+        160,
+        80
       ],
       "passiveCount": 1,
       "buffList": [
@@ -1684,7 +1684,7 @@
       "ability": {
         "kind": "anniversary",
         "duration": 2,
-        "interval": 4
+        "interval": 3
       },
       "abilityNote": "preTurn: tiap 4 giliran (turn 1, 5, 9, ...) memasang Anniversary Blessing 2 turn ke seluruh tim. Biaya 200-100 WP dibayar saat memasang."
     },
@@ -2139,19 +2139,19 @@
       "debuff": false,
       "qualityList": [
         [
-          15,
-          50
+          30,
+          70
+        ],
+        [
+          20,
+          45
         ],
         [
           10,
-          30
-        ],
-        [
-          5,
-          10
+          20
         ]
       ],
-      "note": "ATT & MAG +15-50%, PR & MR +10-30%, dan heal 5-10% Max HP tiap akhir turn selama 2 turn."
+      "note": "ATT & MAG +30-70%, PR & MR +20-45%, dan heal 10-20% Max HP & Max WP tiap akhir turn selama 2 turn."
     },
     {
       "id": 17,
