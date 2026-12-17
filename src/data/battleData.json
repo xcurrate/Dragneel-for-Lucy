@@ -309,6 +309,62 @@
         "rooster"
       ],
       "name": "rooster"
+    },
+    {
+      "rank": "transcendent",
+      "hp": 3,
+      "att": 15,
+      "pr": 2,
+      "wp": 1,
+      "mag": 1,
+      "mr": 1,
+      "alias": [
+        "tphoenix",
+        "phoenixcosmic"
+      ],
+      "name": "tphoenix"
+    },
+    {
+      "rank": "transcendent",
+      "hp": 2,
+      "att": 1,
+      "pr": 3,
+      "wp": 2,
+      "mag": 14,
+      "mr": 1,
+      "alias": [
+        "tscorpion",
+        "scorpioncosmic"
+      ],
+      "name": "tscorpion"
+    },
+    {
+      "rank": "transcendent",
+      "hp": 2,
+      "att": 8,
+      "pr": 1,
+      "wp": 3,
+      "mag": 8,
+      "mr": 1,
+      "alias": [
+        "tjellyfish",
+        "jellyfishcosmic"
+      ],
+      "name": "tjellyfish"
+    },
+    {
+      "rank": "transcendent",
+      "hp": 14,
+      "att": 1,
+      "pr": 4,
+      "wp": 1,
+      "mag": 1,
+      "mr": 2,
+      "alias": [
+        "twhale",
+        "whalecosmic"
+      ],
+      "name": "twhale"
     }
   ],
   "weapons": [
@@ -1428,10 +1484,27 @@
         "whour"
       ],
       "type": "DEBUFF",
-      "qualityList": [],
+      "qualityList": [
+        [
+          20,
+          45
+        ],
+        [
+          15,
+          25
+        ],
+        [
+          30,
+          50
+        ],
+        [
+          15,
+          25
+        ]
+      ],
       "manaRange": [
-        140,
-        140
+        230,
+        130
       ],
       "passiveCount": 1,
       "buffList": [
@@ -1443,11 +1516,12 @@
         "duration": 2,
         "costPerTurn": true
       },
-      "abilityNote": "preTurn: mengutuk semua musuh 2 turn. Biaya 140 WP dibayar tiap giliran selama WP cukup; bila WP kurang, kutukan tidak dipasang dan unit menyerang biasa.",
+      "abilityNote": "preTurn: kutuk semua musuh 2 turn; biaya WP dibayar tiap giliran selama cukup.",
       "assumptionNotes": [
         "Sumber tidak menyebut slot pasif; dipakai 1 mengikuti mayoritas senjata dan aturan rentang pasif global (1-2).",
         "Sumber tidak menyebut senjata ini menyerang; karena itu tidak ada damage langsung dan unit tetap melakukan serangan fisik biasa setelah kutukan terpasang."
-      ]
+      ],
+      "lucyId": 130
     },
     {
       "id": 123,
@@ -2032,8 +2106,20 @@
       "debuff": true,
       "qualityList": [
         [
+          20,
+          45
+        ],
+        [
+          15,
+          25
+        ],
+        [
           30,
-          30
+          50
+        ],
+        [
+          15,
+          25
         ]
       ],
       "damageReduction": 20,
