@@ -8,7 +8,8 @@
     "epic",
     "mythic",
     "legendary",
-    "fabled"
+    "fabled",
+    "transcendent"
   ],
   "rankEmojis": [
     "<:common:1521986808169369700>",
@@ -17,7 +18,8 @@
     "<:epic:1521986864444084224>",
     "<:mythic:1521986888246755448>",
     "<a:legendary:1521986904222990356>",
-    "<a:fabled:1521986967674290411>"
+    "<a:fabled:1521986967674290411>",
+    "<a:transcendent:1581734506660896949>"
   ],
   "wear": {
     "pristine": {

@@ -11,8 +11,8 @@ const dex = require('./animalDex');
 
 // Ambang rank Lucy: 7 tingkat (common → fabled). Emoji senjata/pasif disusun
 // mengikuti urutan ini, jadi index-nya ditentukan dari quality.
-const RANK_THRESHOLDS = [0.2, 0.2, 0.2, 0.2, 0.14, 0.05, 0.01];
-const RANK_NAMES = ['Common', 'Uncommon', 'Rare', 'Epic', 'Mythical', 'Legendary', 'Fabled'];
+const RANK_THRESHOLDS = [0.2, 0.2, 0.2, 0.2, 0.14, 0.05, 0.009, 0.001];
+const RANK_NAMES = ['Common', 'Uncommon', 'Rare', 'Epic', 'Mythical', 'Legendary', 'Fabled', 'Transcendent'];
 
 // Token asli Lucy; setelah mirror, `resolve` mengembalikan token aplikasi bot.
 const RANK_TOKENS = [
@@ -23,8 +23,9 @@ const RANK_TOKENS = [
   '<:mythic:1521986888246755448>',
   '<a:legendary:1521986904222990356>',
   '<a:fabled:1521986967674290411>',
+  '<a:transcendent:1581734506660896949>',
 ];
-const RANK_FALLBACK = ['⚪', '🟢', '🔵', '🟣', '🟠', '🟡', '🔴'];
+const RANK_FALLBACK = ['⚪', '🟢', '🔵', '🟣', '🟠', '🟡', '🔴', '🌌'];
 
 const FALLBACK = { weapon: '⚔️', passive: '✨', animal: '🐾', stat: '•' };
 

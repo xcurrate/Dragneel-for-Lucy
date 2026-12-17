@@ -21,7 +21,7 @@ const COEFFS_WEAK = { hp: 4, att: 2, pr: 3, wp: 1, mag: 1, mr: 2 };
 
 describe('data battle Lucy', () => {
   it('memuat hewan, senjata, dan buff dengan jumlah yang diharapkan', () => {
-    assert.strictEqual(data.animals().length, 20);
+    assert.strictEqual(data.animals().length, 24);
     assert.strictEqual(data.weapons().length, 33);
     assert.strictEqual(data.buffs().length, 21);
   });
@@ -1642,7 +1642,7 @@ describe('emoji battle', () => {
     assert.strictEqual(be.rankName(30), 'Uncommon');
     assert.strictEqual(be.rankName(70), 'Epic');
     assert.strictEqual(be.rankName(96), 'Legendary');
-    assert.strictEqual(be.rankName(100), 'Fabled');
+    assert.strictEqual(be.rankName(100), 'Transcendent');
     assert.strictEqual(be.rankName(0), 'Common');
   });
 
@@ -3963,7 +3963,7 @@ describe('kualitas senjata di tampilan komposisi', () => {
   it('-qp dan -qe bisa dipakai bersamaan dengan nilai berbeda', async () => {
     const payload = await runSim(['-qp', '100', '-qe', '0', '-m', '1']);
     const body = payload.embeds[0].toJSON().description;
-    assert.ok(body.includes('🔴'), 'sisi pemain tier tertinggi');
+    assert.ok(body.includes('🌌'), 'sisi pemain tier tertinggi');
     assert.ok(body.includes('⚪'), 'sisi lawan tier terendah');
   });
 

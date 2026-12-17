@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-12-05T07:05:02.465Z",
   "source": "animal-dex.db (2026-12-01)",
-  "count": 304,
+  "count": 308,
   "animals": [
     {
       "key": "2026march miku",
@@ -4257,6 +4257,66 @@
         "wisdom": 1,
         "magic": 18,
         "mr": 1
+      }
+    },
+    {
+      "key": "tphoenix",
+      "name": "tphoenix",
+      "rank": "transcendent",
+      "emojiName": "tphoenix",
+      "alias": "phoenixcosmic",
+      "stats": {
+        "hp": 3,
+        "attack": 15,
+        "protection": 2,
+        "wisdom": 1,
+        "magic": 1,
+        "mr": 1
+      }
+    },
+    {
+      "key": "tscorpion",
+      "name": "tscorpion",
+      "rank": "transcendent",
+      "emojiName": "tscorpion",
+      "alias": "scorpioncosmic",
+      "stats": {
+        "hp": 2,
+        "attack": 1,
+        "protection": 3,
+        "wisdom": 2,
+        "magic": 14,
+        "mr": 1
+      }
+    },
+    {
+      "key": "tjellyfish",
+      "name": "tjellyfish",
+      "rank": "transcendent",
+      "emojiName": "tjellyfish",
+      "alias": "jellyfishcosmic",
+      "stats": {
+        "hp": 2,
+        "attack": 8,
+        "protection": 1,
+        "wisdom": 3,
+        "magic": 8,
+        "mr": 1
+      }
+    },
+    {
+      "key": "twhale",
+      "name": "twhale",
+      "rank": "transcendent",
+      "emojiName": "twhale",
+      "alias": "whalecosmic",
+      "stats": {
+        "hp": 14,
+        "attack": 1,
+        "protection": 4,
+        "wisdom": 1,
+        "magic": 1,
+        "mr": 2
       }
     }
   ]

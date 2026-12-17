@@ -309,6 +309,62 @@
         "rooster"
       ],
       "name": "rooster"
+    },
+    {
+      "rank": "transcendent",
+      "hp": 3,
+      "att": 15,
+      "pr": 2,
+      "wp": 1,
+      "mag": 1,
+      "mr": 1,
+      "alias": [
+        "tphoenix",
+        "phoenixcosmic"
+      ],
+      "name": "tphoenix"
+    },
+    {
+      "rank": "transcendent",
+      "hp": 2,
+      "att": 1,
+      "pr": 3,
+      "wp": 2,
+      "mag": 14,
+      "mr": 1,
+      "alias": [
+        "tscorpion",
+        "scorpioncosmic"
+      ],
+      "name": "tscorpion"
+    },
+    {
+      "rank": "transcendent",
+      "hp": 2,
+      "att": 8,
+      "pr": 1,
+      "wp": 3,
+      "mag": 8,
+      "mr": 1,
+      "alias": [
+        "tjellyfish",
+        "jellyfishcosmic"
+      ],
+      "name": "tjellyfish"
+    },
+    {
+      "rank": "transcendent",
+      "hp": 14,
+      "att": 1,
+      "pr": 4,
+      "wp": 1,
+      "mag": 1,
+      "mr": 2,
+      "alias": [
+        "twhale",
+        "whalecosmic"
+      ],
+      "name": "twhale"
     }
   ],
   "weapons": [
