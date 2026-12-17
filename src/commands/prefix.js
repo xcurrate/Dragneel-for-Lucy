@@ -322,7 +322,7 @@ async function handlePrefixCommand(message, tracker, deps = {}) {
   }
 
   if (sub === 'purge') {
-    return handlePurge(message, args);
+    return handlePurge(message, args, { isDeveloper: _isDeveloper });
   }
 
   if (sub === 'msg') {

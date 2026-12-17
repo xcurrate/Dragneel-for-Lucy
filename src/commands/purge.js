@@ -29,9 +29,11 @@ function matches(message, filter) {
   return true;
 }
 
-async function handlePurge(message, args = []) {
-  if (!message.member?.permissions?.has(PermissionFlagsBits.ManageMessages)) {
-    return message.reply({ content: '❌ Butuh izin **Manage Messages**.', allowedMentions: { repliedUser: false } });
+async function handlePurge(message, args = [], deps = {}) {
+  const isDeveloper = deps.isDeveloper || (() => false);
+  const canManage = message.member?.permissions?.has(PermissionFlagsBits.ManageMessages);
+  if (!canManage && !isDeveloper(message)) {
+    return message.reply({ content: '❌ Butuh izin **Manage Messages** (atau developer bot).', allowedMentions: { repliedUser: false } });
   }
   const filter = parseArgs(args);
   const fetched = await message.channel.messages.fetch({ limit: Math.min(MAX, filter.count + 20) }).catch(() => null);
