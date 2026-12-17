@@ -1447,8 +1447,8 @@
       "type": "MAGICAL",
       "qualityList": [
         [
-          55,
-          80
+          65,
+          95
         ]
       ],
       "manaRange": [
@@ -1465,7 +1465,7 @@
         "type": "MAGICAL",
         "duration": 2
       },
-      "abilityNote": "Damage MAG 55-80% ke satu musuh acak + Wither 2 turn.",
+      "abilityNote": "Damage MAG 65-95% ke satu musuh acak + Wither 2 turn.",
       "statCount": 4
     },
     {

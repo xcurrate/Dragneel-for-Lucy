@@ -1150,11 +1150,11 @@ describe('Withering Staff dan Wither', () => {
     assert.strictEqual(w.ability.duration, 2);
   });
 
-  it('memakai quality 0 = 55% MAG dan 220 WP, quality 100 = 80% dan 150 WP', () => {
+  it('memakai quality 0 = 65% MAG dan 220 WP, quality 100 = 95% dan 150 WP', () => {
     const { weaponStats, manaQuality, buffQuality } = require(path.join(ROOT, 'src/services/battleWeapon'));
     const w = data.findWeapon('wstaff');
-    assert.deepStrictEqual(weaponStats(w, 0), [55]);
-    assert.deepStrictEqual(weaponStats(w, 100), [80]);
+    assert.deepStrictEqual(weaponStats(w, 0), [65]);
+    assert.deepStrictEqual(weaponStats(w, 100), [95]);
     // Slot biaya WP ada di ujung: stat → buff → biaya.
     const q0 = [0, 0, 0, 0, 0];
     const q100 = [100, 100, 100, 100, 100];
