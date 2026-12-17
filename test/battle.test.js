@@ -1145,16 +1145,16 @@ describe('Withering Staff dan Wither', () => {
     assert.strictEqual(data.findWeapon('witheringstaff').id, 132);
     assert.strictEqual(w.passiveCount, 1);
     assert.deepStrictEqual(w.buffList, [14]);
-    assert.strictEqual(w.ability.kind, 'damage_one_buff');
+    assert.strictEqual(w.ability.kind, 'damage_one_random_buff');
     assert.strictEqual(w.ability.stat, 'mag');
     assert.strictEqual(w.ability.duration, 2);
   });
 
-  it('memakai quality 0 = 55% MAG dan 220 WP, quality 100 = 80% dan 150 WP', () => {
+  it('memakai quality 0 = 65% MAG dan 210 WP, quality 100 = 95% dan 140 WP', () => {
     const { weaponStats, manaQuality, buffQuality } = require(path.join(ROOT, 'src/services/battleWeapon'));
     const w = data.findWeapon('wstaff');
-    assert.deepStrictEqual(weaponStats(w, 0), [55]);
-    assert.deepStrictEqual(weaponStats(w, 100), [80]);
+    assert.deepStrictEqual(weaponStats(w, 0), [65]);
+    assert.deepStrictEqual(weaponStats(w, 100), [95]);
     // Slot biaya WP ada di ujung: stat → buff → biaya.
     const q0 = [0, 0, 0, 0, 0];
     const q100 = [100, 100, 100, 100, 100];
@@ -1170,10 +1170,10 @@ describe('Withering Staff dan Wither', () => {
     const ctx = { rng: { next: () => 0.5 }, damageDealt: 0 };
     target.buffs.push(buffs.createBuff(14, { quality: [100, 100, 100], from: target, rng: ctx.rng }));
     const healed = engine.heal(ctx, target, 200, target);
-    assert.strictEqual(healed, 120, 'heal 200 dipotong 40%');
+    assert.strictEqual(healed, 100, 'heal 200 dipotong 50%');
     target.stats.wp[0] = 0;
     const given = engine.replenish(ctx, target, 200, target);
-    assert.strictEqual(given, 130, 'WP 200 dipotong 35%');
+    assert.strictEqual(given, 110, 'WP 200 dipotong 45%');
   });
 
   it('menyebar ke musuh lain dengan efektivitas separuh', () => {
@@ -1223,7 +1223,7 @@ describe('Withering Staff dan Wither', () => {
     engine.bindBuff(ctx, target, mk());
     assert.strictEqual(target.buffs.filter(b => b.id === 14).length, 1, 'satu instance saja');
     assert.strictEqual(target.buffs[0].duration, 4, 'durasi 2 + 2');
-    assert.strictEqual(engine.heal(ctx, target, 200, target), 120, 'tetap -40%, bukan -80%');
+    assert.strictEqual(engine.heal(ctx, target, 200, target), 100, 'tetap -50%, bukan -100%');
   });
 
   it('faktor pelemahan diambil dari data, bukan ditanam di kode', () => {
