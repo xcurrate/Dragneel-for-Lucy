@@ -1150,7 +1150,7 @@ describe('Withering Staff dan Wither', () => {
     assert.strictEqual(w.ability.duration, 2);
   });
 
-  it('memakai quality 0 = 65% MAG dan 220 WP, quality 100 = 95% dan 150 WP', () => {
+  it('memakai quality 0 = 65% MAG dan 210 WP, quality 100 = 95% dan 140 WP', () => {
     const { weaponStats, manaQuality, buffQuality } = require(path.join(ROOT, 'src/services/battleWeapon'));
     const w = data.findWeapon('wstaff');
     assert.deepStrictEqual(weaponStats(w, 0), [65]);
@@ -1170,10 +1170,10 @@ describe('Withering Staff dan Wither', () => {
     const ctx = { rng: { next: () => 0.5 }, damageDealt: 0 };
     target.buffs.push(buffs.createBuff(14, { quality: [100, 100, 100], from: target, rng: ctx.rng }));
     const healed = engine.heal(ctx, target, 200, target);
-    assert.strictEqual(healed, 120, 'heal 200 dipotong 40%');
+    assert.strictEqual(healed, 100, 'heal 200 dipotong 50%');
     target.stats.wp[0] = 0;
     const given = engine.replenish(ctx, target, 200, target);
-    assert.strictEqual(given, 130, 'WP 200 dipotong 35%');
+    assert.strictEqual(given, 110, 'WP 200 dipotong 45%');
   });
 
   it('menyebar ke musuh lain dengan efektivitas separuh', () => {
@@ -1223,7 +1223,7 @@ describe('Withering Staff dan Wither', () => {
     engine.bindBuff(ctx, target, mk());
     assert.strictEqual(target.buffs.filter(b => b.id === 14).length, 1, 'satu instance saja');
     assert.strictEqual(target.buffs[0].duration, 4, 'durasi 2 + 2');
-    assert.strictEqual(engine.heal(ctx, target, 200, target), 120, 'tetap -40%, bukan -80%');
+    assert.strictEqual(engine.heal(ctx, target, 200, target), 100, 'tetap -50%, bukan -100%');
   });
 
   it('faktor pelemahan diambil dari data, bukan ditanam di kode', () => {

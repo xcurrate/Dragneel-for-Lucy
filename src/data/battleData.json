@@ -1452,8 +1452,8 @@
         ]
       ],
       "manaRange": [
-        220,
-        150
+        210,
+        140
       ],
       "passiveCount": 1,
       "buffList": [
@@ -2085,19 +2085,19 @@
       "debuff": true,
       "qualityList": [
         [
-          25,
-          40
-        ],
-        [
-          20,
-          35
+          30,
+          50
         ],
         [
           25,
-          40
+          45
+        ],
+        [
+          35,
+          50
         ]
       ],
-      "note": "Kurangi heal HP 25-40% dan replenish WP 20-35% selama 2 turn. Tiap giliran berpeluang 25-40% menyebar ke musuh lain yang belum terkena; salinan hasil sebar memakai efektivitas separuh.",
+      "note": "Kurangi heal HP 30-50% dan replenish WP 25-45% selama 2 turn. Tiap giliran berpeluang 35-50% menyebar ke musuh lain yang belum terkena; salinan hasil sebar memakai efektivitas separuh.",
       "spreadWeakening": 0.5,
       "spreadWeakeningNote": "Deskripsi sumber hanya menyebut 'semakin melemah' tanpa angka. Dipakai 0.5 (separuh) per lompatan: efek dan peluang sebar ikut terbagi dua, sehingga rantai berhenti sendiri. Ubah angka ini bila sumber menyebut nilai lain.",
       "stackingNote": "Menumpuk dengan cara menggabung durasi (seperti Mortality), bukan menjumlah persen, supaya dua Wither di satu unit tidak menjadi -80% heal."
