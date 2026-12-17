@@ -1,7 +1,7 @@
 {
   "generatedAt": "2026-12-05T07:05:02.465Z",
   "source": "animal-dex.db (2026-12-01)",
-  "count": 308,
+  "count": 307,
   "animals": [
     {
       "key": "2026march miku",
@@ -4302,21 +4302,6 @@
         "wisdom": 3,
         "magic": 8,
         "mr": 1
-      }
-    },
-    {
-      "key": "twhale",
-      "name": "twhale",
-      "rank": "transcendent",
-      "emojiName": "twhale",
-      "alias": "whalecosmic",
-      "stats": {
-        "hp": 14,
-        "attack": 1,
-        "protection": 4,
-        "wisdom": 1,
-        "magic": 1,
-        "mr": 2
       }
     }
   ]

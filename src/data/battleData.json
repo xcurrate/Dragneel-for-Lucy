@@ -351,20 +351,6 @@
         "jellyfishcosmic"
       ],
       "name": "tjellyfish"
-    },
-    {
-      "rank": "transcendent",
-      "hp": 14,
-      "att": 1,
-      "pr": 4,
-      "wp": 1,
-      "mag": 1,
-      "mr": 2,
-      "alias": [
-        "twhale",
-        "whalecosmic"
-      ],
-      "name": "twhale"
     }
   ],
   "weapons": [
