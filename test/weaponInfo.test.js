@@ -1,6 +1,6 @@
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { resolveWeapon, weaponInfo, formatWeapon, statAt } = require('../src/commands/weaponInfo');
+const { resolveWeapon, weaponInfo, formatWeapon, formatEmbed, statAt } = require('../src/commands/weaponInfo');
 
 test('resolve senjata lewat id, nama, alias', () => {
   assert.equal(resolveWeapon('133').name, 'Witching Hour');
@@ -30,4 +30,13 @@ test('format memuat nama, biaya, dan buff', () => {
   assert.ok(text.includes('Witching Hour'));
   assert.ok(text.includes('Biaya WP (100%):** 130'));
   assert.ok(text.includes('Midnight Curse'));
+});
+
+test('embed berisi Ability, Effect, Stats', () => {
+  const json = formatEmbed(resolveWeapon('133')).toJSON();
+  assert.ok(json.title.includes('Witching Hour'));
+  assert.ok(json.footer.text.includes('witchinghour'));
+  const names = json.fields.map(f => f.name);
+  assert.deepEqual(names, ['Ability', 'Effect', 'Stats']);
+  assert.ok(json.fields[2].value.includes('1=45'));
 });

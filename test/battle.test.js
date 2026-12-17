@@ -1642,7 +1642,7 @@ describe('emoji battle', () => {
     assert.strictEqual(be.rankName(30), 'Uncommon');
     assert.strictEqual(be.rankName(70), 'Epic');
     assert.strictEqual(be.rankName(96), 'Legendary');
-    assert.strictEqual(be.rankName(100), 'Transcendent');
+    assert.strictEqual(be.rankName(100), 'Fabled');
     assert.strictEqual(be.rankName(0), 'Common');
   });
 
@@ -3963,7 +3963,7 @@ describe('kualitas senjata di tampilan komposisi', () => {
   it('-qp dan -qe bisa dipakai bersamaan dengan nilai berbeda', async () => {
     const payload = await runSim(['-qp', '100', '-qe', '0', '-m', '1']);
     const body = payload.embeds[0].toJSON().description;
-    assert.ok(body.includes('🌌'), 'sisi pemain tier tertinggi');
+    assert.ok(body.includes('🔴'), 'sisi pemain tier tertinggi');
     assert.ok(body.includes('⚪'), 'sisi lawan tier terendah');
   });
 

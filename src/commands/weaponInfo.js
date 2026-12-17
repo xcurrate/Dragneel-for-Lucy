@@ -1,4 +1,5 @@
 // Info senjata versi 100% (quality tertinggi).
+const { EmbedBuilder } = require('discord.js');
 const data = require('../data/battleData');
 
 function statAt(range, quality) {
@@ -67,11 +68,39 @@ function formatWeapon(weapon) {
   return lines.join('\n');
 }
 
-async function handleWeaponCommand(message, args = [], deps = {}) {
-  const reply = deps.send || (text => message.reply({ content: text, allowedMentions: { repliedUser: false } }));
-  const weapon = resolveWeapon(args[0]);
-  if (!weapon) return reply('❌ Senjata tidak ditemukan. Contoh: `d w 133` atau `d w witching hour`.');
-  return reply(formatWeapon(weapon));
+function formatEmbed(weapon) {
+  const info = weaponInfo(weapon);
+  const embed = new EmbedBuilder()
+    .setTitle(`${info.emoji || '⚔️'} ${info.name} (\`${info.id}\`)`)
+    .setFooter({ text: `Aliases: ${info.aliases.join(', ') || '-'}` })
+    .setColor(0x209d5f);
+  const desc = [`**Weapon Cost:** ${info.manaCost}`];
+  if (info.abilityNote) desc.push(`**Description:** ${info.abilityNote}`);
+  embed.setDescription(desc.join('\n'));
+
+  const abilityLines = [];
+  if (info.ability) {
+    abilityLines.push(`\`${info.ability.kind}\`${info.ability.stat ? ` • stat \`${info.ability.stat}\`` : ''}${info.ability.duration ? ` • ${info.ability.duration} turn` : ''}${info.ability.costPerTurn ? ' • bayar WP/turn' : ''}`);
+  }
+  if (abilityLines.length) embed.addFields({ name: 'Ability', value: abilityLines.join('\n'), inline: false });
+
+  if (info.buffs.length) {
+    const effectLines = info.buffs.map(buff => `**${buff.debuff ? 'Debuff' : 'Buff'}: ${buff.name}**${buff.values.length ? ` — ${buff.values.join(' / ')}` : ''}${buff.note ? `\n> ${buff.note}` : ''}`);
+    embed.addFields({ name: 'Effect', value: effectLines.join('\n'), inline: false });
+  }
+
+  const statLines = [];
+  if (info.stats.length) statLines.push(`**Stat (100%):** ${info.stats.map((v, i) => `${i + 1}=${v}`).join(' • ')}`);
+  statLines.push(`**Tipe:** ${info.type || '-'} • **Slot pasif:** ${info.passiveCount}`);
+  embed.addFields({ name: 'Stats', value: statLines.join('\n'), inline: false });
+  return embed;
 }
 
-module.exports = { handleWeaponCommand, resolveWeapon, weaponInfo, formatWeapon, statAt };
+async function handleWeaponCommand(message, args = [], deps = {}) {
+  const reply = deps.send || (payload => message.reply({ ...payload, allowedMentions: { repliedUser: false } }));
+  const weapon = resolveWeapon(args[0]);
+  if (!weapon) return reply({ content: '❌ Senjata tidak ditemukan. Contoh: `d w 133` atau `d w witching hour`.' });
+  return reply({ embeds: [formatEmbed(weapon)] });
+}
+
+module.exports = { handleWeaponCommand, resolveWeapon, weaponInfo, formatWeapon, formatEmbed, statAt };

@@ -323,7 +323,7 @@ async function handlePrefixCommand(message, tracker, deps = {}) {
   }
 
   if (sub === 'w') {
-    return handleWeaponCommand(message, args, { send: text => _sendText(message, text) });
+    return handleWeaponCommand(message, args, { send: payload => _send(message, payload) });
   }
 
   if (sub === 'purge') {
