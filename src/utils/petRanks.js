@@ -5,7 +5,7 @@ const { RANK_ALIASES, RANK_TOKENS } = require('./rankTokens');
 
 // Quality wakil untuk rank standar, agar battleEmoji.rankEmoji() memilih emoji
 // rank asli (custom) yang sudah di-mirror dari Lucy.
-const RANK_QUALITY = { common: 10, uncommon: 30, rare: 50, epic: 70, mythic: 87, legendary: 96.5, fabled: 99.5, transcendent: 99.9 };
+const RANK_QUALITY = { common: 10, uncommon: 30, rare: 50, epic: 70, mythic: 87, legendary: 96.5, fabled: 99.5 };
 
 const GEM = '<a:gem:1522265989046210710>';
 
@@ -13,7 +13,7 @@ const GEM = '<a:gem:1522265989046210710>';
 const RANK_EMOJI = {
   normal: '🐾', common: '⚪', uncommon: '🟢', rare: '🔵', epic: '🟣',
   mythic: '🟠', legendary: '🟡', fabled: '🔴', special: '⭐', hidden: '👻',
-  distorted: '🌀', cpatreon: '💎', patreon: '💖', gem: '💎', transcendent: '🌌',
+  distorted: '🌀', cpatreon: '💎', patreon: '💖', gem: '💎',
 };
 
 // Spesies hewan → rank (referensi Lucy/Lucy). Shortcode unicode; angka di
@@ -78,10 +78,6 @@ const SPECIES = {
   // hidden
   koala: { name: 'Koala', rank: 'hidden' },
   lizard: { name: 'Lizard', rank: 'hidden' },
-  tphoenix: { name: 'tphoenix', rank: 'transcendent' },
-  tscorpion: { name: 'tscorpion', rank: 'transcendent' },
-  tjellyfish: { name: 'tjellyfish', rank: 'transcendent' },
-  twhale: { name: 'twhale', rank: 'transcendent' },
   monkey: { name: 'Monkey', rank: 'hidden' },
   snake: { name: 'Snake', rank: 'hidden' },
   octopus: { name: 'Octopus', rank: 'hidden' },

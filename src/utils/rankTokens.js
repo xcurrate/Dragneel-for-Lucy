@@ -15,7 +15,6 @@ const RANK_ALIASES = {
   p: 'patreon', patreon: 'patreon',
   n: 'normal', normal: 'normal',
   g: 'gem', gem: 'gem',
-  t: 'transcendent', transcendent: 'transcendent', trans: 'transcendent',
 };
 
 const RANK_TOKENS = {
@@ -32,7 +31,6 @@ const RANK_TOKENS = {
   cpatreon: '<a:cpatreon:1541932219772313661>',
   patreon: '<:patreon:1541932179817504822>',
   gem: '<a:gem:1522265989046210710>',
-  transcendent: '<a:transcendent:1581734506660896949>',
 };
 
 function normalizeRank(value) {

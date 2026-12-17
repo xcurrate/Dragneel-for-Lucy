@@ -15,8 +15,8 @@ function ids(tokens) {
 }
 
 test('katalog emoji memuat 7 rank dan metadata wear', () => {
-  assert.deepEqual(catalog.ranks, ['common', 'uncommon', 'rare', 'epic', 'mythic', 'legendary', 'fabled', 'transcendent']);
-  assert.equal(catalog.rankEmojis.length, 8);
+  assert.deepEqual(catalog.ranks, ['common', 'uncommon', 'rare', 'epic', 'mythic', 'legendary', 'fabled']);
+  assert.equal(catalog.rankEmojis.length, 7);
   assert.deepEqual(Object.keys(catalog.wear), ['pristine', 'fine', 'decent', 'worn']);
   assert.equal(catalog.wear.pristine.buff, 5);
   assert.equal(catalog.wear.fine.buff, 3);
