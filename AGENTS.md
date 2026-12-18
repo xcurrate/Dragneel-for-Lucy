@@ -808,3 +808,13 @@ Port dari `battle/` Lucy. Beberapa perilaku **tidak** boleh "dirapikan" karena m
 - Contoh: `ww rr <id> p` (reroll passive), `ww rr <id> s` (reroll stat).
 - Kartu reroll memakai `[CURRENT]`/`[NEW]` (kadang dibungkus backtick: `**\`[CURRENT]\`**`).
 - Stat reroll bisa berisi buff multi-nilai (mis. Thorn Tether 3 nilai) + passive; buff harus dipisah dari passive di panel.
+
+## State terakhir (2026-12-17, sebelum percakapan baru)
+- Head: `e238a8d`; test **1327/1327** lulus; `npm run check` lulus.
+- Data senjata/pasif/hewan = **sumber asli Lucy** (`src/data/*` dari archive dev), lalu ditimpa update dev Lucy.
+- **Rank senjata maksimal Fabled (7 tier)**; **Transcendent hanya untuk hewan** (bukan senjata).
+- Konvensi data: `qualityList` = range stat senjata (bisa beberapa baris); `statCount` = jumlah stat senjata + nilai buff; `manaRange` = [q0, q100] (biaya TURUN saat quality naik); buff dipisah dari pasif.
+- Senjata yang sudah diverifikasi ke kartu Lucy: Withering Staff 132 (MAG 65-95, mana 210-140, Wither 30-50/25-45/35-50), Scepter of Celebrations 131 (mana 160-80, interval 3, Anniversary Blessing 30-70/20-45/10-20 + heal Max HP & Max WP).
+- Fitur baru: `d w <id|nama|alias>` (embed info senjata 100%, Ability→Effect→Stats), `d purge` (jumlah/user/bots/humans, admin atau developer), `d msg` (kirim JSON content/embed/V2, simpan template) + panel dashboard "Kirim Pesan" (channel ID, jenis pesan, template Muat/Kirim).
+- Handler buff: Anniversary Blessing (16) `postTurn` heal Max HP + Max WP; Wither (14) spread; Midnight Curse (15) drain.
+- File untracked (sengaja tidak di-commit): `Weapon Chances.pdf`, `archive-*.tar.gz`, `message-debug.json`.
