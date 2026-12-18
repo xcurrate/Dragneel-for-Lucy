@@ -121,6 +121,17 @@ function createRecorder({ seed, playerSpecs, enemySpecs } = {}) {
         id: buff.id, n: buff.name, d: Boolean(buff.debuff), hp: hpOf(target),
       });
     },
+    // Debuff yang dibuang efek seperti Purification atau Staff of Purity.
+    // `v` hanya HP yang menyertai cleanse itu; heal-nya tetap punya event
+    // `heal` sendiri, jadi halaman tidak perlu menjumlah apa pun.
+    cleanse(target, buff, from, amount) {
+      const t = refOf(target);
+      if (t == null || !buff) return;
+      push({
+        k: 'cleanse', t: turn, r: t, s: refOf(from) ?? null,
+        id: buff.id, n: buff.name, v: Math.round(amount || 0),
+      });
+    },
     act(actor, kind, name) {
       const a = refOf(actor);
       if (a == null) return;

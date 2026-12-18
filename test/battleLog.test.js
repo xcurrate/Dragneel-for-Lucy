@@ -137,6 +137,34 @@ describe('battle log recorder', () => {
     for (const event of damage) assert.ok(event.v > 0);
     for (const event of heal) assert.ok(event.v > 0);
   });
+
+  it('records cleanse events when Purification membuang debuff', () => {
+    const poisoner = [{ slot: 1, label: 'poisoner', level: 50, coeffs: COEFFS, weapon: { id: 8, quality: 100, passives: [] } }];
+    const purifier = [{ slot: 1, label: 'purif', level: 50, coeffs: COEFFS, weapon: { id: 3, quality: 100, passives: [{ id: 29, quality: [100, 100] }] } }];
+
+    let found = null;
+    for (let seed = 1; seed <= 20 && !found; seed++) {
+      const battle = engine.runBattle(poisoner, purifier, { seed, log: true });
+      const cleanses = battle.log.events.filter(e => e.k === 'cleanse');
+      if (cleanses.length) found = { battle, cleanses };
+    }
+    assert.ok(found, 'Purification harus mencatat event cleanse');
+
+    const refs = new Set(found.battle.log.units.map(u => u.ref));
+    for (const event of found.cleanses) {
+      assert.ok(refs.has(event.r), 'cleanse harus menunjuk unit yang dikenal');
+      assert.ok(event.s == null || refs.has(event.s));
+      assert.strictEqual(typeof event.n, 'string');
+      assert.ok(event.n.length > 0, 'nama debuff harus ikut tercatat');
+      assert.ok(event.v > 0, 'cleanse Purification selalu disertai heal');
+    }
+    // Heal-nya tetap punya event sendiri supaya angka HP di log tidak dobel.
+    assert.ok(found.battle.log.events.some(e => e.k === 'heal'));
+
+    const plain = engine.runBattle(poisoner, purifier, { seed: found.battle.log.seed });
+    assert.strictEqual(plain.winner, found.battle.winner);
+    assert.strictEqual(plain.turns, found.battle.turns);
+  });
 });
 
 describe('battle log storage', () => {

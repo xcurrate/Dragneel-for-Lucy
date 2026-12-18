@@ -211,8 +211,11 @@ const PASSIVES = {
       if (!debuff) return;
       if (ctx.rng.next() * 100 >= stats[0]) return;
       const index = unit.buffs.indexOf(debuff);
-      if (index >= 0) unit.buffs.splice(index, 1);
-      heal(ctx, unit, maxHp(unit) * (stats[1] / 100), unit);
+      if (index < 0) return;
+      unit.buffs.splice(index, 1);
+      const amount = maxHp(unit) * (stats[1] / 100);
+      ctx.log?.cleanse?.(unit, debuff, unit, amount);
+      heal(ctx, unit, amount, unit);
     },
   }),
 

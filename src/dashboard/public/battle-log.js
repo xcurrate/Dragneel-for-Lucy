@@ -67,6 +67,12 @@ function describe(event) {
         tag: event.d ? 'debuff' : 'buff',
         body: `${event.n} → ${name(event.r)}${event.s != null ? ` (dari ${name(event.s)})` : ''}`,
       };
+    case 'cleanse':
+      return {
+        tag: 'cleanse',
+        body: `${event.n} dibersihkan dari ${name(event.r)}${event.s != null && event.s !== event.r ? ` (oleh ${name(event.s)})` : ''}`,
+        hint: event.v > 0 ? `+${event.v} HP` : undefined,
+      };
     case 'death':
       return { tag: 'gugur', body: `${name(event.r)} gugur` };
     case 'act': {
@@ -204,8 +210,8 @@ function groupEvents(events) {
   return groups;
 }
 
-function renderEventRow(info, count) {
-  const row = el('div', 'ev ' + info.kind);
+function renderEventRow(info, count, kind) {
+  const row = el('div', 'ev ' + (kind || info.tag));
   row.append(el('span', 'ev-tag', info.tag));
   const body = el('div', 'ev-body');
   body.append(el('span', null, info.body));
@@ -271,7 +277,7 @@ function buildFeed({ playable = true } = {}) {
       turn = event.t;
       host.append(el('div', 'turn-sep', `TURN ${displayTurn(turn)}`));
     }
-    const row = renderEventRow(group.info, group.count);
+    const row = renderEventRow(group.info, group.count, group.kind);
     row.dataset.evFrom = String(group.from);
     row.dataset.evTo = String(group.to);
     host.append(row);
@@ -342,7 +348,7 @@ function renderNow() {
     body.append(el('div', 'now-empty', action.a == null ? 'Efek akhir turn.' : 'Tidak ada kejadian.'));
   } else {
     for (const group of groupEvents(rows)) {
-      body.append(renderEventRow(group.info, group.count));
+      body.append(renderEventRow(group.info, group.count, group.kind));
     }
   }
   host.append(body);
@@ -367,7 +373,7 @@ function goTo(index, { animate = true } = {}) {
     if (action.a != null) flash(action.a, 'attacking');
     for (const event of state.log.events.slice(action.from, action.to)) {
       if (event.k === 'dmg' && event.r != null) flash(event.r, 'hit');
-      if (event.k === 'heal' && event.r != null) flash(event.r, 'healed');
+      if ((event.k === 'heal' || event.k === 'cleanse') && event.r != null) flash(event.r, 'healed');
     }
   }
 

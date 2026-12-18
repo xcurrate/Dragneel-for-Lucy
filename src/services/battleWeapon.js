@@ -526,8 +526,10 @@ const ABILITIES = {
     if (!debuffed) return false;
     e.useMana(actor, weapon.manaCost, ctx);
     const idx = debuffed.buffs.findIndex(b => b.debuff);
-    if (idx >= 0) debuffed.buffs.splice(idx, 1);
+    if (idx < 0) return false;
+    const removed = debuffed.buffs.splice(idx, 1)[0];
     const raw = e.getDamage(actor.stats[ab.stat], weapon.stats[0] / 100, ctx.rng);
+    ctx.log?.cleanse?.(debuffed, removed, actor, raw);
     e.heal(ctx, debuffed, raw, actor);
     applyBuff(ctx, 13, actor, debuffed, ab.duration, buffQuality(weapon.def, weapon.quality));
     return true;

@@ -423,6 +423,10 @@ siap untuk integrasi giveaway nanti.
 - **Recorder bersifat opt-in.** `ctx.log` hanya diisi bila `runBattle({ log: true })`, dan semua
   hook memakai `ctx.log?.` sehingga simulasi massal tidak membayar biaya apa pun. Hasil battle
   tidak berubah dengan atau tanpa log — dijaga `test/battleLog.test.js`.
+- **Event `cleanse`** dicatat oleh `ctx.log.cleanse(target, buff, from, amount)` setiap kali efek
+  membuang debuff: pasif Purification (29) dan ability `purify` Staff of Purity. Heal-nya tetap
+  punya event `heal` sendiri; `v` di event cleanse hanya angka HP yang menyertainya. Tanpa event
+  ini debuff cuma "hilang" dari snapshot dan pemain mengira pasifnya tidak jalan.
 - **Dua endpoint sengaja publik** (di luar gerbang token): `GET /battle-log` dan
   `GET /api/battle-log/:id`. ID 128-bit berfungsi sebagai rahasia tautan; endpoint ini hanya bisa
   membaca, tidak pernah menulis atau menghapus. Semua `/api/*` lain tetap butuh token.

@@ -255,6 +255,7 @@ body {
 }
 .ev.dmg .ev-tag, .ev.death .ev-tag { color: var(--red); }
 .ev.heal .ev-tag { color: var(--accent); }
+.ev.cleanse .ev-tag { color: var(--accent); }
 .ev.buff .ev-tag { color: var(--blue); }
 .ev.debuff .ev-tag { color: var(--purple); }
 .ev.wp .ev-tag { color: var(--gold); }
