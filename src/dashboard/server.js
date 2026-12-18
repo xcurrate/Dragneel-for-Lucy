@@ -16,9 +16,20 @@ const messageDebug = require('../services/messageDebug');
 
 const PUBLIC_DIR = path.join(__dirname, 'public');
 
+// Halaman legal sengaja publik: tautannya dipakai untuk verifikasi aplikasi
+// Discord, jadi tidak boleh berada di balik token dashboard.
+const LEGAL_PAGES = new Map([
+  ['/terms', 'terms.html'],
+  ['/privacy', 'privacy.html'],
+]);
+const LEGAL_CONTACT_DEFAULT = 'pengelola bot melalui server Discord tempat bot ini dipakai';
+
 function json(res, status, value) {
   res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
   res.end(JSON.stringify(value));
+}
+function escapeHtml(value) {
+  return String(value).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
 }
 function safeEqual(a, b) {
   const left = Buffer.from(String(a));
@@ -414,6 +425,20 @@ function startDashboard(client, tracker) {
         else if (!saved.enabled) tracker.stopGuild(guild.id);
         console.log('[Dashboard] Pengaturan diperbarui untuk guild', guild.id);
         return json(res, 200, { ok: true, settings: publicSettings(saved) });
+      }
+      if (req.method === 'GET' && LEGAL_PAGES.has(url.pathname)) {
+        const file = path.join(PUBLIC_DIR, LEGAL_PAGES.get(url.pathname));
+        if (!fs.existsSync(file)) return json(res, 404, { error: 'Not found' });
+        const contact = (process.env.LEGAL_CONTACT || '').trim() || LEGAL_CONTACT_DEFAULT;
+        const html = fs.readFileSync(file, 'utf8').replace(/\{\{CONTACT\}\}/g, escapeHtml(contact));
+        res.writeHead(200, {
+          'Content-Type': 'text/html; charset=utf-8',
+          'X-Content-Type-Options': 'nosniff',
+          'Cache-Control': 'public, max-age=300',
+          // Halaman legal tidak butuh skrip sama sekali; hanya CSS dari origin ini.
+          'Content-Security-Policy': "default-src 'none'; style-src 'self'; base-uri 'none'; frame-ancestors 'none'; form-action 'none'"
+        });
+        return res.end(html);
       }
       if (req.method === 'GET' && url.pathname === '/battle-log') {
         const file = path.join(PUBLIC_DIR, 'battle-log.html');

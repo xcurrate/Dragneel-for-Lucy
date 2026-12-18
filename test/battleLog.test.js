@@ -241,6 +241,30 @@ describe('battle log page', () => {
     }
   });
 
+  it('menyajikan ToS dan kebijakan privasi tanpa token untuk verifikasi aplikasi', async () => {
+    for (const [route, title] of [['/terms', 'Ketentuan Layanan'], ['/privacy', 'Kebijakan Privasi']]) {
+      const res = await fetch(baseUrl + route);
+      assert.strictEqual(res.status, 200, route);
+      assert.match(res.headers.get('content-type'), /text\/html/);
+      assert.match(res.headers.get('content-security-policy'), /default-src 'none'/);
+      const html = await res.text();
+      assert.match(html, new RegExp(title));
+      assert.doesNotMatch(html, /\{\{CONTACT\}\}/, 'placeholder kontak harus terisi');
+    }
+    const css = await fetch(baseUrl + '/assets/legal.css');
+    assert.strictEqual(css.status, 200);
+  });
+
+  it('mengisi kontak halaman legal dari LEGAL_CONTACT', async () => {
+    process.env.LEGAL_CONTACT = 'admin@example.com';
+    try {
+      const html = await (await fetch(baseUrl + '/terms')).text();
+      assert.match(html, /admin@example\.com/);
+    } finally {
+      delete process.env.LEGAL_CONTACT;
+    }
+  });
+
   it('serves a saved log publicly and 404s an unknown one', async () => {
     const store = require(path.join(ROOT, 'src/utils/battleLogStorage'));
     const saved = store.save(run(true).log);

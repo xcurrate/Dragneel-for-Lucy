@@ -453,6 +453,17 @@ siap untuk integrasi giveaway nanti.
 - Gambar hewan diambil dari `imageUrl` di dex (CDN Discord). CSP halaman `/battle-log` karena itu
   mengizinkan `img-src https://cdn.discordapp.com`, tetapi `script-src` tetap `'self'`.
 
+### Halaman legal (`/terms`, `/privacy`)
+- ToS dan Kebijakan Privasi ada di `src/dashboard/public/{terms,privacy}.html` + `legal.css`,
+  disajikan **publik tanpa token** (`LEGAL_PAGES` di `server.js`) karena tautannya dipakai untuk
+  verifikasi aplikasi Discord. Isinya harus tetap sinkron dengan perilaku nyata: data yang
+  disimpan, masa simpan battle log 30 hari, dan OCR yang berjalan lokal tanpa menyimpan gambar.
+- CSP halaman ini `default-src 'none'` — murni HTML + satu CSS, tanpa skrip. Kalau nanti butuh
+  skrip, tambahkan route terpisah, jangan longgarkan CSP halaman legal.
+- Kontak di kedua halaman diisi dari env `LEGAL_CONTACT` (di-escape saat render). Bila kosong,
+  dipakai kalimat "pengelola bot melalui server Discord tempat bot ini dipakai" — jangan
+  menaruh email pribadi di file kalau tidak ingin ikut ter-commit.
+
 ## Mesin simulasi battle (`src/services/battle*.js`)
 Port dari `battle/` Lucy. Beberapa perilaku **tidak** boleh "dirapikan" karena memang begitu di sumber:
 

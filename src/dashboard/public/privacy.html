@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Kebijakan Privasi · Dragneel</title>
+<link rel="stylesheet" href="/assets/legal.css">
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <p class="eyebrow">Dragneel</p>
+    <h1>Kebijakan Privasi</h1>
+    <p class="meta">Berlaku sejak 18 Desember 2026 · Terakhir diperbarui 18 Desember 2026</p>
+    <nav class="nav">
+      <a href="/terms">Ketentuan Layanan</a>
+      <a href="/privacy" aria-current="page">Kebijakan Privasi</a>
+    </nav>
+  </header>
+
+  <main class="card">
+    <p class="summary">
+      Dragneel hanya menyimpan data yang dibutuhkan agar fitur bot berjalan: ID Discord, pengaturan
+      server, dan data permainan. Kami tidak menjual data, tidak menampilkan iklan, dan tidak memakai
+      layanan analitik pihak ketiga. Ringkasan lengkapnya ada di bawah.
+    </p>
+
+    <section>
+      <h2><span class="num">1.</span>Data yang kami proses</h2>
+      <table>
+        <thead>
+          <tr><th>Kategori</th><th>Contoh data</th><th>Tujuan</th></tr>
+        </thead>
+        <tbody>
+          <tr>
+            <td>Identitas Discord</td>
+            <td>User ID, username, nama tampilan, URL avatar, dan riwayat nama (username serta nama tampilan per server, dicatat sejak fitur riwayat nama aktif)</td>
+            <td>Menjalankan perintah, menandai pemilik data permainan, menampilkan leaderboard, dan fitur riwayat nama</td>
+          </tr>
+          <tr>
+            <td>Data server</td>
+            <td>ID server, ID channel, ID role, prefix, dan pengaturan fitur (boss tracker, auto thread rep, auto delete, notifikasi, family 100, dan sejenisnya)</td>
+            <td>Menyimpan konfigurasi yang diatur admin server</td>
+          </tr>
+          <tr>
+            <td>Data permainan</td>
+            <td>Hewan dan dex, level serta XP, item dan mata uang, susunan team dan template, hasil simulasi, damage boss, quest, skor Family 100, math race, hasil hunt dan pet tracker, penghitung aktivitas Lucy, reminder, serta catatan server</td>
+            <td>Menyimpan progres dan menjalankan fitur permainan</td>
+          </tr>
+          <tr>
+            <td>Konten yang kamu kirim</td>
+            <td>Teks perintah, teks reminder dan catatan, susunan team, tangkapan layar untuk dibaca (OCR), serta tautan atau gambar yang kamu lampirkan</td>
+            <td>Memproses permintaanmu dan menyimpan hasilnya bila fitur membutuhkannya</td>
+          </tr>
+          <tr>
+            <td>Battle log</td>
+            <td>Susunan kedua tim, urutan kejadian, dan snapshot HP/WP/buff selama pertarungan</td>
+            <td>Menampilkan ulang pertarungan di halaman battle log</td>
+          </tr>
+          <tr>
+            <td>Data teknis</td>
+            <td>Log runtime di memori (maksimal 300 entri terakhir), waktu proses perintah, dan pesan kesalahan</td>
+            <td>Menjaga bot berjalan dan menelusuri masalah</td>
+          </tr>
+          <tr>
+            <td>Message debug (opsional)</td>
+            <td>Salinan data pesan pada channel yang dipilih, hanya bila admin server mengaktifkannya</td>
+            <td>Menelusuri format pesan bot lain; dapat dimatikan dan dihapus dari dashboard</td>
+          </tr>
+        </tbody>
+      </table>
+      <p class="muted">
+        Semua data disimpan di penyimpanan milik bot (berkas SQLite dan JSON pada folder <code>data</code>
+        di server tempat bot dijalankan).
+      </p>
+    </section>
+
+    <section>
+      <h2><span class="num">2.</span>Data yang tidak kami ambil</h2>
+      <ul>
+        <li>Kami tidak menyimpan isi percakapan umum di server. Pesan hanya diproses sesaat untuk mengenali perintah atau fitur yang memang diaktifkan admin.</li>
+        <li>Kami tidak mengirim pesan langsung (DM) kecuali kamu lebih dulu berinteraksi dengan bot, misalnya mengatur notifikasi atau memakai perintah lewat DM.</li>
+        <li>Kami tidak meminta dan tidak menyimpan kata sandi, token akun, data pembayaran, atau dokumen pribadi.</li>
+        <li>Kami tidak memakai cookie iklan, pixel pelacak, atau layanan analitik pihak ketiga.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="num">3.</span>Cara data dipakai</h2>
+      <ul>
+        <li>Menjalankan perintah dan fitur yang kamu minta.</li>
+        <li>Menyimpan pengaturan server agar tidak perlu diatur ulang setiap restart.</li>
+        <li>Menampilkan leaderboard, riwayat, dan battle log.</li>
+        <li>Menjaga keamanan dan kestabilan layanan, misalnya mendeteksi penyalahgunaan atau memperbaiki kesalahan.</li>
+      </ul>
+      <p>Kami tidak memakai data untuk iklan, profiling, atau menjualnya kepada pihak lain.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">4.</span>Penyimpanan dan masa simpan</h2>
+      <ul>
+        <li><strong>Battle log</strong> disimpan paling lama 30 hari, lalu dihapus otomatis.</li>
+        <li><strong>Log runtime</strong> hanya ada di memori proses dan hilang saat bot restart.</li>
+        <li><strong>Data permainan, pengaturan server, catatan, reminder, dan riwayat nama</strong> disimpan sampai dihapus, baik oleh admin melalui dashboard, atas permintaanmu, maupun saat layanan dihentikan.</li>
+        <li>Penyedia hosting dapat menyimpan cadangan (backup) berkas server sesuai kebijakan mereka sendiri.</li>
+      </ul>
+    </section>
+
+    <section>
+      <h2><span class="num">5.</span>Berbagi data dengan pihak lain</h2>
+      <ul>
+        <li><strong>Discord</strong> — bot membaca dan mengirim data melalui API Discord agar fiturnya berfungsi.</li>
+        <li><strong>Penyedia hosting</strong> — server atau panel tempat bot dijalankan menyimpan berkas data bot di disknya.</li>
+        <li><strong>Pembaca tangkapan layar (OCR)</strong> — berjalan di dalam proses bot pada server yang sama. Gambar yang kamu unggah tidak dikirim ke layanan luar dan tidak disimpan sebagai berkas.</li>
+      </ul>
+      <p>
+        Kami tidak menjual, menyewakan, atau membagikan data ke pengiklan. Data hanya dapat dibuka jika
+        diwajibkan hukum yang berlaku.
+      </p>
+    </section>
+
+    <section>
+      <h2><span class="num">6.</span>Tautan battle log bersifat publik</h2>
+      <p>
+        Saat kamu memakai fitur battle log, bot membuat tautan dengan ID acak 128-bit. Siapa pun yang
+        memiliki tautan tersebut dapat melihat isi pertarungan, termasuk nama hewan, susunan team, dan
+        angka HP/WP. Tautan itu tidak menampilkan ID Discord-mu, tetapi nama hewan atau label team yang
+        kamu pakai bisa dikenali orang lain. Jangan bagikan tautan ke tempat yang tidak kamu inginkan.
+      </p>
+    </section>
+
+    <section>
+      <h2><span class="num">7.</span>Keamanan</h2>
+      <ul>
+        <li>Akses dashboard dilindungi token rahasia dan hanya untuk pengelola bot.</li>
+        <li>Berkas data hanya dapat diakses dari dalam server tempat bot dijalankan.</li>
+        <li>Kami membatasi data yang dikumpulkan sesuai kebutuhan fitur.</li>
+      </ul>
+      <p class="muted">
+        Tidak ada sistem yang sepenuhnya aman. Kami tidak dapat menjamin keamanan mutlak, tetapi akan
+        menindaklanjuti laporan masalah keamanan secepat mungkin.
+      </p>
+    </section>
+
+    <section>
+      <h2><span class="num">8.</span>Hak kamu</h2>
+      <ul>
+        <li><strong>Melihat</strong> data permainanmu lewat perintah yang tersedia (misalnya daftar hewan, team, atau riwayat).</li>
+        <li><strong>Memperbaiki</strong> data yang salah dengan menghubungi kami.</li>
+        <li><strong>Menghapus</strong> data permainan atau riwayatmu dengan menghubungi kami melalui kontak di bawah.</li>
+        <li><strong>Berhenti</strong> kapan saja dengan tidak memakai bot. Menghapus bot dari server menghentikan pengumpulan data baru untuk server itu; data lama dapat dihapus atas permintaan.</li>
+      </ul>
+      <p>Permintaan akan diproses setelah kami dapat memastikan bahwa kamu memang pemilik data tersebut.</p>
+    </section>
+
+    <section>
+      <h2><span class="num">9.</span>Anak-anak</h2>
+      <p>
+        Dragneel tidak ditujukan untuk anak di bawah usia minimum Discord (13 tahun atau usia dewasa di
+        negaramu). Jika kami mengetahui ada data dari anak di bawah batas tersebut, data itu akan dihapus.
+      </p>
+    </section>
+
+    <section>
+      <h2><span class="num">10.</span>Perubahan kebijakan</h2>
+      <p>
+        Kebijakan ini dapat diperbarui sewaktu-waktu. Versi terbaru selalu tersedia di halaman ini
+        beserta tanggal pembaruannya. Perubahan besar akan diumumkan melalui server tempat bot dipakai.
+      </p>
+    </section>
+
+    <section>
+      <h2><span class="num">11.</span>Kontak</h2>
+      <p>
+        Pertanyaan, permintaan akses, atau penghapusan data: <strong>{{CONTACT}}</strong>. Ketentuan
+        penggunaan bot ada di <a href="/terms">Ketentuan Layanan</a>.
+      </p>
+    </section>
+  </main>
+
+  <p class="foot">
+    Dragneel bukan produk resmi Discord Inc. maupun game Animal Battle. Halaman ini hanya berisi teks dan
+    tidak menjalankan skrip apa pun.
+  </p>
+</div>
+</body>
+</html>
