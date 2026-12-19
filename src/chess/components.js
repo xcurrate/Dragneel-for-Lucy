@@ -210,12 +210,12 @@ function moveModal(game) {
     .addComponents(new ActionRowBuilder().addComponents(
       new TextInputBuilder()
         .setCustomId('move')
-        .setLabel('Koordinat langkah (contoh e2e4)')
+        .setLabel('Langkah (e2e4 atau Qf5)')
         .setStyle(TextInputStyle.Short)
-        .setMinLength(4)
-        .setMaxLength(5)
+        .setMinLength(2)
+        .setMaxLength(6)
         .setRequired(true)
-        .setPlaceholder('e2e4 · promosi: e7e8q'),
+        .setPlaceholder('e2e4 · Qf5 · promosi: e7e8q'),
     ));
 }
 

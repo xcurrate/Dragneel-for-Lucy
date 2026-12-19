@@ -144,6 +144,37 @@ describe('chess utils', () => {
     assert.equal(utils.parseMoveInput('').ok, false);
   });
 
+  it('mengubah notasi bidak jadi kotak asal dan tujuan', () => {
+    const resolve = (fen, value) => utils.resolveMoveInput(engine.create(fen), value);
+    const awal = undefined;
+
+    assert.deepEqual(resolve(awal, 'e4'), { ok: true, from: 'e2', to: 'e4', promotion: null });
+    assert.deepEqual(resolve(awal, 'Nf3'), { ok: true, from: 'g1', to: 'f3', promotion: null });
+    assert.deepEqual(resolve(awal, 'nf3'), { ok: true, from: 'g1', to: 'f3', promotion: null });
+    assert.deepEqual(resolve(awal, 'e2e4'), { ok: true, from: 'e2', to: 'e4', promotion: null }, 'koordinat tetap jalan');
+
+    const ratu = 'rnbqkbnr/pppp1ppp/8/4p3/8/3Q4/PPPP1PPP/RNB1KBNR w KQkq - 0 3';
+    assert.deepEqual(resolve(ratu, 'Qf5'), { ok: true, from: 'd3', to: 'f5', promotion: null });
+    assert.equal(resolve(ratu, 'Qf5+').ok, true, 'penanda skak diabaikan');
+    assert.equal(resolve(ratu, 'Qxf5').ok, false, 'tanda tangkap tanpa bidak lawan ditolak');
+
+    const rokade = 'r3k2r/8/8/8/8/8/8/R3K2R w KQkq - 0 1';
+    assert.deepEqual(resolve(rokade, 'O-O'), { ok: true, from: 'e1', to: 'g1', promotion: null });
+    assert.deepEqual(resolve(rokade, '0-0-0'), { ok: true, from: 'e1', to: 'c1', promotion: null });
+
+    const promosi = '8/P7/8/8/8/8/8/K6k w - - 0 1';
+    assert.deepEqual(resolve(promosi, 'a8=Q'), { ok: true, from: 'a7', to: 'a8', promotion: 'q' });
+    assert.deepEqual(resolve(promosi, 'a8=N'), { ok: true, from: 'a7', to: 'a8', promotion: 'n' });
+    assert.deepEqual(resolve(promosi, 'a8'), { ok: true, from: 'a7', to: 'a8', promotion: 'q' }, 'promosi tanpa huruf = ratu');
+
+    const duaKuda = '4k3/8/8/8/8/8/8/1N1NK3 w - - 0 1';
+    assert.match(resolve(duaKuda, 'Nc3').error, /ambigu/i);
+    assert.deepEqual(resolve(duaKuda, 'Nbc3'), { ok: true, from: 'b1', to: 'c3', promotion: null });
+
+    assert.match(resolve(awal, 'Qf5').error, /tidak ada langkah legal/i);
+    assert.match(resolve(awal, 'xx').error, /Format langkah/i);
+  });
+
   it('menentukan sisi pemain dan lawannya', () => {
     const game = { white_id: '1', black_id: '2' };
     assert.equal(utils.sideOf(game, '1'), 'white');

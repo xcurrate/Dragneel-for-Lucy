@@ -200,7 +200,9 @@ async function makeMove(gameId, userId, rawInput, { now = Date.now() } = {}) {
     const toMove = engine.turnSide(chess);
     if (toMove !== side) throw new ChessError('Sekarang giliran ' + (toMove === 'white' ? 'Putih' : 'Hitam') + '.');
 
-    const input = typeof rawInput === 'string' ? utils.parseMoveInput(rawInput) : rawInput;
+    // String bisa berupa koordinat ("e2e4") atau notasi bidak ("Qf5"); keduanya
+    // diselesaikan di satu tempat supaya prefix, modal, dan tombol sama-sama dapat.
+    const input = typeof rawInput === 'string' ? utils.resolveMoveInput(chess, rawInput) : rawInput;
     if (!input || !input.ok) throw new ChessError(input?.error || 'Format langkah tidak valid.');
 
     const applied = engine.applyMove(chess, input);

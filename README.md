@@ -566,13 +566,13 @@ Prefix:
 - `d chess play @lawan [putih|hitam|acak] [10+0|bebas]` — kirim tantangan (kedaluwarsa 60 detik). Lawan menjawab dengan tombol **Accept** atau `d chess accept`.
 - `d chess ai <mudah|sedang|sulit> [putih|hitam] [10+0|bebas]` — melawan Stockfish. PvE tidak mengubah ELO.
 - **Mode waktu:** `10+0` (default, 10 menit per pemain) atau `bebas`/`tanpa-batas`/`inf` — tanpa jam sama sekali, jadi tidak ada timeout. Bisa juga lewat opsi `time` di slash command.
-- `d chess move e2e4` — jalan (promosi `e7e8q`); `d chess board` kirim ulang papan; `d chess fen` salin FEN.
+- `d chess move e2e4` — jalan (promosi `e7e8q`); notasi bidak juga diterima: `d chess move Qf5`, `Nbd2`, `exd5`, `e4`, `e8=Q`, `O-O`; `d chess board` kirim ulang papan; `d chess fen` salin FEN.
 - `d chess draw` / `d chess draw accept|decline`, `d chess resign`, `d chess accept` / `d chess decline`.
 - `d chess profile [@user]`, `d chess lb`, `d chess history [@user]`.
 
 Slash: `/chess play`, `/chess ai`, `/chess profile`, `/chess leaderboard`, `/chess history`.
 
-Di papan: tombol **Move** membuka modal koordinat (`e2e4`, promosi `e7e8q`), lalu **Offer Draw**, **Resign**, **Move History**, dan **Copy FEN** (FEN dikirim ephemeral sebagai inline code, sekali ketuk untuk menyalin). Select menu "lihat langkah legal" menampilkan papan ephemeral dengan titik tujuan legal untuk bidak yang dipilih. Papan dibalik mengikuti pemain yang sedang bergerak, dengan highlight langkah terakhir dan kotak raja yang diskak.
+Di papan: tombol **Move** membuka modal langkah (`e2e4` atau `Qf5`, promosi `e7e8q`), lalu **Offer Draw**, **Resign**, **Move History**, dan **Copy FEN** (FEN dikirim ephemeral sebagai inline code, sekali ketuk untuk menyalin). Select menu "lihat langkah legal" menampilkan papan ephemeral dengan titik tujuan legal untuk bidak yang dipilih. Papan dibalik mengikuti pemain yang sedang bergerak, dengan highlight langkah terakhir dan kotak raja yang diskak.
 
 Menyiapkan Stockfish (khusus PvE):
 

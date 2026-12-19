@@ -120,7 +120,7 @@ const PAGES = {
         value: [
           `\`${prefix} chess play @lawan [putih|hitam|acak]\` — tantangan PvP`,
           `\`${prefix} chess ai <mudah|sedang|sulit>\` — lawan Stockfish`,
-          `\`${prefix} chess move e2e4\` · \`${prefix} chess board\` · \`${prefix} chess fen\``,
+          `\`${prefix} chess move e2e4\` / \`${prefix} chess move Qf5\` · \`${prefix} chess board\` · \`${prefix} chess fen\``,
           `\`${prefix} chess profile|lb|history\``,
         ].join('\n'),
       },

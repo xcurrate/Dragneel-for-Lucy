@@ -87,6 +87,24 @@ describe('chess manager · langkah', () => {
     assert.notEqual(stored.fen, game.fen);
   });
 
+  it('menerima notasi bidak tanpa kotak asal', async () => {
+    const game = pvpGame();
+    const pertama = await manager.makeMove(game.game_id, '111', 'e4');
+    assert.equal(pertama.move.san, 'e4');
+    const kedua = await manager.makeMove(game.game_id, '222', 'e5');
+    assert.equal(kedua.move.san, 'e5');
+    const ketiga = await manager.makeMove(game.game_id, '111', 'Nf3');
+    assert.equal(ketiga.move.san, 'Nf3');
+    const keempat = await manager.makeMove(game.game_id, '222', 'Nc6');
+    assert.equal(keempat.move.san, 'Nc6');
+  });
+
+  it('menolak notasi bidak yang ambigu atau tidak legal', async () => {
+    const game = pvpGame();
+    await assert.rejects(() => manager.makeMove(game.game_id, '111', 'Qf5'), /tidak ada langkah legal/i);
+    assert.equal(manager.parseMoves(database.getGame(game.game_id).moves).length, 0);
+  });
+
   it('menolak langkah ilegal, langkah di luar giliran, dan bukan pemain', async () => {
     const game = pvpGame();
     await assert.rejects(() => manager.makeMove(game.game_id, '111', 'e2e5'), /tidak legal/i);

@@ -836,7 +836,8 @@ Port dari `battle/` Lucy. Beberapa perilaku **tidak** boleh "dirapikan" karena m
 Catur Discord: PvP lewat tantangan, PvE melawan Stockfish, papan PNG, jam 10+0 atau tanpa batas, dan ELO global.
 Perintah prefix (`src/chess/prefix.js`, alias `chess`/`catur`, didispatch dari
 `src/commands/prefix.js`): `d chess play @lawan [putih|hitam|acak]`, `d chess ai <mudah|sedang|sulit>`,
-`d chess move e2e4`, `d chess board`, `d chess fen`, `d chess draw [accept|decline]`, `d chess resign`,
+`d chess move e2e4` (atau notasi bidak `Qf5`, `Nbd2`, `exd5`, `e8=Q`, `O-O`), `d chess board`, `d chess fen`,
+`d chess draw [accept|decline]`, `d chess resign`,
 `d chess accept|decline`, `d chess profile|lb|history`. Slash tetap ada: `/chess play|ai|profile|leaderboard|history`.
 Interaksi dirutekan di `src/index.js` (cek `chess.*` sebelum handler lama); slash didaftarkan di
 `src/deploy-commands.js`.

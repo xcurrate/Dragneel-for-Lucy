@@ -69,7 +69,7 @@ function usagePayload(prefix) {
       {
         name: '♟️ Saat bermain',
         value: [
-          '`' + p + ' move e2e4` — jalan (promosi: `e7e8q`)',
+          '`' + p + ' move e2e4` atau `' + p + ' move Qf5` — jalan (promosi: `e7e8q`)',
           '`' + p + ' board` — kirim ulang papan di channel ini',
           '`' + p + ' fen` — salin FEN posisi sekarang',
           '`' + p + ' draw` / `' + p + ' draw accept|decline`',
@@ -196,7 +196,7 @@ async function pveAction(message, rest, prefix, send) {
 async function moveAction(message, rest, prefix, send) {
   const input = rest[0];
   if (!input) {
-    return send({ content: '❌ Format: `' + prefix + ' chess move e2e4` (promosi: `e7e8q`)' });
+    return send({ content: '❌ Format: `' + prefix + ' chess move e2e4` atau `' + prefix + ' chess move Qf5` (promosi: `e7e8q`)' });
   }
   const game = activeGameOrNull(message.author.id);
   if (!game) {

@@ -153,6 +153,26 @@ describe('chess prefix · alur PvP', () => {
     assert.equal(manager.parseMoves(database.getGame(game.game_id).moves).length, 1);
   });
 
+  it('bisa jalan dengan notasi bidak tanpa kotak asal', async () => {
+    const client = makeClient();
+    await run('d chess play <@' + OPPONENT + '> putih', { client, mentions: [{ id: OPPONENT, bot: false }] });
+    await run('d chess accept', { client, userId: OPPONENT });
+    const game = database.listActiveGames()[0];
+
+    await run('d chess move e4', { client, userId: CHALLENGER });
+    await run('d chess move e5', { client, userId: OPPONENT });
+    await run('d chess move Nf3', { client, userId: CHALLENGER });
+
+    const moves = manager.parseMoves(database.getGame(game.game_id).moves).map(move => move.san);
+    assert.deepEqual(moves, ['e4', 'e5', 'Nf3']);
+    const edited = client.edits[client.edits.length - 1];
+    assert.match(edited.embeds[0].data.description, /Nf3/);
+
+    const salah = await run('d chess move Qf5', { client, userId: OPPONENT });
+    assert.match(lastReply(salah.replies).content, /tidak ada langkah legal/i);
+    assert.equal(manager.parseMoves(database.getGame(game.game_id).moves).length, 3);
+  });
+
   it('membuat tantangan tanpa batas waktu lewat kata `bebas`', async () => {
     const client = makeClient();
     await run('d chess play <@' + OPPONENT + '> bebas putih', { client, mentions: [{ id: OPPONENT, bot: false }] });
