@@ -84,7 +84,7 @@ describe('d tm auto', () => {
     store.setActiveTeam('u9', team.name);
     const replies = [];
     await command.handleTeamCommand(message('u9'), ['auto'], 'd', { sendEmbed: sender(replies) });
-    assert.match(JSON.stringify(replies), /tm auto \[tim\] \[slot=<n>\] \[level=<n>\]/);
+    assert.match(JSON.stringify(replies), /tm auto \[tim\] \[slot=<n>\] \[lvl<n>\|lvl<n>\/<m>\]/);
   });
 
   it('menolak tim yang tidak ada', async () => {
@@ -181,7 +181,7 @@ describe('d tm auto', () => {
       const text = JSON.stringify(replies.at(-1).lastEdit);
       assert.match(text, /finalis 20 run/);
       assert.match(text, /senjata quality 85/);
-      assert.match(text, /level 60/);
+      assert.match(text, /level kita 60/);
       assert.match(text, /Lv 60/);
     });
   });
@@ -239,6 +239,28 @@ describe('d tm auto', () => {
     const replies = [];
     await command.handleTeamCommand(message('u13'), ['auto', 'passives=4', 'vs', '100', 'snail'], 'd', { sendEmbed: sender(replies) });
     assert.match(JSON.stringify(replies), /passives=. harus angka 1-3/);
+  });
+
+  it('menerima flag lvl seperti d sim', async () => {
+    const team = store.createTeam('u15', 'Lvl').team;
+    store.setActiveTeam('u15', team.name);
+    store.setSlot('u15', team.name, 1, { level: 90, custom: { hp: 8, att: 1, pr: 2, wp: 3, mag: 5, mr: 1 } });
+
+    await withFewWeapons(async () => {
+      const header = async args => {
+        const { message: msg, replies } = autoMessage('u15');
+        await command.handleTeamCommand(msg, args, 'd');
+        return replies[0].payload.embeds[0].data.description.split('\n')[1];
+      };
+      assert.match(await header(['auto', 'lvl100/60', 'vs', '100', 'snail']), /level kita 100 · level lawan 60/);
+      assert.match(await header(['auto', 'lvl/40', 'vs', '100', 'snail']), /level lawan 40/);
+      assert.doesNotMatch(await header(['auto', 'lvl/40', 'vs', '100', 'snail']), /level kita/);
+      assert.match(await header(['auto', '-lvl70', 'level=80', 'vs', '100', 'snail']), /level kita 80 · level lawan 70/);
+    });
+
+    const replies = [];
+    await command.handleTeamCommand(message('u15'), ['auto', 'lvl', 'vs', '100', 'snail'], 'd', { sendEmbed: sender(replies) });
+    assert.match(JSON.stringify(replies), /Format level salah/);
   });
 
   it('menolak opsi yang tidak relevan untuk auto', async () => {

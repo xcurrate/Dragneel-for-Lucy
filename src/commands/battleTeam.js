@@ -56,10 +56,11 @@ function usageSections(prefix = 'd') {
     {
       name: '🤖 Optimasi Otomatis',
       value: [
-        `\`${prefix} tm auto [tim] [slot=<n>] [level=<n>] [quality=<n>] [runs=<n>] [passives=1-3] vs <komposisi lawan>\``,
+        `\`${prefix} tm auto [tim] [slot=<n>] [lvl<n>|lvl<n>/<m>] [quality=<n>] [runs=<n>] [passives=1-3] vs <komposisi lawan>\``,
         `Mis. \`${prefix} tm auto slot=1 level=60 quality=85 vs 91 adawong aegis frarm frarm\``,
         'Tanpa `slot=`, semua slot terisi dicari. Dengan `slot=1` (boleh `slot=1,2`), hanya slot itu yang dicarikan senjata; slot lain tetap bertarung memakai senjata tersimpan.',
-        '`level=` menimpa level tim saat dihitung, `quality=` quality senjata kandidat (default 100), `runs=` jumlah run finalis (default 60, 10-500).',
+        'Level seperti perintah simulasi: `lvl100` (kedua sisi), `lvl100/60` (kita/lawan), `lvl/40` (lawan saja); `level=` hanya sisi kita dan menang atas `lvl`.',
+        '`quality=` quality senjata kandidat (default 100), `runs=` jumlah run finalis (default 60, 10-500).',
         '`passives=` = jumlah pasif maksimal yang dicari (default 3, sesuai batas senjata): 1 hanya pasif tunggal, 2 ikut pasangan, 3 ikut tiga pasif untuk Orb of Potency.',
         'Pencarian dua tahap: saring 12 run untuk semua kombinasi, lalu 8 finalis diuji `runs` kali dengan seed tetap supaya hasil konsisten.',
         'Tanpa nama/ID, dipakai tim aktif. Tiap kombinasi dijalankan 10 kali; senjata dianggap Fabled (100). Hasil tidak disimpan, pasang manual dengan `tm s`.',
@@ -320,6 +321,9 @@ const AUTO_TOP = 3;
 // berasal dari senjata/pasif, bukan undian, dan pengulangan perintah konsisten.
 const AUTO_SEED = 20261218;
 const AUTO_OPTIONS = ['slot', 'level', 'quality', 'runs', 'passives'];
+// Sama seperti `d sim`: `lvl100` (kedua sisi), `lvl100/60` (kita/lawan), `lvl/40`
+// (lawan saja). `level=` tetap menang atas `lvl` untuk sisi kita.
+const AUTO_LEVEL_PATTERN = /^-?lvl(\d*)(?:\/(\d*))?$/;
 // Opsi ini milik `team add`/`tm s`; di `tm auto` senjata dan pasif justru dicari.
 const AUTO_REJECTED = ['weapon', 'passive', 'label'];
 
@@ -442,7 +446,7 @@ async function autoTeam({ message, rest, prefix, send }) {
   const vsIdx = rest.findIndex(arg => String(arg).toLowerCase() === 'vs');
   if (vsIdx < 0) {
     return say(send, message, [
-      `Format: \`${prefix} tm auto [tim] [slot=<n>] [level=<n>] [quality=<n>] [runs=<n>] [passives=1-3] vs <komposisi lawan>\``,
+      `Format: \`${prefix} tm auto [tim] [slot=<n>] [lvl<n>|lvl<n>/<m>] [level=<n>] [quality=<n>] [runs=<n>] [passives=1-3] vs <komposisi lawan>\``,
       `Contoh: \`${prefix} tm auto vs 91 adawong aegis frarm frarm\` (semua slot, tim aktif)`,
       `\`${prefix} tm auto 3 slot=1 level=60 quality=85 vs ...\` (tim ID 3, hanya slot 1)`,
     ].join('\n'));
@@ -450,13 +454,24 @@ async function autoTeam({ message, rest, prefix, send }) {
 
   const options = new Map();
   const nameParts = [];
+  let levelFlag = null;
   for (const arg of rest.slice(0, vsIdx)) {
+    const levelMatch = AUTO_LEVEL_PATTERN.exec(arg);
+    if (levelMatch) {
+      const player = levelMatch[1] ? Number(levelMatch[1]) : null;
+      const enemy = levelMatch[2] === undefined ? player : (levelMatch[2] ? Number(levelMatch[2]) : null);
+      if (player == null && enemy == null) {
+        return say(send, message, `Format level salah. Contoh: \`${prefix} tm auto lvl100 vs ...\`, \`${prefix} tm auto lvl100/60 vs ...\`, \`${prefix} tm auto lvl/40 vs ...\`.`);
+      }
+      levelFlag = { player, enemy };
+      continue;
+    }
     const match = /^([a-zA-Z]+)=(.+)$/.exec(arg);
     const key = match ? match[1].toLowerCase() : null;
     if (key && AUTO_OPTIONS.includes(key)) {
       options.set(key, match[2]);
     } else if (key && AUTO_REJECTED.includes(key)) {
-      return say(send, message, `Opsi \`${key}=\` tidak dipakai di \`tm auto\` — senjata dan pasif justru yang dicari. Opsi yang bisa dipakai: \`slot=\`, \`level=\`, \`quality=\`, \`runs=\`, \`passives=\`.`);
+      return say(send, message, `Opsi \`${key}=\` tidak dipakai di \`tm auto\` — senjata dan pasif justru yang dicari. Opsi yang bisa dipakai: \`slot=\`, \`level=\`, \`quality=\`, \`runs=\`, \`passives=\`, atau \`lvl100\`.`);
     } else {
       nameParts.push(arg);
     }
@@ -465,9 +480,13 @@ async function autoTeam({ message, rest, prefix, send }) {
   const blueprint = rest.slice(vsIdx + 1).join(' ');
   if (!blueprint) return say(send, message, `Sebutkan lawannya. Contoh: \`${prefix} tm auto vs 91 adawong aegis frarm frarm\``);
 
-  const levelOverride = options.has('level') ? Number(options.get('level')) : null;
+  const levelOverride = options.has('level') ? Number(options.get('level')) : (levelFlag ? levelFlag.player : null);
   if (levelOverride !== null && (!Number.isInteger(levelOverride) || levelOverride < 1 || levelOverride > MAX_LEVEL)) {
-    return say(send, message, `\`level=\` harus angka 1-${MAX_LEVEL}.`);
+    return say(send, message, `\`level=\`/\`lvl\` harus angka 1-${MAX_LEVEL}.`);
+  }
+  const enemyLevel = levelFlag ? levelFlag.enemy : null;
+  if (enemyLevel !== null && (!Number.isInteger(enemyLevel) || enemyLevel < 1 || enemyLevel > MAX_LEVEL)) {
+    return say(send, message, `Level lawan harus angka 1-${MAX_LEVEL}.`);
   }
   const weaponQuality = options.has('quality') ? Number(options.get('quality')) : 100;
   if (!Number.isFinite(weaponQuality) || weaponQuality < 0 || weaponQuality > 100) {
@@ -516,7 +535,10 @@ async function autoTeam({ message, rest, prefix, send }) {
 
   const opponentSide = simParser.parseInlineSide(blueprint, { prefix });
   if (opponentSide.error) return say(send, message, `❌ ${opponentSide.error}`);
-  const opponent = { label: opponentSide.label || 'lawan', specs: opponentSide.specs };
+  const opponent = {
+    label: opponentSide.label || 'lawan',
+    specs: enemyLevel === null ? opponentSide.specs : opponentSide.specs.map(spec => ({ ...spec, level: enemyLevel })),
+  };
 
   // Semua slot terisi ikut disimulasikan; `targets` hanya menentukan slot mana yang
   // dicarikan senjata baru.
@@ -536,7 +558,10 @@ async function autoTeam({ message, rest, prefix, send }) {
   const total = perSlotCount * targets.length;
 
   const scope = wanted ? `slot ${wanted.join(', ')}` : `${targets.length} slot`;
-  const levelText = levelOverride ? ` · level ${levelOverride}` : '';
+  const levelBits = [];
+  if (levelOverride) levelBits.push(`level kita ${levelOverride}`);
+  if (enemyLevel) levelBits.push(`level lawan ${enemyLevel}`);
+  const levelText = levelBits.length ? ` · ${levelBits.join(' · ')}` : '';
   const pairText = passiveCap === 1 ? ' · pasif tunggal' : ` · pasif maks ${passiveCap}`;
   const header = `🤖 **Auto team** · **${team.name}** vs ${opponent.label}\n_${scope} · saring ${AUTO_SCREEN_RUNS} run, finalis ${finalRuns} run · senjata quality ${weaponQuality}${levelText}${pairText}_`;
   const progress = await message.reply({ embeds: [warnEmbed(`${header}\nMulai menghitung ${total} kombinasi…`)] }).catch(() => null);

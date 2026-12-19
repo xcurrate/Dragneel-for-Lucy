@@ -381,6 +381,7 @@ function parseInlineSide(input, { defaultLevel = data.DEFAULT_LEVEL, prefix = 'd
     }
     if (unit.weapon) {
       const def = data.weapons().find(weapon => weapon.id === unit.weapon.id);
+      if (!def) return { error: `Unit ${index + 1}: senjata tidak dikenal di data.` };
       const { min, max } = data.passiveRange(def);
       if (unit.passives.length < min || unit.passives.length > max) {
         const slotText = min === max ? `${max} pasif` : `${min}-${max} pasif`;

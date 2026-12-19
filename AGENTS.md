@@ -472,7 +472,8 @@ jadi seluruh tim ikut tersimulasi — bukan 1 pet melawan 3 lawan. Opsi `slot=1`
 membatasi pencarian ke slot itu saja; slot lain tetap memakai senjata tersimpan.
 Pencarian dua tahap (saring 12 run → 8 finalis 60 run) dengan seed tetap: 10 run saja membuat
 urutan didominasi undian, sehingga senjata bagus bisa tampil 0% dan berubah tiap pemanggilan.
-Opsi lain: `level=`, `quality=` (default 100), `runs=` (default 60), `passives=1-3` (default 3).
+Opsi lain: `lvl100` / `lvl100/60` / `lvl/40` (sama seperti `d sim`), `level=` (sisi kita, menang atas
+`lvl`), `quality=` (default 100), `runs=` (default 60), `passives=1-3` (default 3).
 
 Jumlah pasif yang sah **bukan** `passiveCount` saja, tapi rentang `data.passiveRange(weapon)` =
 `passiveCount`..`passiveCount + passiveBonus`: senjata biasa 1-2, Rune of the Forgotten 0-2,

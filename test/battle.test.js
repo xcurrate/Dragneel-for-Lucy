@@ -1012,7 +1012,7 @@ describe('balasan command memakai embed', () => {
     );
     const body = (embed.fields || []).map(f => f.value).join('\n');
     assert.ok(body.includes('`d team list` — daftar tim beserta ID'), 'baris utuh');
-    assert.ok(body.includes('`d tm auto [tim] [slot=<n>] [level=<n>] [quality=<n>] [runs=<n>] [passives=1-3] vs <komposisi lawan>`'), 'panduan optimasi');
+    assert.ok(body.includes('`d tm auto [tim] [slot=<n>] [lvl<n>|lvl<n>/<m>] [quality=<n>] [runs=<n>] [passives=1-3] vs <komposisi lawan>`'), 'panduan optimasi');
   });
 
   it('panduan d sim memakai field kategori', async () => {

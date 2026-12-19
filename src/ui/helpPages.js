@@ -74,7 +74,7 @@ const PAGES = {
           `\`${prefix} sim -m <jumlah>\` — statistik banyak pertarungan`,
           `\`${prefix} sim global\` — melawan semua tim tersimpan`,
           `\`${prefix} sim help\` / \`${prefix} sim global help\` — detail`,
-          `\`${prefix} tm auto [tim] [slot=<n>] [level=<n>] [quality=<n>] [runs=<n>] [passives=1-3] vs <lawan>\` — cari senjata + pasif terbaik`,
+          `\`${prefix} tm auto [tim] [slot=<n>] [lvl<n>|lvl<n>/<m>] [quality=<n>] [runs=<n>] [passives=1-3] vs <lawan>\` — cari senjata + pasif terbaik`,
         ].join('\n'),
       },
       {
