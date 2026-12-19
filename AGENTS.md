@@ -853,6 +853,8 @@ Modul (CommonJS; dependency baru hanya `chess.js`, `@napi-rs/canvas` sudah ada):
 - `profileCard.js` — kartu profil PNG 1000x570: avatar, tingkatan Elo (`config.tierProgress`), donut win rate,
   kotak menang/kalah/seri, dan strip 10 hasil terakhir (`ranking.recentResults`). `profileMessage` mengirim
   **gambar saja tanpa embed**; `components.profileEmbed` hanya cadangan kalau render gagal.
+  Identitas diambil dari `GuildMember` (nickname + avatar server) lewat `memberFor` di `prefix.js` dan
+  `getMember`/`interaction.member` di slash; `User` global hanya dipakai kalau member tidak ada (DM).
 - `manager.js` — lifecycle game, lock per game, tantangan in-memory (TTL 60 detik).
 - `ranking.js` — ELO + leaderboard; `components.js`/`interactions.js`/`index.js` — UI dan routing.
 - `prefix.js` — perintah `d chess ...`; memakai `interactions.gamePayload` dan mengedit pesan papan

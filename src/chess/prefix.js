@@ -329,10 +329,23 @@ function targetUser(message, rest) {
   return id ? { id } : message.author;
 }
 
+// Kartu profil memakai identitas server (nickname + avatar server). Member hanya
+// ada di guild, jadi di DM atau saat fetch gagal dipakai user global.
+async function memberFor(message, user) {
+  const guild = message.guild;
+  if (!guild?.members) return null;
+  if (message.member && String(message.author?.id) === String(user.id)) return message.member;
+  const cached = guild.members.cache?.get?.(String(user.id));
+  if (cached) return cached;
+  if (typeof guild.members.fetch !== 'function') return null;
+  return guild.members.fetch(String(user.id)).catch(() => null);
+}
+
 async function profileAction(message, rest, send) {
   const user = targetUser(message, rest);
+  const member = await memberFor(message, user);
   const profile = ranking.profile(user.id);
-  return send(await profileCard.profileMessage(user, profile, ranking.recentResults(user.id)));
+  return send(await profileCard.profileMessage(user, profile, ranking.recentResults(user.id), { member }));
 }
 
 async function leaderboardAction(send) {

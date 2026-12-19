@@ -127,9 +127,15 @@ async function aiCommand(interaction) {
 }
 
 async function profileCommand(interaction) {
-  const user = interaction.options.getUser('user') || interaction.user;
+  const target = interaction.options.getUser('user');
+  const user = target || interaction.user;
+  // Member memberi nickname dan avatar server; getUser() hanya profil global.
+  const getMember = interaction.options.getMember;
+  const member = (target && typeof getMember === 'function' ? getMember.call(interaction.options, 'user') : null)
+    || (target ? null : interaction.member)
+    || null;
   const profile = ranking.profile(user.id);
-  await interaction.reply(await profileCard.profileMessage(user, profile, ranking.recentResults(user.id)));
+  await interaction.reply(await profileCard.profileMessage(user, profile, ranking.recentResults(user.id), { member }));
   return true;
 }
 

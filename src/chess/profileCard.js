@@ -65,14 +65,20 @@ function fitText(ctx, text, maxWidth) {
   return out + '…';
 }
 
-function displayName(user, profile) {
-  return (user && (user.globalName || user.username)) || profile?.user_id || 'Pemain';
+// GuildMember didahulukan supaya nama dan foto mengikuti server (nickname dan
+// avatar khusus server), bukan profil global Discord.
+function displayName(user, profile, member = null) {
+  return member?.displayName
+    || (user && (user.globalName || user.username))
+    || profile?.user_id
+    || 'Pemain';
 }
 
-function avatarUrlOf(user) {
-  if (!user || typeof user.displayAvatarURL !== 'function') return null;
+function avatarUrlOf(user, member = null) {
+  const source = member && typeof member.displayAvatarURL === 'function' ? member : user;
+  if (!source || typeof source.displayAvatarURL !== 'function') return null;
   try {
-    return user.displayAvatarURL({ extension: 'png', size: 256, forceStatic: true });
+    return source.displayAvatarURL({ extension: 'png', size: 256, forceStatic: true });
   } catch {
     return null;
   }
@@ -351,10 +357,10 @@ async function renderProfileCard({ name, avatarUrl = null, avatarImage = null, p
 
 // Payload siap kirim: hanya gambar, tanpa teks. Embed teks lama dipakai sebagai
 // cadangan kalau render gagal, supaya perintah tetap menjawab sesuatu.
-async function profileMessage(user, profile, recent = []) {
-  const name = displayName(user, profile);
+async function profileMessage(user, profile, recent = [], { member = null } = {}) {
+  const name = displayName(user, profile, member);
   try {
-    const buffer = await renderProfileCard({ name, avatarUrl: avatarUrlOf(user), profile, recent });
+    const buffer = await renderProfileCard({ name, avatarUrl: avatarUrlOf(user, member), profile, recent });
     return { files: [new AttachmentBuilder(buffer, { name: ATTACHMENT_NAME })] };
   } catch {
     try {
@@ -369,4 +375,6 @@ module.exports = {
   ATTACHMENT_NAME,
   renderProfileCard,
   profileMessage,
+  displayName,
+  avatarUrlOf,
 };

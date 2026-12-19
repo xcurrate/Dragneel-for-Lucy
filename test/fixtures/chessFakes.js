@@ -60,6 +60,7 @@ function chatInput({ subcommand, options = {}, userId, channelId, guildId } = {}
     options: {
       getSubcommand: () => subcommand,
       getUser: name => options[name] || null,
+      getMember: name => (options.members && options.members[name]) || null,
       getString: name => options[name] || null,
     },
     isChatInputCommand: () => true,

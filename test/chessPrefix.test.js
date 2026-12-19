@@ -29,15 +29,16 @@ function makeClient() {
   };
 }
 
-function makeMessage(content, { userId = CHALLENGER, mentions = [], client } = {}) {
+function makeMessage(content, { userId = CHALLENGER, mentions = [], client, member, guild } = {}) {
   const replies = [];
   const message = {
     content,
     guildId: 'guild-1',
+    guild,
     channelId: 'chan-1',
     author: { id: userId, bot: false, username: 'user' + userId, globalName: 'User ' + userId },
     mentions: { users: { first: () => mentions[0] || null } },
-    member: { permissions: { has: () => false } },
+    member: member || { permissions: { has: () => false } },
     client,
     reply: async payload => {
       if (client) client.seq += 1;
@@ -200,6 +201,40 @@ describe('chess prefix · alur PvP', () => {
   it('menolak langkah bila belum punya pertandingan', async () => {
     const { replies } = await run('d chess move e2e4');
     assert.match(lastReply(replies).content, /tidak punya pertandingan aktif/);
+  });
+
+  it('memakai nickname dan avatar server pada kartu profil', async () => {
+    const client = makeClient();
+    const member = {
+      displayName: 'Nick Server',
+      displayAvatarURL: () => 'https://cdn.discordapp.com/guilds/1/users/222/avatars/server.png',
+    };
+    const guild = { members: { cache: new Map([[CHALLENGER, member]]) } };
+    const unduhan = [];
+    const fetchAsli = global.fetch;
+    global.fetch = async url => { unduhan.push(String(url)); return { ok: false }; };
+    try {
+      const { message, replies } = makeMessage('d chess profile', { client, member, guild });
+      await chessPrefix.handleChessCommand(message, ['profile'], 'd');
+      assert.equal(lastReply(replies).files.length, 1);
+      assert.deepEqual(unduhan, [member.displayAvatarURL()], 'avatar server, bukan avatar global');
+
+      // Profil pemain lain: member diambil dari cache guild.
+      const lawan = {
+        displayName: 'Lawan Server',
+        displayAvatarURL: () => 'https://cdn.discordapp.com/guilds/1/users/333/avatars/lawan.png',
+      };
+      guild.members.cache.set(OPPONENT, lawan);
+      unduhan.length = 0;
+      const lain = makeMessage('d chess profile <@' + OPPONENT + '>', {
+        client, mentions: [{ id: OPPONENT, bot: false }], guild,
+      });
+      await chessPrefix.handleChessCommand(lain.message, ['profile', '<@' + OPPONENT + '>'], 'd');
+      assert.equal(lastReply(lain.replies).files.length, 1);
+      assert.deepEqual(unduhan, [lawan.displayAvatarURL()]);
+    } finally {
+      global.fetch = fetchAsli;
+    }
   });
 
   it('menampilkan FEN dan papan lewat prefix', async () => {

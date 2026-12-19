@@ -221,6 +221,26 @@ describe('chess command · alur PvP', () => {
   });
 });
 
+describe('chess command · kartu profil', () => {
+  it('memakai avatar server, bukan avatar global', async () => {
+    const member = { displayName: 'Nick', displayAvatarURL: () => 'https://cdn/guild-111.png' };
+    const interaction = fakes.chatInput({ subcommand: 'profile', userId: '111' });
+    interaction.member = member;
+
+    const unduhan = [];
+    const asli = global.fetch;
+    global.fetch = async url => { unduhan.push(String(url)); return { ok: false }; };
+    try {
+      await chess.execute(interaction);
+    } finally {
+      global.fetch = asli;
+    }
+
+    assert.deepEqual(unduhan, [member.displayAvatarURL()]);
+    assert.equal(fakes.payloadOf(interaction, 'reply').files[0].name, 'chess-profile.png');
+  });
+});
+
 describe('chess command · PvE dan statistik', () => {
   it('menolak PvE bila Stockfish tidak tersedia', async () => {
     const previous = process.env.STOCKFISH_PATH;
@@ -271,7 +291,14 @@ describe('chess command · PvE dan statistik', () => {
     await chess.execute(history);
     assert.match(fakes.payloadOf(history, 'reply').embeds[0].data.description, /menang/);
 
-    const other = fakes.chatInput({ subcommand: 'profile', userId: '999', options: { user: { id: '222' } } });
+    const other = fakes.chatInput({
+      subcommand: 'profile',
+      userId: '999',
+      options: {
+        user: { id: '222' },
+        members: { user: { displayName: 'Lawan', displayAvatarURL: () => 'https://cdn/guild-222.png' } },
+      },
+    });
     await chess.execute(other);
     const otherPayload = fakes.payloadOf(other, 'reply');
     assert.equal(otherPayload.files.length, 1, 'profil pemain lain juga dikirim sebagai gambar');

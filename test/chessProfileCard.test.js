@@ -81,6 +81,24 @@ describe('chess profile card', () => {
     assert.match(payload.embeds[0].data.title, /Profil Catur/);
   });
 
+  it('mengutamakan identitas server kalau member tersedia', () => {
+    const member = {
+      displayName: 'Nick Server',
+      displayAvatarURL: () => 'https://cdn.discordapp.com/guilds/1/users/2/avatars/a.png',
+    };
+    const user = {
+      id: '2',
+      username: 'global',
+      globalName: 'Global Name',
+      displayAvatarURL: () => 'https://cdn.discordapp.com/avatars/2/b.png',
+    };
+    assert.equal(card.displayName(user, { user_id: '2' }, member), 'Nick Server');
+    assert.equal(card.avatarUrlOf(user, member), member.displayAvatarURL());
+    assert.equal(card.displayName(user, { user_id: '2' }), 'Global Name');
+    assert.equal(card.avatarUrlOf(user), user.displayAvatarURL());
+    assert.equal(card.avatarUrlOf({ id: '3' }), null);
+  });
+
   it('memetakan Elo ke tingkatan dan sisa Elo ke tingkatan berikutnya', () => {
     assert.equal(config.tierOf(900).name, 'Pion');
     assert.equal(config.tierOf(1200).name, 'Kuda');
