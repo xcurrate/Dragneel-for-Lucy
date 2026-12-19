@@ -12,6 +12,7 @@ const { handleWeaponCommand } = require('./weaponInfo');
 const { handleSimCommand } = require('./battleSim');
 const { buildDonationPayload } = require('./donation');
 const { handleStealCommand } = require('./steal');
+const { handleChessCommand } = require('../chess/prefix');
 const { handleStickerCommand } = require('./sticker');
 const { handleEmojiCommand } = require('./emoji');
 const { handleFirstCommand } = require('./firstMessage');
@@ -54,7 +55,8 @@ const ALIASES = {
   debugmsg: ['debugmsg', 'dbgmsg', 'debug-pesan', 'dbg'],
   dumpmsg: ['dump', 'dumpmsg', 'msgdebug', 'mjson', 'jsonmsg', 'mdebug', 'dumpchannel', 'exportchannel'],
   autodelete: ['autodelete', 'autohapus', 'adelete', 'adel'],
-  pettrack: ['pettrack', 'pettracker', 'dpt', 'pt', 'petlist', 'catchlist']
+  pettrack: ['pettrack', 'pettracker', 'dpt', 'pt', 'petlist', 'catchlist'],
+  chess: ['chess', 'catur']
 };
 
 function expandAliases() {
@@ -72,7 +74,7 @@ const ALIAS_MAP = expandAliases();
 // mis. "duh"/"dah" saat prefix = "d" — tidak memicu balasan bot.
 const KNOWN_SUBS = new Set(Object.keys(ALIAS_MAP));
 // Perintah tingkat bot, tidak di bawah kategori `boss`: bantuan & ubah prefix.
-const TOP_SUBS = new Set(['help', 'prefix', 'count', 'settings', 'team', 'sim', 'donation', 'steal', 'sticker', 'emoji', 'first', 'names', 'debugmsg', 'dumpmsg', 'autodelete', 'pettrack', 'msg', 'purge', 'w']);
+const TOP_SUBS = new Set(['help', 'prefix', 'count', 'settings', 'team', 'sim', 'donation', 'steal', 'sticker', 'emoji', 'first', 'names', 'debugmsg', 'dumpmsg', 'autodelete', 'pettrack', 'msg', 'purge', 'w', 'chess']);
 
 function parsePrefixInput(content, prefix) {
   const matched = matchPrefix(content, prefix);
@@ -301,6 +303,12 @@ async function handlePrefixCommand(message, tracker, deps = {}) {
 
   if (sub === 'steal') {
     return handleStealCommand(message, args, prefix, { send: _send, isDeveloper: _isDeveloper });
+  }
+
+  if (sub === 'chess') {
+    // Sengaja tidak memakai `_send`: helper itu menimpa allowedMentions, padahal
+    // pesan tantangan harus tetap me-mention lawan.
+    return handleChessCommand(message, args, prefix, { send: (m, payload) => m.reply(payload) });
   }
 
   if (sub === 'debugmsg') {

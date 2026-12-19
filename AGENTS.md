@@ -804,9 +804,12 @@ Port dari `battle/` Lucy. Beberapa perilaku **tidak** boleh "dirapikan" karena m
 ## Dragneel Chess (`src/chess/`)
 
 Catur Discord: PvP lewat tantangan, PvE melawan Stockfish, papan PNG, jam 10+0, dan ELO global.
-Perintah: `/chess play opponent:@user [color]`, `/chess ai difficulty:... color:...`,
-`/chess profile [user]`, `/chess leaderboard`, `/chess history [user]`. Interaksi dirutekan di
-`src/index.js` (cek `chess.*` sebelum handler lama) dan didaftarkan di `src/deploy-commands.js`.
+Perintah prefix (`src/chess/prefix.js`, alias `chess`/`catur`, didispatch dari
+`src/commands/prefix.js`): `d chess play @lawan [putih|hitam|acak]`, `d chess ai <mudah|sedang|sulit>`,
+`d chess move e2e4`, `d chess board`, `d chess fen`, `d chess draw [accept|decline]`, `d chess resign`,
+`d chess accept|decline`, `d chess profile|lb|history`. Slash tetap ada: `/chess play|ai|profile|leaderboard|history`.
+Interaksi dirutekan di `src/index.js` (cek `chess.*` sebelum handler lama); slash didaftarkan di
+`src/deploy-commands.js`.
 
 Modul (CommonJS; dependency baru hanya `chess.js`, `@napi-rs/canvas` sudah ada):
 - `config.js` — time control, K-factor, skill Stockfish, warna papan, kandidat font.
@@ -817,6 +820,8 @@ Modul (CommonJS; dependency baru hanya `chess.js`, `@napi-rs/canvas` sudah ada):
 - `renderer.js` — PNG 640x640 (`@napi-rs/canvas`, glyph U+2654-U+265F dari DejaVu Sans).
 - `manager.js` — lifecycle game, lock per game, tantangan in-memory (TTL 60 detik).
 - `ranking.js` — ELO + leaderboard; `components.js`/`interactions.js`/`index.js` — UI dan routing.
+- `prefix.js` — perintah `d chess ...`; memakai `interactions.gamePayload` dan mengedit pesan papan
+  tersimpan (`channel_id`/`message_id`), jadi papan tetap satu pesan walau langkah diketik.
 
 Aturan yang **tidak boleh dilanggar**:
 - **Posisi dibangun dari daftar langkah, bukan hanya FEN.** `manager.loadChess` memakai

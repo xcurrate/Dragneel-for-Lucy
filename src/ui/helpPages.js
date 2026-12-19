@@ -114,6 +114,15 @@ const PAGES = {
           `\`${prefix} dex <nama> -c\` — tabel stat ringkas`,
         ].join('\n'),
       },
+      {
+        name: '♟️ Catur',
+        value: [
+          `\`${prefix} chess play @lawan [putih|hitam|acak]\` — tantangan PvP`,
+          `\`${prefix} chess ai <mudah|sedang|sulit>\` — lawan Stockfish`,
+          `\`${prefix} chess move e2e4\` · \`${prefix} chess board\` · \`${prefix} chess fen\``,
+          `\`${prefix} chess profile|lb|history\``,
+        ].join('\n'),
+      },
     ],
   },
   lucy: {

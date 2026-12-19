@@ -556,15 +556,19 @@ memengaruhi hasil pertarungan.
 Resistensi memakai `(res / (100 + res)) × 0.8`, jadi damage tidak pernah nol
 total tetapi juga tidak pernah kebal.
 
-## Dragneel Chess (`/chess`)
+## Dragneel Chess (`d chess`)
 
-Catur lengkap di Discord: PvP, PvE melawan Stockfish, papan PNG, jam 10+0, dan leaderboard ELO global.
+Catur lengkap di Discord: PvP, PvE melawan Stockfish, papan PNG, jam 10+0, dan leaderboard ELO global. Bisa lewat prefix (`d chess ...`, alias `d catur`) maupun slash (`/chess ...`) — keduanya memakai mesin dan papan yang sama.
 
-- `/chess play opponent:@user color:putih|hitam|acak` — mengirim tantangan. Lawan harus menekan **Accept** (tantangan kedaluwarsa dalam 60 detik).
-- `/chess ai difficulty:easy|medium|hard color:putih|hitam` — melawan Stockfish. PvE tidak mengubah ELO maupun leaderboard.
-- `/chess profile [user]` — Elo, peringkat, menang/kalah/draw, win rate, jumlah game PvE.
-- `/chess leaderboard` — peringkat global (Elo, lalu kemenangan, lalu jumlah game).
-- `/chess history [user]` — 10 pertandingan terakhir.
+Prefix:
+
+- `d chess play @lawan [putih|hitam|acak]` — kirim tantangan (kedaluwarsa 60 detik). Lawan menjawab dengan tombol **Accept** atau `d chess accept`.
+- `d chess ai <mudah|sedang|sulit> [putih|hitam]` — melawan Stockfish. PvE tidak mengubah ELO.
+- `d chess move e2e4` — jalan (promosi `e7e8q`); `d chess board` kirim ulang papan; `d chess fen` salin FEN.
+- `d chess draw` / `d chess draw accept|decline`, `d chess resign`, `d chess accept` / `d chess decline`.
+- `d chess profile [@user]`, `d chess lb`, `d chess history [@user]`.
+
+Slash: `/chess play`, `/chess ai`, `/chess profile`, `/chess leaderboard`, `/chess history`.
 
 Di papan: tombol **Move** membuka modal koordinat (`e2e4`, promosi `e7e8q`), lalu **Offer Draw**, **Resign**, **Move History**, dan **Copy FEN** (FEN dikirim ephemeral dalam code block, sekali ketuk untuk menyalin). Select menu "lihat langkah legal" menampilkan papan ephemeral dengan titik tujuan legal untuk bidak yang dipilih. Papan dibalik mengikuti pemain yang sedang bergerak, dengan highlight langkah terakhir dan kotak raja yang diskak.
 
