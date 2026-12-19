@@ -56,14 +56,29 @@ describe('chess profile card', () => {
     assert.ok(greenish(png) > 500, 'donut hijau harus tergambar');
   });
 
-  it('mengirim gambar bersama embed teks', async () => {
+  it('mengirim gambar saja tanpa embed teks', async () => {
     const user = { id: '1', username: 'xcurrate', globalName: 'xcurrate' };
     const payload = await card.profileMessage(user, PROFILE, ['win', 'loss']);
     assert.equal(payload.files.length, 1);
     assert.equal(payload.files[0].name, card.ATTACHMENT_NAME);
-    const embed = payload.embeds[0].data;
-    assert.equal(embed.image.url, 'attachment://' + card.ATTACHMENT_NAME);
-    assert.ok(embed.fields.some(field => field.name === 'Elo' && field.value === '1437'));
+    assert.equal(payload.embeds, undefined, 'tidak ada teks yang menemani gambar');
+  });
+
+  it('jatuh ke embed teks kalau render gagal', async () => {
+    const user = { id: '1', username: 'xcurrate', globalName: 'xcurrate' };
+    const rusak = { user_id: '1', elo: 1200, wins: 1, losses: 0, draws: 0, games: 1, pveGames: 0 };
+    // Getter yang gagal sekali: kartu gagal digambar, embed cadangan tetap bisa dibaca.
+    let reads = 0;
+    Object.defineProperty(rusak, 'rank', {
+      get() {
+        reads += 1;
+        if (reads === 1) throw new Error('render rusak');
+        return 3;
+      },
+    });
+    const payload = await card.profileMessage(user, rusak, []);
+    assert.equal(payload.files, undefined);
+    assert.match(payload.embeds[0].data.title, /Profil Catur/);
   });
 
   it('memetakan Elo ke tingkatan dan sisa Elo ke tingkatan berikutnya', () => {

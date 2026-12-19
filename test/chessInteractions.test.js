@@ -257,9 +257,11 @@ describe('chess command · PvE dan statistik', () => {
 
     const profile = fakes.chatInput({ subcommand: 'profile', userId: '111' });
     await chess.execute(profile);
-    const profileEmbed = fakes.payloadOf(profile, 'reply').embeds[0].data;
-    assert.match(profileEmbed.title, /Profil Catur/);
-    assert.equal(profileEmbed.fields.find(field => field.name === 'Elo').value, '1216');
+    const profilePayload = fakes.payloadOf(profile, 'reply');
+    assert.equal(profilePayload.embeds, undefined, 'profil hanya gambar, tanpa teks');
+    assert.equal(profilePayload.files.length, 1);
+    assert.equal(profilePayload.files[0].name, 'chess-profile.png');
+    assert.equal(profilePayload.files[0].attachment.subarray(1, 4).toString(), 'PNG');
 
     const leaderboard = fakes.chatInput({ subcommand: 'leaderboard', userId: '111' });
     await chess.execute(leaderboard);
@@ -271,6 +273,8 @@ describe('chess command · PvE dan statistik', () => {
 
     const other = fakes.chatInput({ subcommand: 'profile', userId: '999', options: { user: { id: '222' } } });
     await chess.execute(other);
-    assert.match(fakes.payloadOf(other, 'reply').embeds[0].data.title, /222/);
+    const otherPayload = fakes.payloadOf(other, 'reply');
+    assert.equal(otherPayload.files.length, 1, 'profil pemain lain juga dikirim sebagai gambar');
+    assert.equal(otherPayload.embeds, undefined);
   });
 });

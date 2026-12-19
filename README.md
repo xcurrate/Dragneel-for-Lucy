@@ -568,7 +568,7 @@ Prefix:
 - **Mode waktu:** `10+0` (default, 10 menit per pemain) atau `bebas`/`tanpa-batas`/`inf` — tanpa jam sama sekali, jadi tidak ada timeout. Bisa juga lewat opsi `time` di slash command.
 - `d chess move e2e4` — jalan (promosi `e7e8q`); notasi bidak juga diterima: `d chess move Qf5`, `Nbd2`, `exd5`, `e4`, `e8=Q`, `O-O`; `d chess board` kirim ulang papan; `d chess fen` salin FEN.
 - `d chess draw` / `d chess draw accept|decline`, `d chess resign`, `d chess accept` / `d chess decline`.
-- `d chess profile [@user]` — kartu profil PNG (avatar, tingkatan Elo, donut win rate, kotak menang/kalah/seri, dan 10 hasil terakhir) dikirim bersama embed teks; `d chess lb`, `d chess history [@user]`.
+- `d chess profile [@user]` — kartu profil PNG saja tanpa teks (avatar, tingkatan Elo, donut win rate, kotak menang/kalah/seri, dan 10 hasil terakhir); `d chess lb`, `d chess history [@user]`.
 
 Slash: `/chess play`, `/chess ai`, `/chess profile`, `/chess leaderboard`, `/chess history`.
 

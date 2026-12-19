@@ -262,13 +262,16 @@ describe('chess prefix · statistik dan PvE', () => {
 
     const profile = await run('d chess profile', { client });
     const card = lastReply(profile.replies);
-    assert.match(card.embeds[0].data.title, /Profil Catur/);
+    assert.equal(card.embeds, undefined, 'profil hanya gambar, tanpa teks');
     assert.equal(card.files.length, 1, 'profil dikirim sebagai kartu gambar');
     assert.equal(card.files[0].name, 'chess-profile.png');
-    assert.equal(card.embeds[0].data.image.url, 'attachment://chess-profile.png');
+    assert.ok(Buffer.isBuffer(card.files[0].attachment), 'lampiran berupa PNG');
+    assert.equal(card.files[0].attachment.subarray(1, 4).toString(), 'PNG');
 
     const other = await run('d chess profile <@' + OPPONENT + '>', { client, mentions: [{ id: OPPONENT, bot: false }] });
-    assert.match(lastReply(other.replies).embeds[0].data.title, new RegExp(OPPONENT));
+    const otherCard = lastReply(other.replies);
+    assert.equal(otherCard.files.length, 1, 'profil pemain lain juga dikirim');
+    assert.equal(otherCard.embeds, undefined);
 
     const lb = await run('d chess lb', { client });
     assert.match(lastReply(lb.replies).embeds[0].data.title, /Leaderboard/);
@@ -324,8 +327,8 @@ describe('chess prefix · routing dari dispatcher', () => {
     const client = makeClient();
     const { message, replies } = makeMessage('d chess profile', { client });
     await handlePrefixCommand(message, null);
-    const embed = lastReply(replies).embeds[0].data;
-    assert.match(embed.title, /Profil Catur/);
-    assert.equal(embed.fields.find(field => field.name === 'Elo').value, '1200');
+    const payload = lastReply(replies);
+    assert.equal(payload.files.length, 1);
+    assert.equal(payload.files[0].name, 'chess-profile.png');
   });
 });

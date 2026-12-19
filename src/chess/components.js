@@ -219,21 +219,24 @@ function moveModal(game) {
     ));
 }
 
+// Dipakai sebagai cadangan kalau kartu gambar gagal dibuat, jadi semua nilai
+// diberi default: Discord menolak field dengan nilai undefined.
 function profileEmbed(user, profile) {
   const name = (user && (user.globalName || user.username)) || profile.user_id;
   const rank = profile.rank ? '#' + profile.rank : 'belum berperingkat';
+  const num = value => String(Number(value) || 0);
   return new EmbedBuilder()
     .setColor(COLOR.active)
     .setTitle('📊 Profil Catur · ' + name)
     .addFields(
-      { name: 'Elo', value: String(profile.elo), inline: true },
+      { name: 'Elo', value: num(profile.elo), inline: true },
       { name: 'Peringkat', value: rank, inline: true },
-      { name: 'Win rate', value: profile.winRate, inline: true },
-      { name: 'Menang', value: String(profile.wins), inline: true },
-      { name: 'Kalah', value: String(profile.losses), inline: true },
-      { name: 'Draw', value: String(profile.draws), inline: true },
-      { name: 'Total PvP', value: String(profile.games), inline: true },
-      { name: 'Total PvE', value: String(profile.pveGames), inline: true },
+      { name: 'Win rate', value: profile.winRate || '0.0%', inline: true },
+      { name: 'Menang', value: num(profile.wins), inline: true },
+      { name: 'Kalah', value: num(profile.losses), inline: true },
+      { name: 'Draw', value: num(profile.draws), inline: true },
+      { name: 'Total PvP', value: num(profile.games), inline: true },
+      { name: 'Total PvE', value: num(profile.pveGames), inline: true },
     )
     .setFooter({ text: 'Hanya pertandingan PvP yang memengaruhi Elo' });
 }

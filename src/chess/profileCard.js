@@ -349,22 +349,20 @@ async function renderProfileCard({ name, avatarUrl = null, avatarImage = null, p
   return canvas.toBuffer('image/png');
 }
 
-// Payload siap kirim: gambar + embed teks yang sama seperti sebelumnya.
+// Payload siap kirim: hanya gambar, tanpa teks. Embed teks lama dipakai sebagai
+// cadangan kalau render gagal, supaya perintah tetap menjawab sesuatu.
 async function profileMessage(user, profile, recent = []) {
   const name = displayName(user, profile);
-  let buffer = null;
   try {
-    buffer = await renderProfileCard({ name, avatarUrl: avatarUrlOf(user), profile, recent });
+    const buffer = await renderProfileCard({ name, avatarUrl: avatarUrlOf(user), profile, recent });
+    return { files: [new AttachmentBuilder(buffer, { name: ATTACHMENT_NAME })] };
   } catch {
-    buffer = null;
+    try {
+      return { embeds: [components.profileEmbed(user, profile)] };
+    } catch {
+      return { content: '❌ Gagal membuat kartu profil. Coba lagi sebentar lagi.' };
+    }
   }
-
-  const embed = components.profileEmbed(user, profile);
-  if (!buffer) return { embeds: [embed] };
-  return {
-    embeds: [embed.setImage('attachment://' + ATTACHMENT_NAME)],
-    files: [new AttachmentBuilder(buffer, { name: ATTACHMENT_NAME })],
-  };
 }
 
 module.exports = {
