@@ -130,7 +130,7 @@ describe('d tm auto', () => {
       const { message: msg, replies } = autoMessage('u4');
       await command.handleTeamCommand(msg, ['auto', 'slot=1', 'vs', '100', 'snail'], 'd');
       const text = JSON.stringify(replies.at(-1).lastEdit);
-      assert.match(text, /_slot 1 · 10 run/);
+      assert.match(text, /_slot 1 · saring 12 run, finalis 60 run/);
       assert.match(text, /Slot 1 · stat manual/);
       assert.doesNotMatch(text, /Slot 2 · stat manual/);
     });
