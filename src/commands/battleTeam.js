@@ -54,6 +54,13 @@ function usageSections(prefix = 'd') {
       ].join('\n'),
     },
     {
+      name: '🤖 Optimasi Otomatis',
+      value: [
+        `\`${prefix} tm auto <slot> vs <komposisi lawan>\` — cari senjata + pasif terbaik untuk satu slot, mis. \`${prefix} tm auto 1 vs 91 adawong aegis frarm frarm\``,
+        'Setiap kombinasi dijalankan 10 kali; senjata dianggap Fabled (quality 100). Hasil tidak disimpan, pasang manual dengan `tm s`.',
+      ].join('\n'),
+    },
+    {
       name: '📦 Blueprint',
       value: [
         `\`${prefix} team new <nama> | <blueprint>\` — buat tim langsung dari blueprint`,
@@ -300,6 +307,137 @@ function createTeamFromBlueprint(message, name, blueprint, prefix, send, userId)
     `\`\`\`\n${blueprint}\n\`\`\``);
 }
 
+const AUTO_RUNS = 10;
+const AUTO_TOP = 5;
+
+function passiveLabel(id) {
+  return passiveData.get?.(id)?.name || `pasif ${id}`;
+}
+
+// Kombinasi pasif yang dicoba per senjata: tanpa pasif, tiap pasif tunggal, lalu
+// pasangan dari pasif teratas untuk senjata berslot dua.
+function autoPassiveSets(weapon, allPassives) {
+  const sets = [[]];
+  for (const passive of allPassives) sets.push([passive.id]);
+  if ((Number(weapon.passiveCount) || 1) >= 2) {
+    const top = allPassives.slice(0, 6);
+    for (let i = 0; i < top.length; i += 1) {
+      for (let j = i + 1; j < top.length; j += 1) sets.push([top[i].id, top[j].id]);
+    }
+  }
+  return sets;
+}
+
+// Satu kandidat bisa ditolak antrean simulasi kalau user lain baru jalan; ulangi
+// sebentar daripada menggagalkan seluruh pencarian.
+async function simulateCandidate(specs, opponent, runs) {
+  for (let attempt = 0; ; attempt += 1) {
+    try {
+      return await globalSim.runGlobalSim(specs, [opponent], { runs });
+    } catch (error) {
+      if (attempt >= 2 || !/antrean/i.test(error.message)) throw error;
+      await new Promise(resolve => setTimeout(resolve, 500));
+    }
+  }
+}
+
+async function autoTeam({ message, rest, prefix, send }) {
+  const vsIdx = rest.findIndex(arg => String(arg).toLowerCase() === 'vs');
+  if (vsIdx < 0) {
+    return say(send, message, `Format: \`${prefix} tm auto <slot> vs <komposisi lawan>\`\nContoh: \`${prefix} tm auto 1 vs 91 adawong aegis frarm frarm\``);
+  }
+
+  const slotArg = rest.slice(0, vsIdx).find(arg => /^\d+$/.test(arg));
+  const slotNum = slotArg ? Number(slotArg) : 1;
+  const blueprint = rest.slice(vsIdx + 1).join(' ');
+  if (!blueprint) return say(send, message, `Sebutkan lawannya. Contoh: \`${prefix} tm auto ${slotNum} vs 91 adawong aegis frarm frarm\``);
+
+  const team = store.getActiveTeam(message.author.id);
+  if (!team) return say(send, message, `Kamu belum punya tim aktif. Buat dulu: \`${prefix} team new <nama>\`.`);
+
+  const filled = team.slots.map(slot => Number(slot.slot)).sort((a, b) => a - b);
+  if (slotNum < 1 || slotNum > store.MAX_SLOTS) {
+    return say(send, message, `Slot harus 1-${store.MAX_SLOTS} (itu nomor slot tim, bukan ID tim). Slot terisi di **${team.name}**: ${filled.length ? filled.join(', ') : 'belum ada'}.`);
+  }
+
+  const slot = team.slots.find(item => Number(item.slot) === slotNum);
+  if (!slot || (!slot.animalKey && !slot.custom && !slot.finalStats)) {
+    return say(send, message, `Slot ${slotNum} di tim **${team.name}** masih kosong. Isi dulu: \`${prefix} team add ${slotNum} <hewan|stat>\`.`);
+  }
+
+  if (slot.animalKey && !slot.custom && !slot.finalStats && !dexStore.resolveAnimal(slot.animalKey)) {
+    return say(send, message, `Hewan \`${slot.animalKey}\` belum ada di dex, jadi statnya tidak bisa dihitung. Tangkap dulu hewannya atau isi slot dengan stat manual.`);
+  }
+
+  const opponentSide = simParser.parseInlineSide(blueprint, { prefix });
+  if (opponentSide.error) return say(send, message, `❌ ${opponentSide.error}`);
+  const opponent = { label: opponentSide.label || 'lawan', specs: opponentSide.specs };
+
+  const baseSlot = {
+    slot: 1,
+    level: slot.level,
+    animalKey: slot.animalKey,
+    dexAnimal: slot.animalKey ? dexStore.resolveAnimal(slot.animalKey) : null,
+    custom: slot.custom,
+    finalStats: slot.finalStats,
+  };
+  const allPassives = typeof passiveData.all === 'function' ? passiveData.all() : (passiveData.passives || []);
+  const candidates = [];
+  for (const weapon of data.weapons()) {
+    for (const passives of autoPassiveSets(weapon, allPassives)) candidates.push({ weapon, passives });
+  }
+
+  const header = `🤖 **Auto team** · slot ${slotNum} (${slot.animalKey || 'stat manual'}, level ${slot.level || 1}) vs ${opponent.label}`;
+  const progress = await message.reply({
+    embeds: [warnEmbed(`${header}\nMenghitung ${candidates.length} kombinasi senjata × pasif, ${AUTO_RUNS} run masing-masing…`)],
+  }).catch(() => null);
+  const update = async text => {
+    if (!progress || typeof progress.edit !== 'function') return undefined;
+    return progress.edit({ embeds: [warnEmbed(text)] }).catch(() => undefined);
+  };
+
+  const results = [];
+  let skipped = 0;
+  let lastUpdate = 0;
+  try {
+    for (let index = 0; index < candidates.length; index += 1) {
+      const { weapon, passives } = candidates[index];
+      const built = sim.toSpecs({ slots: [{ ...baseSlot, weaponId: weapon.id, weaponQuality: 100, passives }] });
+      if (built.error) {
+        skipped += 1;
+        continue;
+      }
+      const res = await simulateCandidate(built.specs, opponent, AUTO_RUNS);
+      results.push({ weapon: weapon.name, passives, winRate: (res?.tally?.player || 0) / AUTO_RUNS });
+      // Edit dibatasi waktu, bukan per jumlah kandidat: Discord membatasi laju
+      // edit pesan, sedangkan 1000+ kombinasi selesai dalam hitungan detik.
+      if (Date.now() - lastUpdate >= 2000) {
+        lastUpdate = Date.now();
+        await update(`${header}\nMenghitung… ${index + 1}/${candidates.length} (${Math.round(((index + 1) / candidates.length) * 100)}%)`);
+      }
+    }
+  } catch (error) {
+    return update(`${header}\n❌ ${error.message}`);
+  }
+
+  results.sort((a, b) => b.winRate - a.winRate || a.passives.length - b.passives.length);
+  const best = results.slice(0, AUTO_TOP);
+  if (!best.length) {
+    return update(`${header}\n❌ Tidak ada kombinasi yang bisa disimulasikan${skipped ? ` (${skipped} dilewati)` : ''}. Cek hewan di dex atau stat slot.`);
+  }
+
+  const lines = best.map((row, index) => {
+    const passiveText = row.passives.length ? ` + ${row.passives.map(passiveLabel).join(' + ')}` : ' tanpa pasif';
+    return `${index + 1}. **${row.weapon}**${passiveText} — ${Math.round(row.winRate * 100)}% menang`;
+  });
+  const footer = [
+    '',
+    `Pasang hasilnya: \`${prefix} tm s <senjata> <pasif> ${slotNum}\``,
+    `_Senjata dianggap Fabled (quality 100), ${AUTO_RUNS} run per kombinasi${skipped ? `, ${skipped} kombinasi dilewati` : ''}._`,
+  ].join('\n');
+  return update(`${header}\n\n${lines.join('\n')}\n${footer}`);
+}
+
 async function handleTeamCommand(message, args, prefix, deps = {}) {
   // Semua balasan memakai embed, konsisten dengan panel dan game lain.
   const send = deps.sendEmbed || ((m, embed) => m.reply({ embeds: [embed] }));
@@ -308,39 +446,7 @@ async function handleTeamCommand(message, args, prefix, deps = {}) {
   const sub = (args[0] || '').toLowerCase();
   const rest = args.slice(1);
 
-  if (sub === 'auto') {
-    const slotNum = Number(rest[0]) || 1;
-    const vsIdx = rest.findIndex(x => String(x).toLowerCase() === 'vs');
-    const blueprint = vsIdx >= 0 ? rest.slice(vsIdx + 1).join(' ') : '';
-    if (!blueprint) return say(send, message, `Format: \`${prefix} tm auto <slot> vs <blueprint>\``);
-    const team = store.getActiveTeam(userId);
-    const slot = team?.slots?.[slotNum - 1];
-    if (!slot?.animalKey) return say(send, message, `Slot ${slotNum} kosong atau belum ada hewan.`);
-    const dexAnimal = dexStore.resolveAnimal(slot.animalKey);
-    const opp = simParser.parseInlineSide(blueprint, { prefix });
-    if (opp.error) return say(send, message, `❌ ${opp.error}`);
-    const runs = 10;
-    const allPassives = passiveData.passives || passiveData.all?.() || [];
-    const results = [];
-    for (const weapon of data.weapons()) {
-      const slots = Math.max(1, Number(weapon.passiveCount) || 1);
-      const sets = [[]];
-      for (const p of allPassives) sets.push([p.id]);
-      if (slots >= 2) {
-        const top = allPassives.slice(0, 6);
-        for (let i = 0; i < top.length; i += 1) for (let j = i + 1; j < top.length; j += 1) sets.push([top[i].id, top[j].id]);
-      }
-      for (const passives of sets) {
-        const built = sim.toSpecs({ slots: [{ slot: 1, level: slot.level, animalKey: slot.animalKey, dexAnimal, weaponId: weapon.id, weaponQuality: 100, passives }] });
-        if (built.error) continue;
-        const res = await globalSim.runGlobalSim(built.specs, [opp.specs], { runs });
-        results.push({ weapon: weapon.name, passives, winRate: (res.tally?.player || 0) / runs });
-      }
-    }
-    results.sort((a, b) => b.winRate - a.winRate);
-    const lines = results.slice(0, 5).map((r, i) => `${i + 1}. **${r.weapon}**${r.passives.length ? ' + ' + r.passives.join(', ') : ''} — ${Math.round(r.winRate * 100)}%`);
-    return say(send, message, `## 🤖 Auto team (slot ${slotNum}, ${runs} runs)\n${lines.join('\n')}`);
-  }
+  if (sub === 'auto') return autoTeam({ message, rest, prefix, send });
 
   if (sub === 'help' || sub === 'bantuan') {
     return send(message, commandHelpEmbed({ title: '🐾 Tim Kustom', sections: usageSections(prefix) }));

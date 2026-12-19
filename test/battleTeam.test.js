@@ -55,3 +55,70 @@ describe('battle team slot weapon', () => {
     assert.doesNotMatch(JSON.stringify(replies), /belum punya mekanik simulasi/);
   });
 });
+
+describe('d tm auto', () => {
+  function autoMessage(userId) {
+    const replies = [];
+    const message = {
+      author: { id: userId }, guildId: 'g', channelId: 'c',
+      reply: async payload => {
+        const record = { payload, lastEdit: null, edits: 0 };
+        record.edit = async edit => { record.lastEdit = edit; record.edits += 1; return record; };
+        replies.push(record);
+        return record;
+      },
+    };
+    return { message, replies };
+  }
+
+  it('menjelaskan format bila kata vs tidak ada', async () => {
+    const team = store.createTeam('u9', 'Auto').team;
+    store.setActiveTeam('u9', team.name);
+    const replies = [];
+    await command.handleTeamCommand(message('u9'), ['auto', '1'], 'd', { sendEmbed: sender(replies) });
+    assert.match(JSON.stringify(replies), /tm auto <slot> vs/);
+  });
+
+  it('menolak nomor di luar 1-3 dan menyebut slot yang terisi', async () => {
+    const team = store.createTeam('u8', 'Auto').team;
+    store.setActiveTeam('u8', team.name);
+    store.setSlot('u8', team.name, 2, { animalKey: 'snail' });
+    const replies = [];
+    await command.handleTeamCommand(message('u8'), ['auto', '9', 'vs', '100', 'snail'], 'd', { sendEmbed: sender(replies) });
+    const text = JSON.stringify(replies);
+    assert.match(text, /Slot harus 1-3/);
+    assert.match(text, /Slot terisi di \*\*Auto\*\*: 2/);
+  });
+
+  it('menolak slot yang masih kosong', async () => {
+    const team = store.createTeam('u7', 'Auto').team;
+    store.setActiveTeam('u7', team.name);
+    store.setSlot('u7', team.name, 1, { animalKey: 'snail' });
+    const replies = [];
+    await command.handleTeamCommand(message('u7'), ['auto', '3', 'vs', '100', 'snail'], 'd', { sendEmbed: sender(replies) });
+    assert.match(JSON.stringify(replies), /Slot 3 di tim \*\*Auto\*\* masih kosong/);
+  });
+
+  it('mengurutkan senjata + pasif terbaik lalu mengedit pesan progres', async () => {
+    const team = store.createTeam('u6', 'Auto').team;
+    store.setActiveTeam('u6', team.name);
+    store.setSlot('u6', team.name, 1, { level: 90, custom: { hp: 8, att: 1, pr: 2, wp: 3, mag: 5, mr: 1 } });
+
+    // Pencarian penuh butuh belasan detik; tiga senjata cukup untuk menguji alur.
+    const data = require('../src/data/battleData');
+    const allWeapons = data.weapons;
+    data.weapons = () => allWeapons().slice(0, 3);
+    try {
+      const { message: msg, replies } = autoMessage('u6');
+      await command.handleTeamCommand(msg, ['auto', '1', 'vs', '100', 'snail'], 'd');
+      const record = replies.at(-1);
+      assert.ok(record.lastEdit, 'hasil akhir dikirim lewat edit');
+      const text = JSON.stringify(record.lastEdit);
+      assert.match(text, /Auto team/);
+      assert.match(text, /menang/);
+      assert.match(text, /Pasang hasilnya/);
+    } finally {
+      data.weapons = allWeapons;
+    }
+  });
+});

@@ -1008,10 +1008,11 @@ describe('balasan command memakai embed', () => {
     assert.ok(embed.description.includes('Perintah tidak dikenal.'));
     assert.deepStrictEqual(
       (embed.fields || []).map(f => f.name),
-      ['🐾 Tim', '🧩 Slot & Senjata', '📦 Blueprint', '⚙️ Opsi Slot'],
+      ['🐾 Tim', '🧩 Slot & Senjata', '🤖 Optimasi Otomatis', '📦 Blueprint', '⚙️ Opsi Slot'],
     );
     const body = (embed.fields || []).map(f => f.value).join('\n');
     assert.ok(body.includes('`d team list` — daftar tim beserta ID'), 'baris utuh');
+    assert.ok(body.includes('`d tm auto <slot> vs <komposisi lawan>`'), 'panduan optimasi');
   });
 
   it('panduan d sim memakai field kategori', async () => {

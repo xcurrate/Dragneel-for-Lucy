@@ -465,6 +465,12 @@ siap untuk integrasi giveaway nanti.
   menaruh email pribadi di file kalau tidak ingin ikut ter-commit.
 
 ## Mesin simulasi battle (`src/services/battle*.js`)
+
+Catatan `d tm auto` (`src/commands/battleTeam.js`): nomor argumennya **slot 1-3**, bukan ID tim.
+`globalSim.runGlobalSim(playerSpecs, opponents, ...)` menerima `opponents` berupa
+`[{ label, specs }]` — mengirim `[specs]` membuat `aggregateChunk` membaca `opponent.specs`
+yang `undefined` dan melempar TypeError. Daftar pasif diambil dari `passiveData.all()`
+(`passiveData.passives` tidak ada).
 Port dari `battle/` Lucy. Beberapa perilaku **tidak** boleh "dirapikan" karena memang begitu di sumber:
 
 - **Semua buff ikut dipanggil, jangan berhenti di yang pertama.** `runTurn` memanggil `canAttack`
