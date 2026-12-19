@@ -263,6 +263,23 @@ describe('d tm auto', () => {
     assert.match(JSON.stringify(replies), /Format level salah/);
   });
 
+  it('menampilkan seri dan kalah, bukan hanya persen menang', async () => {
+    const team = store.createTeam('u16', 'Seri').team;
+    store.setActiveTeam('u16', team.name);
+    store.setSlot('u16', team.name, 1, {
+      level: 100,
+      custom: { hp: 100000, att: 1, pr: 100000, wp: 10, mag: 1, mr: 100000 },
+    });
+
+    await withFewWeapons(async () => {
+      const { message: msg, replies } = autoMessage('u16');
+      await command.handleTeamCommand(msg, ['auto', 'runs=10', 'vs', '100', 'snail', ',', '100', 'snail'], 'd');
+      const text = JSON.stringify(replies.at(-1).lastEdit);
+      // Tanpa senjata, tim ini tidak bisa membunuh lawan dalam 24 turn: seri, bukan kalah.
+      assert.match(text, /Sekarang: tanpa senjata — 0% menang · 100% seri/);
+    });
+  });
+
   it('menolak opsi yang tidak relevan untuk auto', async () => {
     const team = store.createTeam('u11', 'Tolak').team;
     store.setActiveTeam('u11', team.name);

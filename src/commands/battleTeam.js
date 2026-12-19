@@ -62,7 +62,8 @@ function usageSections(prefix = 'd') {
         'Level seperti perintah simulasi: `lvl100` (kedua sisi), `lvl100/60` (kita/lawan), `lvl/40` (lawan saja); `level=` hanya sisi kita dan menang atas `lvl`.',
         '`quality=` quality senjata kandidat (default 100), `runs=` jumlah run finalis (default 60, 10-500).',
         '`passives=` = jumlah pasif maksimal yang dicari (default 3, sesuai batas senjata): 1 hanya pasif tunggal, 2 ikut pasangan, 3 ikut tiga pasif untuk Orb of Potency.',
-        'Pencarian dua tahap: saring 12 run untuk semua kombinasi, lalu 8 finalis diuji `runs` kali dengan seed tetap supaya hasil konsisten.',
+        'Pencarian dua tahap: saring 8 run untuk semua kombinasi, lalu 8 finalis diuji `runs` kali dengan seed tetap supaya hasil konsisten.',
+        `Hasil menampilkan menang/seri/kalah. Seri = pertarungan tidak selesai dalam ${data.limits.maxTurns} turn, jadi tidak dihitung menang.`,
         'Tanpa nama/ID, dipakai tim aktif. Tiap kombinasi dijalankan 10 kali; senjata dianggap Fabled (100). Hasil tidak disimpan, pasang manual dengan `tm s`.',
       ].join('\n'),
     },
@@ -427,11 +428,28 @@ function teamSlotSpec(slot, override, settings) {
 
 // `teamSlots` selalu seluruh tim, termasuk saat `slot=` dipakai: pet lain harus
 // ikut bertarung supaya hasilnya menggambarkan komposisi nyata, bukan 1 lawan 3.
+// Mengembalikan rincian menang/kalah/seri, bukan satu angka: pertarungan yang tidak
+// selesai dalam `maxTurns` dihitung seri, dan seri bukan menang. Tanpa rincian ini
+// "0% menang" tidak bisa dibedakan antara selalu kalah dan selalu kehabisan turn.
 async function winRateOf(teamSlots, overrides, opponent, runs, settings) {
   const built = sim.toSpecs({ slots: teamSlots.map(slot => teamSlotSpec(slot, overrides.get(Number(slot.slot)), settings)) });
   if (built.error) return null;
   const res = await simulateCandidate(built.specs, opponent, runs);
-  return (res?.tally?.player || 0) / runs;
+  const tally = res?.tally || { player: 0, enemy: 0, tie: 0 };
+  return { win: tally.player / runs, loss: tally.enemy / runs, tie: tally.tie / runs };
+}
+
+function percent(value) {
+  return `${Math.round((value || 0) * 100)}%`;
+}
+
+// `100% menang` kalau bersih; kalau ada seri atau kalah, keduanya ikut ditampilkan.
+function rateLabel(stats) {
+  if (!stats) return '?';
+  const parts = [`${percent(stats.win)} menang`];
+  if (stats.tie > 0) parts.push(`${percent(stats.tie)} seri`);
+  if (stats.loss > 0) parts.push(`${percent(stats.loss)} kalah`);
+  return parts.join(' · ');
 }
 
 // `d tm auto [tim] [slot=<n>] [level=<n>] [quality=<n>] [runs=<n>] vs <lawan>`:
@@ -603,7 +621,7 @@ async function autoTeam({ message, rest, prefix, send }) {
       for (const row of screened) {
         if (row.passives.length !== 1) continue;
         const id = row.passives[0];
-        passiveRank.set(id, Math.max(passiveRank.get(id) ?? 0, row.screenRate));
+        passiveRank.set(id, Math.max(passiveRank.get(id) ?? 0, row.screenRate.win));
       }
       const ranked = [...passiveRank.entries()]
         .sort((a, b) => b[1] - a[1])
@@ -619,7 +637,7 @@ async function autoTeam({ message, rest, prefix, send }) {
 
       // Saat win rate sama, kombinasi dengan pasif lebih banyak diutamakan: kalau
       // hasilnya seri, tambahan pasif hanya menambah stat, bukan mengurangi.
-      screened.sort((a, b) => b.screenRate - a.screenRate || b.passives.length - a.passives.length);
+      screened.sort((a, b) => b.screenRate.win - a.screenRate.win || b.passives.length - a.passives.length);
       // Finalis dibatasi maksimal dua kombinasi per senjata supaya daftar tidak
       // dihabiskan variasi pasif dari satu senjata saja.
       const finalists = [];
@@ -635,10 +653,10 @@ async function autoTeam({ message, rest, prefix, send }) {
       const results = [];
       for (const candidate of finalists) {
         const trial = new Map(overrides).set(slotId, { weaponId: candidate.weapon.id, passives: candidate.passives });
-        const rate = await winRateOf(teamSlots, trial, opponent, finalRuns, settings);
-        results.push({ ...candidate, winRate: rate == null ? 0 : rate });
+        const stats = await winRateOf(teamSlots, trial, opponent, finalRuns, settings);
+        results.push({ ...candidate, stats: stats || { win: 0, loss: 0, tie: 1 } });
       }
-      results.sort((a, b) => b.winRate - a.winRate || b.passives.length - a.passives.length);
+      results.sort((a, b) => b.stats.win - a.stats.win || b.passives.length - a.passives.length);
       if (results.length) {
         overrides.set(slotId, { weaponId: results[0].weapon.id, passives: results[0].passives });
       }
@@ -668,10 +686,10 @@ async function autoTeam({ message, rest, prefix, send }) {
   const blocks = perSlot.filter(entry => entry.results.length).map(entry => {
     const lines = entry.results.map((row, index) => {
       const passiveText = row.passives.length ? ` + ${row.passives.map(passiveLabel).join(' + ')}` : ' tanpa pasif';
-      return `${index + 1}. **${row.weapon.name}**${passiveText} — ${Math.round(row.winRate * 100)}% menang`;
+      return `${index + 1}. **${row.weapon.name}**${passiveText} — ${rateLabel(row.stats)}`;
     });
     const level = levelOverride || entry.slot.level || 1;
-    const beforeText = entry.before == null ? '' : `Sekarang: ${entry.current} — ${Math.round(entry.before * 100)}%\n`;
+    const beforeText = entry.before == null ? '' : `Sekarang: ${entry.current} — ${rateLabel(entry.before)}\n`;
     return `**Slot ${entry.slot.slot} · ${entry.slot.animalKey || 'stat manual'} (Lv ${level})**\n${beforeText}${lines.join('\n')}\n\`${prefix} tm s <senjata> <pasif> ${entry.slot.slot}\``;
   });
 
@@ -679,11 +697,20 @@ async function autoTeam({ message, rest, prefix, send }) {
     return update(`${header}\n❌ Tidak ada kombinasi yang bisa disimulasikan. Cek hewan di dex atau stat slot.`);
   }
 
-  const percent = value => (value == null ? '?' : `${Math.round(value * 100)}%`);
-  const footer = `Tim: ${percent(teamBefore)} → ${percent(teamAfter)} menang (${finalRuns} run, seed tetap)`;
-  const warning = teamAfter === 0
-    ? '\n⚠️ Semua kombinasi tetap kalah. Cek level/stat tim atau ganti lawan — senjata saja tidak cukup.'
-    : '';
+  const winOf = stats => (stats ? percent(stats.win) : '?');
+  const footer = `Tim: ${winOf(teamBefore)} → ${winOf(teamAfter)} menang (${finalRuns} run, seed tetap)`;
+  const bestStats = perSlot.reduce((best, entry) => {
+    const top = entry.results[0]?.stats;
+    return top && (!best || top.win > best.win) ? top : best;
+  }, null);
+  const maxTurns = data.limits?.maxTurns;
+  const warning = !bestStats
+    ? ''
+    : bestStats.win === 0 && bestStats.tie > 0
+      ? `\n⚠️ Tidak ada kombinasi yang menang: pertarungan tidak selesai dalam ${maxTurns} turn (seri). Tambah damage atau turunkan HP lawan.`
+      : bestStats.win === 0
+        ? '\n⚠️ Semua kombinasi tetap kalah. Cek level/stat tim atau ganti lawan — senjata saja tidak cukup.'
+        : '';
   const finalNote = teamSlots.some(slot => slot.finalStats)
     ? '\n_Slot dengan stat final (import kartu) tidak berubah walau senjatanya diganti._'
     : '';
