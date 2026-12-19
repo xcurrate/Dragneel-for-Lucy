@@ -71,54 +71,67 @@ describe('d tm auto', () => {
     return { message, replies };
   }
 
+  // Pencarian penuh butuh belasan detik; tiga senjata cukup untuk menguji alur.
+  function withFewWeapons(fn) {
+    const data = require('../src/data/battleData');
+    const allWeapons = data.weapons;
+    data.weapons = () => allWeapons().slice(0, 3);
+    return Promise.resolve().then(fn).finally(() => { data.weapons = allWeapons; });
+  }
+
   it('menjelaskan format bila kata vs tidak ada', async () => {
     const team = store.createTeam('u9', 'Auto').team;
     store.setActiveTeam('u9', team.name);
     const replies = [];
-    await command.handleTeamCommand(message('u9'), ['auto', '1'], 'd', { sendEmbed: sender(replies) });
-    assert.match(JSON.stringify(replies), /tm auto <slot> vs/);
+    await command.handleTeamCommand(message('u9'), ['auto'], 'd', { sendEmbed: sender(replies) });
+    assert.match(JSON.stringify(replies), /tm auto \[tim\] vs/);
   });
 
-  it('menolak nomor di luar 1-3 dan menyebut slot yang terisi', async () => {
-    const team = store.createTeam('u8', 'Auto').team;
-    store.setActiveTeam('u8', team.name);
-    store.setSlot('u8', team.name, 2, { animalKey: 'snail' });
+  it('menolak tim yang tidak ada', async () => {
     const replies = [];
     await command.handleTeamCommand(message('u8'), ['auto', '9', 'vs', '100', 'snail'], 'd', { sendEmbed: sender(replies) });
-    const text = JSON.stringify(replies);
-    assert.match(text, /Slot harus 1-3/);
-    assert.match(text, /Slot terisi di \*\*Auto\*\*: 2/);
+    assert.match(JSON.stringify(replies), /Tim \*\*9\*\* tidak ditemukan/);
   });
 
-  it('menolak slot yang masih kosong', async () => {
-    const team = store.createTeam('u7', 'Auto').team;
+  it('menolak tim yang belum punya hewan', async () => {
+    const team = store.createTeam('u7', 'Kosong').team;
     store.setActiveTeam('u7', team.name);
-    store.setSlot('u7', team.name, 1, { animalKey: 'snail' });
     const replies = [];
-    await command.handleTeamCommand(message('u7'), ['auto', '3', 'vs', '100', 'snail'], 'd', { sendEmbed: sender(replies) });
-    assert.match(JSON.stringify(replies), /Slot 3 di tim \*\*Auto\*\* masih kosong/);
+    await command.handleTeamCommand(message('u7'), ['auto', 'vs', '100', 'snail'], 'd', { sendEmbed: sender(replies) });
+    assert.match(JSON.stringify(replies), /belum punya hewan di slot mana pun/);
   });
 
-  it('mengurutkan senjata + pasif terbaik lalu mengedit pesan progres', async () => {
+  it('memakai tim aktif dan mengoptimasi semua slot terisi', async () => {
     const team = store.createTeam('u6', 'Auto').team;
     store.setActiveTeam('u6', team.name);
     store.setSlot('u6', team.name, 1, { level: 90, custom: { hp: 8, att: 1, pr: 2, wp: 3, mag: 5, mr: 1 } });
+    store.setSlot('u6', team.name, 2, { level: 80, custom: { hp: 7, att: 2, pr: 3, wp: 2, mag: 4, mr: 2 } });
 
-    // Pencarian penuh butuh belasan detik; tiga senjata cukup untuk menguji alur.
-    const data = require('../src/data/battleData');
-    const allWeapons = data.weapons;
-    data.weapons = () => allWeapons().slice(0, 3);
-    try {
+    await withFewWeapons(async () => {
       const { message: msg, replies } = autoMessage('u6');
-      await command.handleTeamCommand(msg, ['auto', '1', 'vs', '100', 'snail'], 'd');
+      await command.handleTeamCommand(msg, ['auto', 'vs', '100', 'snail'], 'd');
       const record = replies.at(-1);
       assert.ok(record.lastEdit, 'hasil akhir dikirim lewat edit');
       const text = JSON.stringify(record.lastEdit);
-      assert.match(text, /Auto team/);
+      assert.match(text, /Slot 1 · stat manual/);
+      assert.match(text, /Slot 2 · stat manual/);
       assert.match(text, /menang/);
-      assert.match(text, /Pasang hasilnya/);
-    } finally {
-      data.weapons = allWeapons;
-    }
+      assert.match(text, /tm s <senjata> <pasif> 2/);
+    });
+  });
+
+  it('menerima ID tim sebagai argumen', async () => {
+    const team = store.createTeam('u5', 'LewatId').team;
+    store.setActiveTeam('u5', 'Tim Lain');
+    store.createTeam('u5', 'Tim Lain');
+    store.setActiveTeam('u5', 'Tim Lain');
+    store.setSlot('u5', 'LewatId', 1, { level: 90, custom: { hp: 8, att: 1, pr: 2, wp: 3, mag: 5, mr: 1 } });
+
+    await withFewWeapons(async () => {
+      const { message: msg, replies } = autoMessage('u5');
+      await command.handleTeamCommand(msg, ['auto', String(team.slotId), 'vs', '100', 'snail'], 'd');
+      const text = JSON.stringify(replies.at(-1).lastEdit);
+      assert.match(text, /LewatId/);
+    });
   });
 });
