@@ -188,8 +188,12 @@ describe('chess command · alur PvP', () => {
     const copy = fakes.button({ customId: 'chess:fn:' + game.game_id, userId: '222' });
     await chess.handleButton(copy);
     const payload = fakes.payloadOf(copy, 'reply');
-    assert.match(payload.content, /rnbqkbnr\/pppppppp\/8\/8\/4P3\/8\/PPPP1PPP\/RNBQKBNR b/);
     assert.match(payload.content, /giliran Hitam/);
+    assert.ok(
+      payload.content.includes('`rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1`'),
+      'FEN harus dibungkus inline code satu backtick',
+    );
+    assert.equal(payload.content.includes('```'), false, 'tidak boleh memakai code block');
     assert.equal(payload.flags, MessageFlags.Ephemeral);
   });
 

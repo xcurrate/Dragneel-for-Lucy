@@ -164,8 +164,10 @@ describe('chess prefix · alur PvP', () => {
     await run('d chess move e2e4', { client, userId: CHALLENGER });
 
     const fen = await run('d chess fen', { client, userId: OPPONENT });
-    assert.match(lastReply(fen.replies).content, /rnbqkbnr\/pppppppp\/8\/8\/4P3/);
-    assert.match(lastReply(fen.replies).content, /giliran Hitam/);
+    const fenText = lastReply(fen.replies).content;
+    assert.match(fenText, /giliran Hitam/);
+    assert.ok(fenText.includes('`rnbqkbnr/pppppppp/8/8/4P3/8/PPPP1PPP/RNBQKBNR b KQkq - 0 1`'));
+    assert.equal(fenText.includes('```'), false, 'FEN harus inline code, bukan code block');
 
     const board = await run('d chess board', { client, userId: OPPONENT });
     assert.equal(lastReply(board.replies).files.length, 1);

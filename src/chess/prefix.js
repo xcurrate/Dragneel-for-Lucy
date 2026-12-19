@@ -219,9 +219,7 @@ async function fenAction(message, prefix, send) {
   if (!game) {
     return send({ content: '❌ Kamu tidak punya pertandingan aktif. Mulai dengan `' + prefix + ' chess play @lawan`.' });
   }
-  const turn = game.fen.split(' ')[1] === 'b' ? 'Hitam' : 'Putih';
-  const status = game.status === 'active' ? 'giliran ' + turn : 'pertandingan selesai';
-  return send({ content: '📋 **FEN** · ' + status + '\n```\n' + game.fen + '\n```' });
+  return send({ content: components.fenText(game) });
 }
 
 async function drawAction(message, rest, prefix, send) {

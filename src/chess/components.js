@@ -175,6 +175,14 @@ function gameMessage(game, { board, note, page = 0 } = {}) {
   return payload;
 }
 
+// Discord tidak punya komponen clipboard, jadi FEN dikirim sebagai inline code:
+// sekali ketuk untuk menyalin, tanpa memakan satu blok pesan.
+function fenText(game) {
+  const turn = game.fen.split(' ')[1] === 'b' ? 'Hitam' : 'Putih';
+  const status = game.status === 'active' ? 'giliran ' + turn : 'pertandingan selesai';
+  return '📋 **FEN** · ' + status + '\n`' + game.fen + '`';
+}
+
 function challengeEmbed(challenge) {
   const color = challenge.color === 'random' ? 'acak' : (challenge.color === 'white' ? 'Putih' : 'Hitam');
   return new EmbedBuilder()
@@ -318,6 +326,7 @@ module.exports = {
   challengeEmbed,
   challengeRows,
   moveModal,
+  fenText,
   profileEmbed,
   leaderboardEmbed,
   matchHistoryEmbed,

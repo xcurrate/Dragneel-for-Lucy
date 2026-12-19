@@ -570,7 +570,7 @@ Prefix:
 
 Slash: `/chess play`, `/chess ai`, `/chess profile`, `/chess leaderboard`, `/chess history`.
 
-Di papan: tombol **Move** membuka modal koordinat (`e2e4`, promosi `e7e8q`), lalu **Offer Draw**, **Resign**, **Move History**, dan **Copy FEN** (FEN dikirim ephemeral dalam code block, sekali ketuk untuk menyalin). Select menu "lihat langkah legal" menampilkan papan ephemeral dengan titik tujuan legal untuk bidak yang dipilih. Papan dibalik mengikuti pemain yang sedang bergerak, dengan highlight langkah terakhir dan kotak raja yang diskak.
+Di papan: tombol **Move** membuka modal koordinat (`e2e4`, promosi `e7e8q`), lalu **Offer Draw**, **Resign**, **Move History**, dan **Copy FEN** (FEN dikirim ephemeral sebagai inline code, sekali ketuk untuk menyalin). Select menu "lihat langkah legal" menampilkan papan ephemeral dengan titik tujuan legal untuk bidak yang dipilih. Papan dibalik mengikuti pemain yang sedang bergerak, dengan highlight langkah terakhir dan kotak raja yang diskak.
 
 Menyiapkan Stockfish (khusus PvE):
 

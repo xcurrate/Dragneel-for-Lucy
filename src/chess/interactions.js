@@ -196,16 +196,9 @@ async function onDrawDecline(interaction, gameId) {
   return true;
 }
 
-// Discord tidak punya tombol clipboard, jadi FEN dikirim ephemeral dalam code
-// block: sekali ketuk untuk menyalin, tanpa mengganggu papan utama.
 async function onCopyFen(interaction, gameId) {
   const game = requireGame(gameId);
-  const turn = game.fen.split(' ')[1] === 'b' ? 'Hitam' : 'Putih';
-  const status = game.status === 'active' ? 'giliran ' + turn : 'pertandingan selesai';
-  await interaction.reply({
-    content: '📋 **FEN** · ' + status + '\n```\n' + game.fen + '\n```',
-    flags: EPHEMERAL,
-  });
+  await interaction.reply({ content: components.fenText(game), flags: EPHEMERAL });
   return true;
 }
 
