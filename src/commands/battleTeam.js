@@ -56,10 +56,11 @@ function usageSections(prefix = 'd') {
     {
       name: '🤖 Optimasi Otomatis',
       value: [
-        `\`${prefix} tm auto [tim] [slot=<n>] [level=<n>] [quality=<n>] [runs=<n>] vs <komposisi lawan>\``,
+        `\`${prefix} tm auto [tim] [slot=<n>] [level=<n>] [quality=<n>] [runs=<n>] [passives=1|2] vs <komposisi lawan>\``,
         `Mis. \`${prefix} tm auto slot=1 level=60 quality=85 vs 91 adawong aegis frarm frarm\``,
         'Tanpa `slot=`, semua slot terisi dicari. Dengan `slot=1` (boleh `slot=1,2`), hanya slot itu yang dicarikan senjata; slot lain tetap bertarung memakai senjata tersimpan.',
         '`level=` menimpa level tim saat dihitung, `quality=` quality senjata kandidat (default 100), `runs=` jumlah run finalis (default 60, 10-500).',
+        '`passives=2` (default) menguji semua pasangan pasif untuk senjata ber-2 slot pasif; `passives=1` hanya pasif tunggal (lebih cepat).',
         'Pencarian dua tahap: saring 12 run untuk semua kombinasi, lalu 8 finalis diuji `runs` kali dengan seed tetap supaya hasil konsisten.',
         'Tanpa nama/ID, dipakai tim aktif. Tiap kombinasi dijalankan 10 kali; senjata dianggap Fabled (100). Hasil tidak disimpan, pasang manual dengan `tm s`.',
       ].join('\n'),
@@ -318,9 +319,9 @@ const AUTO_TOP = 3;
 // Seed tetap: semua kandidat memakai deret acak yang sama, jadi selisih hasil
 // berasal dari senjata/pasif, bukan undian, dan pengulangan perintah konsisten.
 const AUTO_SEED = 20261218;
-const AUTO_OPTIONS = ['slot', 'level', 'quality', 'runs'];
+const AUTO_OPTIONS = ['slot', 'level', 'quality', 'runs', 'passives'];
 // Opsi ini milik `team add`/`tm s`; di `tm auto` senjata dan pasif justru dicari.
-const AUTO_REJECTED = ['weapon', 'passive', 'passives', 'label'];
+const AUTO_REJECTED = ['weapon', 'passive', 'label'];
 
 function passiveLabel(id) {
   return passiveData.get?.(id)?.name || `pasif ${id}`;
@@ -337,14 +338,14 @@ function loadoutLabel(weaponId, passives) {
 }
 
 // Kombinasi pasif yang dicoba per senjata: tanpa pasif, tiap pasif tunggal, lalu
-// pasangan dari pasif teratas untuk senjata berslot dua.
-function autoPassiveSets(weapon, allPassives) {
+// pasangan untuk senjata yang punya dua slot pasif. `pairs` = 'all' menguji semua
+// pasangan (435 untuk 30 pasif), 'none' melewati pasangan sama sekali.
+function autoPassiveSets(weapon, allPassives, pairs = 'all') {
   const sets = [[]];
   for (const passive of allPassives) sets.push([passive.id]);
-  if ((Number(weapon.passiveCount) || 1) >= 2) {
-    const top = allPassives.slice(0, 6);
-    for (let i = 0; i < top.length; i += 1) {
-      for (let j = i + 1; j < top.length; j += 1) sets.push([top[i].id, top[j].id]);
+  if (pairs !== 'none' && (Number(weapon.passiveCount) || 1) >= 2) {
+    for (let i = 0; i < allPassives.length; i += 1) {
+      for (let j = i + 1; j < allPassives.length; j += 1) sets.push([allPassives[i].id, allPassives[j].id]);
     }
   }
   return sets;
@@ -400,7 +401,7 @@ async function autoTeam({ message, rest, prefix, send }) {
   const vsIdx = rest.findIndex(arg => String(arg).toLowerCase() === 'vs');
   if (vsIdx < 0) {
     return say(send, message, [
-      `Format: \`${prefix} tm auto [tim] [slot=<n>] [level=<n>] [quality=<n>] [runs=<n>] vs <komposisi lawan>\``,
+      `Format: \`${prefix} tm auto [tim] [slot=<n>] [level=<n>] [quality=<n>] [runs=<n>] [passives=1|2] vs <komposisi lawan>\``,
       `Contoh: \`${prefix} tm auto vs 91 adawong aegis frarm frarm\` (semua slot, tim aktif)`,
       `\`${prefix} tm auto 3 slot=1 level=60 quality=85 vs ...\` (tim ID 3, hanya slot 1)`,
     ].join('\n'));
@@ -414,7 +415,7 @@ async function autoTeam({ message, rest, prefix, send }) {
     if (key && AUTO_OPTIONS.includes(key)) {
       options.set(key, match[2]);
     } else if (key && AUTO_REJECTED.includes(key)) {
-      return say(send, message, `Opsi \`${key}=\` tidak dipakai di \`tm auto\` — senjata dan pasif justru yang dicari. Opsi yang bisa dipakai: \`slot=\`, \`level=\`, \`quality=\`, \`runs=\`.`);
+      return say(send, message, `Opsi \`${key}=\` tidak dipakai di \`tm auto\` — senjata dan pasif justru yang dicari. Opsi yang bisa dipakai: \`slot=\`, \`level=\`, \`quality=\`, \`runs=\`, \`passives=\`.`);
     } else {
       nameParts.push(arg);
     }
@@ -434,6 +435,10 @@ async function autoTeam({ message, rest, prefix, send }) {
   const finalRuns = options.has('runs') ? Number(options.get('runs')) : AUTO_FINAL_RUNS;
   if (!Number.isInteger(finalRuns) || finalRuns < 10 || finalRuns > 500) {
     return say(send, message, '`runs=` harus angka 10-500.');
+  }
+  const pairMode = options.get('passives') === '1' ? 'none' : 'all';
+  if (options.has('passives') && !['1', '2'].includes(options.get('passives'))) {
+    return say(send, message, '`passives=` harus `1` (tanpa pasangan) atau `2` (cari pasangan 2 pasif).');
   }
 
   const userId = message.author.id;
@@ -482,12 +487,13 @@ async function autoTeam({ message, rest, prefix, send }) {
 
   const allPassives = typeof passiveData.all === 'function' ? passiveData.all() : (passiveData.passives || []);
   const weapons = data.weapons();
-  const perSlotCount = weapons.reduce((sum, weapon) => sum + autoPassiveSets(weapon, allPassives).length, 0);
+  const perSlotCount = weapons.reduce((sum, weapon) => sum + autoPassiveSets(weapon, allPassives, pairMode).length, 0);
   const total = perSlotCount * targets.length;
 
   const scope = wanted ? `slot ${wanted.join(', ')}` : `${targets.length} slot`;
   const levelText = levelOverride ? ` · level ${levelOverride}` : '';
-  const header = `🤖 **Auto team** · **${team.name}** vs ${opponent.label}\n_${scope} · saring ${AUTO_SCREEN_RUNS} run, finalis ${finalRuns} run · senjata quality ${weaponQuality}${levelText}_`;
+  const pairText = pairMode === 'all' ? ' · pasif sampai 2' : ' · pasif tunggal';
+  const header = `🤖 **Auto team** · **${team.name}** vs ${opponent.label}\n_${scope} · saring ${AUTO_SCREEN_RUNS} run, finalis ${finalRuns} run · senjata quality ${weaponQuality}${levelText}${pairText}_`;
   const progress = await message.reply({ embeds: [warnEmbed(`${header}\nMulai menghitung ${total} kombinasi…`)] }).catch(() => null);
   const update = async text => {
     if (!progress || typeof progress.edit !== 'function') return undefined;
@@ -505,7 +511,7 @@ async function autoTeam({ message, rest, prefix, send }) {
 
       const screened = [];
       for (const weapon of weapons) {
-        for (const passives of autoPassiveSets(weapon, allPassives)) {
+        for (const passives of autoPassiveSets(weapon, allPassives, pairMode)) {
           done += 1;
           const trial = new Map(overrides).set(slotId, { weaponId: weapon.id, passives });
           const rate = await winRateOf(teamSlots, trial, opponent, AUTO_SCREEN_RUNS, settings);

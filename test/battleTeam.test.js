@@ -186,6 +186,38 @@ describe('d tm auto', () => {
     });
   });
 
+  it('passives=2 menguji semua pasangan pasif pada senjata 2 slot', async () => {
+    const team = store.createTeam('u12', 'Pasif').team;
+    store.setActiveTeam('u12', team.name);
+    store.setSlot('u12', team.name, 1, { level: 90, custom: { hp: 8, att: 1, pr: 2, wp: 3, mag: 5, mr: 1 } });
+
+    const data = require('../src/data/battleData');
+    const allWeapons = data.weapons;
+    data.weapons = () => allWeapons().filter(weapon => Number(weapon.passiveCount) >= 2);
+    try {
+      const count = async option => {
+        const { message: msg, replies } = autoMessage('u12');
+        await command.handleTeamCommand(msg, ['auto', option, 'vs', '100', 'snail'], 'd');
+        const text = JSON.stringify(replies[0].payload);
+        return Number(/Mulai menghitung (\d+) kombinasi/.exec(text)[1]);
+      };
+      const tunggal = await count('passives=1');
+      const pasangan = await count('passives=2');
+      assert.equal(pasangan - tunggal, (30 * 29) / 2, 'seluruh pasangan 30 pasif diuji');
+    } finally {
+      data.weapons = allWeapons;
+    }
+  });
+
+  it('menolak nilai passives= selain 1 atau 2', async () => {
+    const team = store.createTeam('u13', 'PasifSalah').team;
+    store.setActiveTeam('u13', team.name);
+    store.setSlot('u13', team.name, 1, { level: 90, custom: { hp: 8, att: 1, pr: 2, wp: 3, mag: 5, mr: 1 } });
+    const replies = [];
+    await command.handleTeamCommand(message('u13'), ['auto', 'passives=3', 'vs', '100', 'snail'], 'd', { sendEmbed: sender(replies) });
+    assert.match(JSON.stringify(replies), /passives=. harus .1./);
+  });
+
   it('menolak opsi yang tidak relevan untuk auto', async () => {
     const team = store.createTeam('u11', 'Tolak').team;
     store.setActiveTeam('u11', team.name);
