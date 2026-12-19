@@ -196,6 +196,19 @@ async function onDrawDecline(interaction, gameId) {
   return true;
 }
 
+// Discord tidak punya tombol clipboard, jadi FEN dikirim ephemeral dalam code
+// block: sekali ketuk untuk menyalin, tanpa mengganggu papan utama.
+async function onCopyFen(interaction, gameId) {
+  const game = requireGame(gameId);
+  const turn = game.fen.split(' ')[1] === 'b' ? 'Hitam' : 'Putih';
+  const status = game.status === 'active' ? 'giliran ' + turn : 'pertandingan selesai';
+  await interaction.reply({
+    content: '📋 **FEN** · ' + status + '\n```\n' + game.fen + '\n```',
+    flags: EPHEMERAL,
+  });
+  return true;
+}
+
 async function onMoveHistory(interaction, gameId, page = 0) {
   const game = requireGame(gameId);
   const totalPages = components.moveHistoryPages(game);
@@ -265,6 +278,7 @@ const BUTTON_HANDLERS = {
   [components.ACTIONS.RESIGN]: (interaction, args) => onResign(interaction, args[0]),
   [components.ACTIONS.HISTORY]: (interaction, args) => onMoveHistory(interaction, args[0], Number(args[1] || 0)),
   [components.ACTIONS.HISTORY_PAGE]: (interaction, args) => onMoveHistoryPage(interaction, args[0], Number(args[1] || 0)),
+  [components.ACTIONS.FEN]: (interaction, args) => onCopyFen(interaction, args[0]),
 };
 
 function isChessButton(id) {

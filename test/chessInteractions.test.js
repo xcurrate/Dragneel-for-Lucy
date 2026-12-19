@@ -11,6 +11,7 @@ const database = require(path.join(ROOT, 'src/chess/database'));
 const ai = require(path.join(ROOT, 'src/chess/ai'));
 const components = require(path.join(ROOT, 'src/chess/components'));
 const fakes = require(path.join(__dirname, 'fixtures', 'chessFakes'));
+const { MessageFlags } = require('discord.js');
 
 let tempDir;
 
@@ -70,6 +71,7 @@ describe('chess command · registrasi', () => {
     assert.ok(ids.length >= 4);
     for (const id of ids) assert.ok(id.length <= 100, id + ' terlalu panjang');
     assert.ok(ids.includes('chess:mv:' + game.game_id));
+    assert.ok(ids.includes('chess:fn:' + game.game_id));
     assert.equal(chess.isChessButton('chess:mv:' + game.game_id), true);
     assert.equal(chess.isChessModal('chess:mv:' + game.game_id), true);
     assert.equal(chess.isChessSelect('chess:lg:' + game.game_id), true);
@@ -177,6 +179,18 @@ describe('chess command · alur PvP', () => {
     const payload = fakes.payloadOf(accept, 'update');
     assert.match(payload.embeds[0].data.description, /Draw/);
     assert.equal(database.getGame(game.game_id).result, 'draw');
+  });
+
+  it('menyediakan tombol Copy FEN dengan FEN terbaru', async () => {
+    const { game } = await startPvp();
+    await chess.handleModal(fakes.modal({ customId: 'chess:mv:' + game.game_id, value: 'e2e4', userId: '111' }));
+
+    const copy = fakes.button({ customId: 'chess:fn:' + game.game_id, userId: '222' });
+    await chess.handleButton(copy);
+    const payload = fakes.payloadOf(copy, 'reply');
+    assert.match(payload.content, /rnbqkbnr\/pppppppp\/8\/8\/4P3\/8\/PPPP1PPP\/RNBQKBNR b/);
+    assert.match(payload.content, /giliran Hitam/);
+    assert.equal(payload.flags, MessageFlags.Ephemeral);
   });
 
   it('menampilkan riwayat langkah secara ephemeral', async () => {

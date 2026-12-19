@@ -26,6 +26,7 @@ const ACTIONS = {
   RESIGN: 'rs',
   HISTORY: 'hi',
   HISTORY_PAGE: 'hp',
+  FEN: 'fn',
   LEGAL: 'lg',
 };
 
@@ -132,6 +133,7 @@ function gameRows(game, { page = 0 } = {}) {
     new ButtonBuilder().setCustomId(customId(ACTIONS.DRAW, id)).setLabel('Offer Draw').setEmoji('🤝').setStyle(ButtonStyle.Secondary).setDisabled(finished || Boolean(game.draw_offer_by) || game.mode === 'pve'),
     new ButtonBuilder().setCustomId(customId(ACTIONS.RESIGN, id)).setLabel('Resign').setEmoji('🏳️').setStyle(ButtonStyle.Danger).setDisabled(finished),
     new ButtonBuilder().setCustomId(customId(ACTIONS.HISTORY, id, page)).setLabel('Move History').setEmoji('📜').setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId(customId(ACTIONS.FEN, id)).setLabel('Copy FEN').setEmoji('📋').setStyle(ButtonStyle.Secondary),
   );
   rows.push(controls);
 
