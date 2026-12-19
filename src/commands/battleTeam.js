@@ -56,9 +56,11 @@ function usageSections(prefix = 'd') {
     {
       name: '🤖 Optimasi Otomatis',
       value: [
-        `\`${prefix} tm auto [tim] [slot=<n>] vs <komposisi lawan>\` — cari senjata + pasif terbaik, mis. \`${prefix} tm auto slot=1 vs 91 adawong aegis frarm frarm\``,
-        'Tanpa `slot=`, semua slot terisi dicari. Dengan `slot=1` (boleh `slot=1,2`), hanya slot itu; slot lain tetap memakai senjata tersimpan.',
-        'Pencarian dua tahap: saring 12 run untuk semua kombinasi, lalu 8 finalis diuji 60 run dengan seed tetap supaya hasil konsisten.',
+        `\`${prefix} tm auto [tim] [slot=<n>] [level=<n>] [quality=<n>] [runs=<n>] vs <komposisi lawan>\``,
+        `Mis. \`${prefix} tm auto slot=1 level=60 quality=85 vs 91 adawong aegis frarm frarm\``,
+        'Tanpa `slot=`, semua slot terisi dicari. Dengan `slot=1` (boleh `slot=1,2`), hanya slot itu yang dicarikan senjata; slot lain tetap bertarung memakai senjata tersimpan.',
+        '`level=` menimpa level tim saat dihitung, `quality=` quality senjata kandidat (default 100), `runs=` jumlah run finalis (default 60, 10-500).',
+        'Pencarian dua tahap: saring 12 run untuk semua kombinasi, lalu 8 finalis diuji `runs` kali dengan seed tetap supaya hasil konsisten.',
         'Tanpa nama/ID, dipakai tim aktif. Tiap kombinasi dijalankan 10 kali; senjata dianggap Fabled (100). Hasil tidak disimpan, pasang manual dengan `tm s`.',
       ].join('\n'),
     },
@@ -316,6 +318,9 @@ const AUTO_TOP = 3;
 // Seed tetap: semua kandidat memakai deret acak yang sama, jadi selisih hasil
 // berasal dari senjata/pasif, bukan undian, dan pengulangan perintah konsisten.
 const AUTO_SEED = 20261218;
+const AUTO_OPTIONS = ['slot', 'level', 'quality', 'runs'];
+// Opsi ini milik `team add`/`tm s`; di `tm auto` senjata dan pasif justru dicari.
+const AUTO_REJECTED = ['weapon', 'passive', 'passives', 'label'];
 
 function passiveLabel(id) {
   return passiveData.get?.(id)?.name || `pasif ${id}`;
@@ -358,33 +363,35 @@ async function simulateCandidate(specs, opponent, runs) {
   }
 }
 
-// Bentuk slot untuk `battleSim.toSpecs`; `override` menimpa senjata slot yang
-// sedang dicari tanpa mengubah data tim yang tersimpan.
-function teamSlotSpec(slot, override) {
+// Bentuk slot untuk `battleSim.toSpecs`. `override` menimpa senjata slot yang
+// sedang dicari; `settings` membawa `level=`/`quality=` dari perintah.
+function teamSlotSpec(slot, override, settings) {
   return {
     slot: slot.slot,
-    level: slot.level,
+    level: settings.level || slot.level,
     animalKey: slot.animalKey,
     dexAnimal: slot.animalKey ? dexStore.resolveAnimal(slot.animalKey) : null,
     custom: slot.custom,
     finalStats: slot.finalStats,
     weaponId: override ? override.weaponId : slot.weaponId,
-    weaponQuality: override ? 100 : slot.weaponQuality,
+    weaponQuality: override ? settings.quality : slot.weaponQuality,
     passives: override ? override.passives : slot.passives,
   };
 }
 
-async function winRateOf(slots, overrides, opponent, runs) {
-  const built = sim.toSpecs({ slots: slots.map(slot => teamSlotSpec(slot, overrides.get(Number(slot.slot)))) });
+// `teamSlots` selalu seluruh tim, termasuk saat `slot=` dipakai: pet lain harus
+// ikut bertarung supaya hasilnya menggambarkan komposisi nyata, bukan 1 lawan 3.
+async function winRateOf(teamSlots, overrides, opponent, runs, settings) {
+  const built = sim.toSpecs({ slots: teamSlots.map(slot => teamSlotSpec(slot, overrides.get(Number(slot.slot)), settings)) });
   if (built.error) return null;
   const res = await simulateCandidate(built.specs, opponent, runs);
   return (res?.tally?.player || 0) / runs;
 }
 
-// `d tm auto [tim] [slot=<n>] vs <lawan>`: cari senjata + pasif terbaik untuk
-// seluruh slot tim, satu slot pada satu waktu. Slot yang sudah selesai dipakai
-// hasil terbaiknya saat mencari slot berikutnya, jadi rekomendasinya saling
-// menyesuaikan.
+// `d tm auto [tim] [slot=<n>] [level=<n>] [quality=<n>] [runs=<n>] vs <lawan>`:
+// cari senjata + pasif terbaik untuk seluruh slot tim, satu slot pada satu waktu.
+// Slot yang sudah selesai dipakai hasil terbaiknya saat mencari slot berikutnya,
+// jadi rekomendasinya saling menyesuaikan.
 //
 // Pencarian dua tahap: semua kombinasi disaring dengan run pendek, lalu beberapa
 // finalis diuji ulang dengan run panjang. Tanpa ini, 10 run membuat urutan
@@ -393,17 +400,41 @@ async function autoTeam({ message, rest, prefix, send }) {
   const vsIdx = rest.findIndex(arg => String(arg).toLowerCase() === 'vs');
   if (vsIdx < 0) {
     return say(send, message, [
-      `Format: \`${prefix} tm auto [tim] [slot=<n>] vs <komposisi lawan>\``,
+      `Format: \`${prefix} tm auto [tim] [slot=<n>] [level=<n>] [quality=<n>] [runs=<n>] vs <komposisi lawan>\``,
       `Contoh: \`${prefix} tm auto vs 91 adawong aegis frarm frarm\` (semua slot, tim aktif)`,
-      `\`${prefix} tm auto 3 slot=1 vs ...\` (tim ID 3, hanya slot 1)`,
+      `\`${prefix} tm auto 3 slot=1 level=60 quality=85 vs ...\` (tim ID 3, hanya slot 1)`,
     ].join('\n'));
   }
 
-  const beforeVs = rest.slice(0, vsIdx);
-  const slotOption = beforeVs.find(arg => /^slot=/i.test(arg));
-  const teamRef = beforeVs.filter(arg => !/^slot=/i.test(arg)).join(' ').trim();
+  const options = new Map();
+  const nameParts = [];
+  for (const arg of rest.slice(0, vsIdx)) {
+    const match = /^([a-zA-Z]+)=(.+)$/.exec(arg);
+    const key = match ? match[1].toLowerCase() : null;
+    if (key && AUTO_OPTIONS.includes(key)) {
+      options.set(key, match[2]);
+    } else if (key && AUTO_REJECTED.includes(key)) {
+      return say(send, message, `Opsi \`${key}=\` tidak dipakai di \`tm auto\` — senjata dan pasif justru yang dicari. Opsi yang bisa dipakai: \`slot=\`, \`level=\`, \`quality=\`, \`runs=\`.`);
+    } else {
+      nameParts.push(arg);
+    }
+  }
+  const teamRef = nameParts.join(' ').trim();
   const blueprint = rest.slice(vsIdx + 1).join(' ');
   if (!blueprint) return say(send, message, `Sebutkan lawannya. Contoh: \`${prefix} tm auto vs 91 adawong aegis frarm frarm\``);
+
+  const levelOverride = options.has('level') ? Number(options.get('level')) : null;
+  if (levelOverride !== null && (!Number.isInteger(levelOverride) || levelOverride < 1 || levelOverride > MAX_LEVEL)) {
+    return say(send, message, `\`level=\` harus angka 1-${MAX_LEVEL}.`);
+  }
+  const weaponQuality = options.has('quality') ? Number(options.get('quality')) : 100;
+  if (!Number.isFinite(weaponQuality) || weaponQuality < 0 || weaponQuality > 100) {
+    return say(send, message, '`quality=` harus angka 0-100.');
+  }
+  const finalRuns = options.has('runs') ? Number(options.get('runs')) : AUTO_FINAL_RUNS;
+  if (!Number.isInteger(finalRuns) || finalRuns < 10 || finalRuns > 500) {
+    return say(send, message, '`runs=` harus angka 10-500.');
+  }
 
   const userId = message.author.id;
   const team = teamRef ? store.findTeam(userId, teamRef) : store.getActiveTeam(userId);
@@ -420,8 +451,8 @@ async function autoTeam({ message, rest, prefix, send }) {
 
   const filledIds = filled.map(slot => Number(slot.slot)).sort((a, b) => a - b);
   let wanted = null;
-  if (slotOption) {
-    wanted = slotOption.split('=')[1].split(',').map(value => Number(value.trim()));
+  if (options.has('slot')) {
+    wanted = options.get('slot').split(',').map(value => Number(value.trim()));
     const invalid = wanted.find(slot => !Number.isInteger(slot) || slot < 1 || slot > store.MAX_SLOTS);
     if (invalid !== undefined) {
       return say(send, message, `\`slot=\` harus berisi nomor slot 1-${store.MAX_SLOTS}. Slot terisi di **${team.name}**: ${filledIds.join(', ')}.`);
@@ -432,13 +463,7 @@ async function autoTeam({ message, rest, prefix, send }) {
     }
   }
 
-  // Tanpa `slot=`, semua slot terisi ikut dicari. Dengan `slot=`, slot lain tetap
-  // memakai senjata yang tersimpan, jadi rekomendasinya khusus untuk komposisi itu.
-  const slots = wanted
-    ? filled.filter(slot => wanted.includes(Number(slot.slot))).sort((a, b) => Number(a.slot) - Number(b.slot))
-    : filled;
-
-  const missingDex = slots.find(slot => slot.animalKey && !slot.custom && !slot.finalStats && !dexStore.resolveAnimal(slot.animalKey));
+  const missingDex = filled.find(slot => slot.animalKey && !slot.custom && !slot.finalStats && !dexStore.resolveAnimal(slot.animalKey));
   if (missingDex) {
     return say(send, message, `Hewan \`${missingDex.animalKey}\` (slot ${missingDex.slot}) belum ada di dex, jadi statnya tidak bisa dihitung. Tangkap dulu hewannya atau isi slot dengan stat manual.`);
   }
@@ -447,13 +472,22 @@ async function autoTeam({ message, rest, prefix, send }) {
   if (opponentSide.error) return say(send, message, `❌ ${opponentSide.error}`);
   const opponent = { label: opponentSide.label || 'lawan', specs: opponentSide.specs };
 
+  // Semua slot terisi ikut disimulasikan; `targets` hanya menentukan slot mana yang
+  // dicarikan senjata baru.
+  const teamSlots = filled;
+  const targets = wanted
+    ? filled.filter(slot => wanted.includes(Number(slot.slot))).sort((a, b) => Number(a.slot) - Number(b.slot))
+    : filled;
+  const settings = { level: levelOverride, quality: weaponQuality };
+
   const allPassives = typeof passiveData.all === 'function' ? passiveData.all() : (passiveData.passives || []);
   const weapons = data.weapons();
   const perSlotCount = weapons.reduce((sum, weapon) => sum + autoPassiveSets(weapon, allPassives).length, 0);
-  const total = perSlotCount * slots.length;
+  const total = perSlotCount * targets.length;
 
-  const scope = wanted ? `slot ${wanted.join(', ')}` : `${slots.length} slot`;
-  const header = `🤖 **Auto team** · **${team.name}** vs ${opponent.label}\n_${scope} · saring ${AUTO_SCREEN_RUNS} run, finalis ${AUTO_FINAL_RUNS} run · senjata Fabled (100)_`;
+  const scope = wanted ? `slot ${wanted.join(', ')}` : `${targets.length} slot`;
+  const levelText = levelOverride ? ` · level ${levelOverride}` : '';
+  const header = `🤖 **Auto team** · **${team.name}** vs ${opponent.label}\n_${scope} · saring ${AUTO_SCREEN_RUNS} run, finalis ${finalRuns} run · senjata quality ${weaponQuality}${levelText}_`;
   const progress = await message.reply({ embeds: [warnEmbed(`${header}\nMulai menghitung ${total} kombinasi…`)] }).catch(() => null);
   const update = async text => {
     if (!progress || typeof progress.edit !== 'function') return undefined;
@@ -465,16 +499,16 @@ async function autoTeam({ message, rest, prefix, send }) {
   let done = 0;
   let lastUpdate = 0;
   try {
-    for (const slot of slots) {
+    for (const slot of targets) {
       const slotId = Number(slot.slot);
-      const before = await winRateOf(slots, overrides, opponent, AUTO_FINAL_RUNS);
+      const before = await winRateOf(teamSlots, overrides, opponent, finalRuns, settings);
 
       const screened = [];
       for (const weapon of weapons) {
         for (const passives of autoPassiveSets(weapon, allPassives)) {
           done += 1;
           const trial = new Map(overrides).set(slotId, { weaponId: weapon.id, passives });
-          const rate = await winRateOf(slots, trial, opponent, AUTO_SCREEN_RUNS);
+          const rate = await winRateOf(teamSlots, trial, opponent, AUTO_SCREEN_RUNS, settings);
           if (rate != null) screened.push({ weapon, passives, screenRate: rate });
           // Edit dibatasi waktu, bukan per jumlah kandidat: Discord membatasi laju
           // edit pesan, sedangkan ribuan kombinasi selesai dalam hitungan detik.
@@ -489,7 +523,7 @@ async function autoTeam({ message, rest, prefix, send }) {
       const results = [];
       for (const candidate of screened.slice(0, AUTO_FINALISTS)) {
         const trial = new Map(overrides).set(slotId, { weaponId: candidate.weapon.id, passives: candidate.passives });
-        const rate = await winRateOf(slots, trial, opponent, AUTO_FINAL_RUNS);
+        const rate = await winRateOf(teamSlots, trial, opponent, finalRuns, settings);
         results.push({ ...candidate, winRate: rate == null ? 0 : rate });
       }
       results.sort((a, b) => b.winRate - a.winRate || a.passives.length - b.passives.length);
@@ -516,16 +550,17 @@ async function autoTeam({ message, rest, prefix, send }) {
     return update(`${header}\n❌ ${error.message}`);
   }
 
-  const teamBefore = await winRateOf(slots, new Map(), opponent, AUTO_FINAL_RUNS);
-  const teamAfter = await winRateOf(slots, overrides, opponent, AUTO_FINAL_RUNS);
+  const teamBefore = await winRateOf(teamSlots, new Map(), opponent, finalRuns, settings);
+  const teamAfter = await winRateOf(teamSlots, overrides, opponent, finalRuns, settings);
 
   const blocks = perSlot.filter(entry => entry.results.length).map(entry => {
     const lines = entry.results.map((row, index) => {
       const passiveText = row.passives.length ? ` + ${row.passives.map(passiveLabel).join(' + ')}` : ' tanpa pasif';
       return `${index + 1}. **${row.weapon.name}**${passiveText} — ${Math.round(row.winRate * 100)}% menang`;
     });
+    const level = levelOverride || entry.slot.level || 1;
     const beforeText = entry.before == null ? '' : `Sekarang: ${entry.current} — ${Math.round(entry.before * 100)}%\n`;
-    return `**Slot ${entry.slot.slot} · ${entry.slot.animalKey || 'stat manual'} (Lv ${entry.slot.level || 1})**\n${beforeText}${lines.join('\n')}\n\`${prefix} tm s <senjata> <pasif> ${entry.slot.slot}\``;
+    return `**Slot ${entry.slot.slot} · ${entry.slot.animalKey || 'stat manual'} (Lv ${level})**\n${beforeText}${lines.join('\n')}\n\`${prefix} tm s <senjata> <pasif> ${entry.slot.slot}\``;
   });
 
   if (!blocks.length) {
@@ -533,11 +568,11 @@ async function autoTeam({ message, rest, prefix, send }) {
   }
 
   const percent = value => (value == null ? '?' : `${Math.round(value * 100)}%`);
-  const footer = `Tim: ${percent(teamBefore)} → ${percent(teamAfter)} menang (${AUTO_FINAL_RUNS} run, seed tetap)`;
+  const footer = `Tim: ${percent(teamBefore)} → ${percent(teamAfter)} menang (${finalRuns} run, seed tetap)`;
   const warning = teamAfter === 0
     ? '\n⚠️ Semua kombinasi tetap kalah. Cek level/stat tim atau ganti lawan — senjata saja tidak cukup.'
     : '';
-  const finalNote = slots.some(slot => slot.finalStats)
+  const finalNote = teamSlots.some(slot => slot.finalStats)
     ? '\n_Slot dengan stat final (import kartu) tidak berubah walau senjatanya diganti._'
     : '';
   return update(`${header}\n\n${blocks.join('\n\n')}\n\n${footer}${warning}${finalNote}`);

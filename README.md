@@ -313,7 +313,7 @@ Perintah:
 | `d team new/pick/show/del/rename` | kelola tim (maks 10 tim, 3 slot) |
 | `d team add <slot> <hewan\|stat> [opsi]` | isi slot; opsi `level=`, `weapon=`, `quality=`, `passive=`, `label=` |
 | `dtm s <senjata> <pasif> [slot]` | pasang atau ganti senjata pada slot yang sudah terisi |
-| `d tm auto [tim] [slot=<n>] vs <lawan>` | cari senjata + pasif terbaik untuk semua slot tim, atau hanya slot tertentu dengan `slot=1`; saring 12 run lalu 8 finalis diuji 60 run |
+| `d tm auto [tim] [slot=<n>] [level=<n>] [quality=<n>] [runs=<n>] vs <lawan>` | cari senjata + pasif terbaik untuk semua slot tim, atau hanya slot tertentu dengan `slot=1`; saring 12 run lalu 8 finalis diuji `runs` (default 60) |
 | `d team clear <slot>` | kosongkan slot |
 | `d sim [lawan] [-m n] [-s seed] [-qp q] [-qe q]` | simulasi; lawan bisa nama tim, hewan dex, atau stat manual |
 | `d sim 1 vs blitz` | bentuk `vs` juga diterima, memakai tim setelah kata `vs` sebagai lawan |

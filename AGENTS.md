@@ -472,6 +472,9 @@ jadi seluruh tim ikut tersimulasi — bukan 1 pet melawan 3 lawan. Opsi `slot=1`
 membatasi pencarian ke slot itu saja; slot lain tetap memakai senjata tersimpan.
 Pencarian dua tahap (saring 12 run → 8 finalis 60 run) dengan seed tetap: 10 run saja membuat
 urutan didominasi undian, sehingga senjata bagus bisa tampil 0% dan berubah tiap pemanggilan.
+Opsi lain: `level=`, `quality=` (default 100), `runs=` (default 60). Simulasi selalu memakai
+seluruh slot tim walau `slot=` dipakai — kalau hanya slot terpilih yang dimasukkan, hasilnya
+1 pet lawan 3 dan rekomendasinya menyesatkan.
 `globalSim.runGlobalSim(playerSpecs, opponents, ...)` menerima `opponents` berupa
 `[{ label, specs }]` — mengirim `[specs]` membuat `aggregateChunk` membaca `opponent.specs`
 yang `undefined` dan melempar TypeError. Daftar pasif diambil dari `passiveData.all()`
