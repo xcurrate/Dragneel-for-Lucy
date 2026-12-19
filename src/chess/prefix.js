@@ -5,7 +5,7 @@
 // berfungsi karena customId-nya sama dengan alur slash.
 
 const { EmbedBuilder } = require('discord.js');
-const { LEADERBOARD_SIZE } = require('./config');
+const { DEFAULT_TIME_MODE, LEADERBOARD_SIZE, resolveTimeMode } = require('./config');
 const ai = require('./ai');
 const components = require('./components');
 const database = require('./database');
@@ -34,6 +34,14 @@ function parseDifficulty(value) {
   return DIFFICULTY_WORDS[String(value || '').toLowerCase()] || null;
 }
 
+function parseTimeMode(args) {
+  for (const arg of args) {
+    const mode = resolveTimeMode(arg);
+    if (mode) return mode;
+  }
+  return null;
+}
+
 function isMentionToken(value) {
   return /^<@!?\d{17,20}>$/.test(String(value)) || /^\d{17,20}$/.test(String(value));
 }
@@ -52,8 +60,9 @@ function usagePayload(prefix) {
       {
         name: '⚔️ Mulai',
         value: [
-          '`' + p + ' play @lawan [putih|hitam|acak]`',
-          '`' + p + ' ai <mudah|sedang|sulit> [putih|hitam]`',
+          '`' + p + ' play @lawan [putih|hitam|acak] [10+0|bebas]`',
+          '`' + p + ' ai <mudah|sedang|sulit> [putih|hitam] [10+0|bebas]`',
+          '`bebas` = tanpa batas waktu, `10+0` = 10 menit per pemain (default)',
           '`' + p + ' accept` / `' + p + ' decline` — jawab tantangan masuk',
         ].join('\n'),
       },
@@ -124,7 +133,8 @@ async function playAction(message, rest, prefix, send) {
   if (opponent.id === message.author.id) {
     return send({ content: '❌ Kamu tidak bisa menantang dirimu sendiri.' });
   }
-  const color = parseColor(rest.find(arg => !isMentionToken(arg))) || 'random';
+  const color = parseColor(rest.find(arg => !isMentionToken(arg) && !resolveTimeMode(arg))) || 'random';
+  const timeMode = parseTimeMode(rest) || DEFAULT_TIME_MODE;
 
   let challenge;
   try {
@@ -132,6 +142,7 @@ async function playAction(message, rest, prefix, send) {
       challengerId: message.author.id,
       opponentId: opponent.id,
       color,
+      timeMode,
       guildId: message.guildId,
       channelId: message.channelId,
     });
@@ -165,10 +176,11 @@ async function pveAction(message, rest, prefix, send) {
     });
   }
   const color = parseColor(rest[1]) === 'random' ? 'white' : (parseColor(rest[1]) || 'white');
+  const timeMode = parseTimeMode(rest) || DEFAULT_TIME_MODE;
 
   let game;
   try {
-    game = manager.createPve({ userId: message.author.id, difficulty, color, channelId: message.channelId });
+    game = manager.createPve({ userId: message.author.id, difficulty, color, timeMode, channelId: message.channelId });
   } catch (error) {
     return send({ content: '❌ ' + error.message });
   }
@@ -364,4 +376,5 @@ module.exports = {
   parseColor,
   parseDifficulty,
   usagePayload,
+  parseTimeMode,
 };

@@ -110,10 +110,10 @@ function gameEmbed(game, { note } = {}) {
     .setTitle('♟️ Dragneel Chess · ' + modeLabel(game))
     .setDescription(lines.join('\n'))
     .addFields(
-      { name: '⚪ Putih · ' + utils.formatClock(clocks.white), value: playerLine(game, 'white'), inline: true },
-      { name: '⚫ Hitam · ' + utils.formatClock(clocks.black), value: playerLine(game, 'black'), inline: true },
+      { name: '⚪ Putih · ' + utils.clockText(clocks.white), value: playerLine(game, 'white'), inline: true },
+      { name: '⚫ Hitam · ' + utils.clockText(clocks.black), value: playerLine(game, 'black'), inline: true },
     )
-    .setFooter({ text: '10+0 · ID ' + game.game_id })
+    .setFooter({ text: utils.timeModeLabel(game) + ' · ID ' + game.game_id })
     .setImage('attachment://board.png');
 
   return embed;
@@ -190,7 +190,7 @@ function challengeEmbed(challenge) {
     .setTitle('⚔️ Tantangan Catur')
     .setDescription([
       utils.mention(challenge.challengerId) + ' menantang ' + utils.mention(challenge.opponentId),
-      'Warna: **' + color + '** · 10+0',
+      'Warna: **' + color + '** · ' + utils.timeModeLabel({ time_mode: challenge.timeMode }),
       'Tantangan kedaluwarsa <t:' + Math.floor(challenge.expiresAt / 1000) + ':R>.',
     ].join('\n'))
     .setFooter({ text: 'Hanya pemain yang ditantang yang bisa menerima' });

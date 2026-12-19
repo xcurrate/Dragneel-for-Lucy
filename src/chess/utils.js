@@ -11,6 +11,14 @@ function newId(bytes = 8) {
 
 // Sisa waktu selalu ditampilkan sebagai mm:ss; detik dibulatkan ke atas supaya
 // pemain tidak melihat 00:00 selama masih ada sisa milidetik.
+function clockText(ms) {
+  return ms == null ? '∞' : formatClock(ms);
+}
+
+function timeModeLabel(game) {
+  return game?.time_mode === 'unlimited' ? 'Tanpa batas' : '10+0';
+}
+
 function formatClock(ms) {
   const safe = Math.max(0, Number(ms) || 0);
   const totalSeconds = Math.ceil(safe / 1000);
@@ -94,6 +102,8 @@ function toInt(value, fallback = 0) {
 module.exports = {
   newId,
   formatClock,
+  clockText,
+  timeModeLabel,
   parseMoveInput,
   sideOf,
   opposite,

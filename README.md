@@ -558,12 +558,13 @@ total tetapi juga tidak pernah kebal.
 
 ## Dragneel Chess (`d chess`)
 
-Catur lengkap di Discord: PvP, PvE melawan Stockfish, papan PNG, jam 10+0, dan leaderboard ELO global. Bisa lewat prefix (`d chess ...`, alias `d catur`) maupun slash (`/chess ...`) — keduanya memakai mesin dan papan yang sama.
+Catur lengkap di Discord: PvP, PvE melawan Stockfish, papan PNG, jam 10+0 atau tanpa batas, dan leaderboard ELO global. Bisa lewat prefix (`d chess ...`, alias `d catur`) maupun slash (`/chess ...`) — keduanya memakai mesin dan papan yang sama.
 
 Prefix:
 
-- `d chess play @lawan [putih|hitam|acak]` — kirim tantangan (kedaluwarsa 60 detik). Lawan menjawab dengan tombol **Accept** atau `d chess accept`.
-- `d chess ai <mudah|sedang|sulit> [putih|hitam]` — melawan Stockfish. PvE tidak mengubah ELO.
+- `d chess play @lawan [putih|hitam|acak] [10+0|bebas]` — kirim tantangan (kedaluwarsa 60 detik). Lawan menjawab dengan tombol **Accept** atau `d chess accept`.
+- `d chess ai <mudah|sedang|sulit> [putih|hitam] [10+0|bebas]` — melawan Stockfish. PvE tidak mengubah ELO.
+- **Mode waktu:** `10+0` (default, 10 menit per pemain) atau `bebas`/`tanpa-batas`/`inf` — tanpa jam sama sekali, jadi tidak ada timeout. Bisa juga lewat opsi `time` di slash command.
 - `d chess move e2e4` — jalan (promosi `e7e8q`); `d chess board` kirim ulang papan; `d chess fen` salin FEN.
 - `d chess draw` / `d chess draw accept|decline`, `d chess resign`, `d chess accept` / `d chess decline`.
 - `d chess profile [@user]`, `d chess lb`, `d chess history [@user]`.

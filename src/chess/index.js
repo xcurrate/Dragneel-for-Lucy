@@ -5,7 +5,7 @@
 // ini tidak tahu soal Discord selain lewat components.js dan interactions.js.
 
 const { MessageFlags, SlashCommandBuilder } = require('discord.js');
-const { DIFFICULTIES, LEADERBOARD_SIZE, TIMER } = require('./config');
+const { DEFAULT_TIME_MODE, DIFFICULTIES, LEADERBOARD_SIZE, TIMER } = require('./config');
 const ai = require('./ai');
 const components = require('./components');
 const database = require('./database');
@@ -24,19 +24,26 @@ const COLOR_CHOICES = [
 
 const DIFFICULTY_CHOICES = Object.entries(DIFFICULTIES).map(([value, options]) => ({ name: options.label, value }));
 
+const TIME_CHOICES = [
+  { name: '10+0 (10 menit)', value: 'blitz' },
+  { name: 'Tanpa batas', value: 'unlimited' },
+];
+
 const data = new SlashCommandBuilder()
   .setName('chess')
   .setDescription('Dragneel Chess: PvP, PvE melawan Stockfish, profil, dan leaderboard')
   .addSubcommand(sub => sub
     .setName('play')
-    .setDescription('Tantang pemain lain (PvP, 10+0)')
+    .setDescription('Tantang pemain lain (PvP)')
     .addUserOption(option => option.setName('opponent').setDescription('Pemain yang ditantang').setRequired(true))
-    .addStringOption(option => option.setName('color').setDescription('Warna kamu (default acak)').addChoices(...COLOR_CHOICES)))
+    .addStringOption(option => option.setName('color').setDescription('Warna kamu (default acak)').addChoices(...COLOR_CHOICES))
+    .addStringOption(option => option.setName('time').setDescription('Mode waktu (default 10+0)').addChoices(...TIME_CHOICES)))
   .addSubcommand(sub => sub
     .setName('ai')
     .setDescription('Main melawan Stockfish (PvE)')
     .addStringOption(option => option.setName('difficulty').setDescription('Tingkat kesulitan').setRequired(true).addChoices(...DIFFICULTY_CHOICES))
-    .addStringOption(option => option.setName('color').setDescription('Warna kamu (default putih)').addChoices(...COLOR_CHOICES.filter(choice => choice.value !== 'random'))))
+    .addStringOption(option => option.setName('color').setDescription('Warna kamu (default putih)').addChoices(...COLOR_CHOICES.filter(choice => choice.value !== 'random')))
+    .addStringOption(option => option.setName('time').setDescription('Mode waktu (default 10+0)').addChoices(...TIME_CHOICES)))
   .addSubcommand(sub => sub
     .setName('profile')
     .setDescription('Statistik catur seorang pemain')
@@ -56,6 +63,7 @@ async function replyEphemeral(interaction, content) {
 async function playCommand(interaction) {
   const opponent = interaction.options.getUser('opponent', true);
   const color = interaction.options.getString('color') || 'random';
+  const timeMode = interaction.options.getString('time') || DEFAULT_TIME_MODE;
   if (opponent.bot) return replyEphemeral(interaction, '❌ Kamu tidak bisa menantang bot. Untuk melawan Stockfish gunakan `/chess ai`.');
   if (opponent.id === interaction.user.id) return replyEphemeral(interaction, '❌ Kamu tidak bisa menantang dirimu sendiri.');
 
@@ -65,6 +73,7 @@ async function playCommand(interaction) {
       challengerId: interaction.user.id,
       opponentId: opponent.id,
       color,
+      timeMode,
       guildId: interaction.guildId,
       channelId: interaction.channelId,
     });
@@ -86,6 +95,7 @@ async function playCommand(interaction) {
 async function aiCommand(interaction) {
   const difficulty = interaction.options.getString('difficulty') || 'medium';
   const color = interaction.options.getString('color') || 'white';
+  const timeMode = interaction.options.getString('time') || DEFAULT_TIME_MODE;
   if (!ai.isAvailable()) {
     return replyEphemeral(interaction, [
       '❌ Stockfish belum terpasang di server ini, jadi mode PvE belum bisa dipakai.',
@@ -96,7 +106,7 @@ async function aiCommand(interaction) {
 
   let game;
   try {
-    game = manager.createPve({ userId: interaction.user.id, difficulty, color, channelId: interaction.channelId });
+    game = manager.createPve({ userId: interaction.user.id, difficulty, color, timeMode, channelId: interaction.channelId });
   } catch (error) {
     return replyEphemeral(interaction, '❌ ' + error.message);
   }

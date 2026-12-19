@@ -93,6 +93,7 @@ describe('chess prefix · bantuan dan parsing', () => {
     const text = embed.fields.map(field => field.value).join('\n');
     assert.match(text, /chess play/);
     assert.match(text, /chess move e2e4/);
+    assert.match(text, /bebas/);
   });
 
   it('menerjemahkan kata warna dan kesulitan', () => {
@@ -150,6 +151,30 @@ describe('chess prefix · alur PvP', () => {
     const illegal = await run('d chess move e2e5', { client, userId: OPPONENT });
     assert.match(lastReply(illegal.replies).content, /tidak legal/i);
     assert.equal(manager.parseMoves(database.getGame(game.game_id).moves).length, 1);
+  });
+
+  it('membuat tantangan tanpa batas waktu lewat kata `bebas`', async () => {
+    const client = makeClient();
+    await run('d chess play <@' + OPPONENT + '> bebas putih', { client, mentions: [{ id: OPPONENT, bot: false }] });
+    const challenge = manager.listChallenges()[0];
+    assert.equal(challenge.timeMode, 'unlimited');
+    assert.equal(challenge.color, 'white');
+
+    await run('d chess accept', { client, userId: OPPONENT });
+    const game = database.listActiveGames()[0];
+    assert.equal(game.time_mode, 'unlimited');
+    assert.equal(game.white_time, 0);
+    assert.equal(game.white_id, CHALLENGER);
+
+    const embed = lastReply((await run('d chess board', { client, userId: CHALLENGER })).replies).embeds[0].data;
+    assert.ok(embed.fields.some(field => field.name.includes('∞')));
+    assert.match(embed.footer.text, /Tanpa batas/);
+  });
+
+  it('tanpa kata waktu, tantangan tetap 10+0', async () => {
+    const client = makeClient();
+    await run('d chess play <@' + OPPONENT + '> putih', { client, mentions: [{ id: OPPONENT, bot: false }] });
+    assert.equal(manager.listChallenges()[0].timeMode, 'blitz');
   });
 
   it('menolak langkah bila belum punya pertandingan', async () => {
@@ -244,11 +269,12 @@ describe('chess prefix · statistik dan PvE', () => {
   it('memulai PvE lewat prefix dan menjalankan langkah AI', async t => {
     if (!ai.isAvailable()) return t.skip('Stockfish tidak tersedia di mesin ini');
     const client = makeClient();
-    const started = await run('d chess ai mudah hitam', { client });
+    const started = await run('d chess ai mudah hitam bebas', { client });
     assert.equal(lastReply(started.replies).files.length, 1);
 
     const game = database.listActiveGames()[0];
     assert.equal(game.mode, 'pve');
+    assert.equal(game.time_mode, 'unlimited');
     assert.equal(game.black_id, CHALLENGER);
     assert.equal(manager.parseMoves(database.getGame(game.game_id).moves).length, 1);
 

@@ -57,6 +57,7 @@ function getDb() {
     CREATE TABLE IF NOT EXISTS chess_games (
       game_id TEXT PRIMARY KEY,
       mode TEXT NOT NULL,
+      time_mode TEXT NOT NULL DEFAULT 'blitz',
       white_id TEXT NOT NULL,
       black_id TEXT NOT NULL,
       difficulty TEXT,
@@ -78,6 +79,11 @@ function getDb() {
     CREATE INDEX IF NOT EXISTS chess_games_white ON chess_games (white_id);
     CREATE INDEX IF NOT EXISTS chess_games_black ON chess_games (black_id);
   `);
+  // Database lama belum punya kolom time_mode; tambahkan tanpa membuang data.
+  const columns = db.prepare('PRAGMA table_info(chess_games)').all().map(column => column.name);
+  if (!columns.includes('time_mode')) {
+    db.exec("ALTER TABLE chess_games ADD COLUMN time_mode TEXT NOT NULL DEFAULT 'blitz'");
+  }
   return db;
 }
 
@@ -147,12 +153,12 @@ function createGame(game) {
     if (clash) throw new Error('Salah satu pemain sudah punya pertandingan aktif.');
     conn.prepare(`
       INSERT INTO chess_games (
-        game_id, mode, white_id, black_id, difficulty, fen, moves,
+        game_id, mode, time_mode, white_id, black_id, difficulty, fen, moves,
         white_time, black_time, turn_started_at, status, result,
         termination_reason, channel_id, message_id, draw_offer_by, created_at, finished_at
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, NULL, ?, NULL)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL, NULL, ?, ?, NULL, ?, NULL)
     `).run(
-      game.game_id, game.mode, game.white_id, game.black_id, game.difficulty || null,
+      game.game_id, game.mode, game.time_mode || 'blitz', game.white_id, game.black_id, game.difficulty || null,
       game.fen, game.moves || '[]', game.white_time, game.black_time,
       game.turn_started_at, game.status || 'active', game.channel_id || null,
       game.message_id || null, game.created_at

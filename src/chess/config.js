@@ -9,6 +9,29 @@ const TIME_CONTROL = {
   incrementMs: 0,
 };
 
+// Mode waktu. `blitz` = 10 menit per pemain tanpa increment; `unlimited` = tanpa
+// jam sama sekali, jadi pertandingan tidak pernah timeout.
+const TIME_MODES = {
+  blitz: { key: 'blitz', label: '10+0', initialMs: TIME_CONTROL.initialMs, incrementMs: 0 },
+  unlimited: { key: 'unlimited', label: 'Tanpa batas', initialMs: null, incrementMs: 0 },
+};
+
+const DEFAULT_TIME_MODE = 'blitz';
+
+const TIME_MODE_WORDS = {
+  blitz: 'blitz', '10+0': 'blitz', '10': 'blitz', cepat: 'blitz', kilat: 'blitz',
+  unlimited: 'unlimited', bebas: 'unlimited', 'tanpa-batas': 'unlimited', tanpabatas: 'unlimited',
+  inf: 'unlimited', '∞': 'unlimited', nolimit: 'unlimited', 'no-limit': 'unlimited', santai: 'unlimited',
+};
+
+function resolveTimeMode(value) {
+  return TIME_MODE_WORDS[String(value == null ? '' : value).toLowerCase().trim()] || null;
+}
+
+function timeModeInfo(value) {
+  return TIME_MODES[resolveTimeMode(value) || DEFAULT_TIME_MODE];
+}
+
 const ELO = {
   initial: 1200,
   kFactor: 32,
@@ -74,6 +97,10 @@ const LEADERBOARD_SIZE = 10;
 
 module.exports = {
   TIME_CONTROL,
+  TIME_MODES,
+  DEFAULT_TIME_MODE,
+  resolveTimeMode,
+  timeModeInfo,
   ELO,
   DIFFICULTIES,
   CHALLENGE,

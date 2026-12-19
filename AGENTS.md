@@ -803,7 +803,7 @@ Port dari `battle/` Lucy. Beberapa perilaku **tidak** boleh "dirapikan" karena m
 
 ## Dragneel Chess (`src/chess/`)
 
-Catur Discord: PvP lewat tantangan, PvE melawan Stockfish, papan PNG, jam 10+0, dan ELO global.
+Catur Discord: PvP lewat tantangan, PvE melawan Stockfish, papan PNG, jam 10+0 atau tanpa batas, dan ELO global.
 Perintah prefix (`src/chess/prefix.js`, alias `chess`/`catur`, didispatch dari
 `src/commands/prefix.js`): `d chess play @lawan [putih|hitam|acak]`, `d chess ai <mudah|sedang|sulit>`,
 `d chess move e2e4`, `d chess board`, `d chess fen`, `d chess draw [accept|decline]`, `d chess resign`,
@@ -812,10 +812,11 @@ Interaksi dirutekan di `src/index.js` (cek `chess.*` sebelum handler lama); slas
 `src/deploy-commands.js`.
 
 Modul (CommonJS; dependency baru hanya `chess.js`, `@napi-rs/canvas` sudah ada):
-- `config.js` — time control, K-factor, skill Stockfish, warna papan, kandidat font.
+- `config.js` — `TIME_MODES` (`blitz` 10+0 / `unlimited`), K-factor, skill Stockfish, warna papan, font.
 - `engine.js` — pembungkus `chess.js`; satu-satunya tempat aturan catur diputuskan.
 - `database.js` — `data/chess.db` (SQLite `node:sqlite`): `chess_players`, `chess_games`, helper transaksi.
-- `timer.js` — jam berbasis `turn_started_at`, bukan counter `setInterval`.
+- `timer.js` — jam berbasis `turn_started_at`, bukan counter `setInterval`. Game `time_mode='unlimited'`
+  menyimpan `white_time`/`black_time` = 0 dan `timer.isExpired` selalu false, jadi tidak pernah timeout.
 - `ai.js` — Stockfish via UCI (`spawn`, non-blocking, satu proses per langkah).
 - `renderer.js` — PNG 640x640 (`@napi-rs/canvas`, glyph U+2654-U+265F dari DejaVu Sans).
 - `manager.js` — lifecycle game, lock per game, tantangan in-memory (TTL 60 detik).
@@ -829,6 +830,8 @@ Aturan yang **tidak boleh dilanggar**:
   terdeteksi kalau game dimuat dari FEN saja.
 - **Setiap perubahan state satu game lewat `withGameLock`.** Tanpa ini klik ganda atau modal
   bersamaan menghasilkan dua langkah.
+- **Mode waktu disimpan di kolom `time_mode`.** Jangan menyimpulkan dari `white_time = 0`: game blitz yang
+  kehabisan waktu juga 0. Database lama dimigrasi otomatis (`ALTER TABLE` saat kolom belum ada).
 - **Hasil akhir hanya sekali.** `database.finishGame` menulis dengan guard `status='active'` di dalam
   transaksi, dan ELO dihitung di dalam transaksi itu (`ranking.ratingUpdates`). Jangan pindahkan
   perhitungan ELO ke luar transaksi.

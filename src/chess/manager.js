@@ -5,7 +5,7 @@
 // Hasil akhir ditulis lewat database.finishGame yang punya guard status, jadi
 // rating tidak mungkin dihitung dua kali.
 
-const { CHALLENGE, TIME_CONTROL, DIFFICULTIES } = require('./config');
+const { CHALLENGE, DIFFICULTIES, DEFAULT_TIME_MODE, resolveTimeMode, timeModeInfo } = require('./config');
 const engine = require('./engine');
 const timer = require('./timer');
 const ai = require('./ai');
@@ -71,7 +71,7 @@ function pruneChallenges(now = Date.now()) {
   return expired;
 }
 
-function createChallenge({ challengerId, opponentId, color = 'random', guildId, channelId, messageId, now = Date.now() }) {
+function createChallenge({ challengerId, opponentId, color = 'random', timeMode, guildId, channelId, messageId, now = Date.now() }) {
   const challenger = String(challengerId || '');
   const opponent = String(opponentId || '');
   if (!challenger || !opponent) throw new ChessError('Pemain tantangan tidak valid.');
@@ -79,12 +79,14 @@ function createChallenge({ challengerId, opponentId, color = 'random', guildId, 
   assertFree(challenger);
   assertFree(opponent);
   if (color !== 'white' && color !== 'black' && color !== 'random') throw new ChessError('Pilihan warna tidak dikenal.');
+  if (timeMode && !resolveTimeMode(timeMode)) throw new ChessError('Mode waktu tidak dikenal.');
 
   const challenge = {
     id: utils.newId(6),
     challengerId: challenger,
     opponentId: opponent,
     color,
+    timeMode: resolveTimeMode(timeMode) || DEFAULT_TIME_MODE,
     guildId: guildId || null,
     channelId: channelId || null,
     messageId: messageId || null,
@@ -117,17 +119,20 @@ function declineChallenge(id, userId) {
   return challenge;
 }
 
-function newGameRow({ mode, whiteId, blackId, difficulty, now }) {
+function newGameRow({ mode, whiteId, blackId, difficulty, timeMode, now }) {
+  const time = timeModeInfo(timeMode);
+  const initial = time.initialMs || 0;
   return {
     game_id: utils.newId(8),
     mode,
+    time_mode: time.key,
     white_id: whiteId,
     black_id: blackId,
     difficulty: difficulty || null,
     fen: engine.create().fen(),
     moves: '[]',
-    white_time: TIME_CONTROL.initialMs,
-    black_time: TIME_CONTROL.initialMs,
+    white_time: initial,
+    black_time: initial,
     turn_started_at: now,
     status: 'active',
     created_at: now,
@@ -144,22 +149,25 @@ function acceptChallenge(id, userId, { channelId, now = Date.now() } = {}) {
   const color = resolveColor(challenge.color);
   const whiteId = color === 'white' ? challenge.challengerId : challenge.opponentId;
   const blackId = color === 'white' ? challenge.opponentId : challenge.challengerId;
-  const game = database.createGame(newGameRow({ mode: 'pvp', whiteId, blackId, now }));
+  const game = database.createGame(newGameRow({ mode: 'pvp', whiteId, blackId, timeMode: challenge.timeMode, now }));
   challenges.delete(challenge.id);
   const withChannel = channelId ? database.updateGame(game.game_id, { channel_id: String(channelId) }) : game;
   return { game: withChannel, challenge };
 }
 
-function createPve({ userId, difficulty = 'medium', color = 'white', channelId, now = Date.now() }) {
+function createPve({ userId, difficulty = 'medium', color = 'white', timeMode, channelId, now = Date.now() }) {
   const id = String(userId || '');
   if (!id) throw new ChessError('Pemain tidak valid.');
   if (!DIFFICULTIES[difficulty]) throw new ChessError('Tingkat kesulitan tidak dikenal.');
   if (color !== 'white' && color !== 'black') throw new ChessError('Pilih warna putih atau hitam.');
+  if (timeMode && !resolveTimeMode(timeMode)) throw new ChessError('Mode waktu tidak dikenal.');
   assertFree(id);
 
   const whiteId = color === 'white' ? id : AI_ID;
   const blackId = color === 'white' ? AI_ID : id;
-  const game = database.createGame(newGameRow({ mode: 'pve', whiteId, blackId, difficulty, now }));
+  const game = database.createGame(newGameRow({
+    mode: 'pve', whiteId, blackId, difficulty, timeMode: resolveTimeMode(timeMode) || DEFAULT_TIME_MODE, now,
+  }));
   return channelId ? database.updateGame(game.game_id, { channel_id: String(channelId) }) : game;
 }
 
