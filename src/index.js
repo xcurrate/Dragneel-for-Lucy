@@ -41,6 +41,7 @@ const crateReact = require('./services/crateReact');
 const petTracker = require('./services/petTracker');
 const petTrack = require('./commands/petTrack');
 const rpc = require('./services/rpc');
+const chess = require('./chess');
 
 logBuffer.install();
 if (!process.env.DISCORD_TOKEN || !process.env.LUCY_BOT_ID) {
@@ -111,6 +112,7 @@ client.once(Events.ClientReady, async c => {
   console.log('Logged in as ' + c.user.tag);
   rpc.startRpc(client);
   await tracker.restoreSchedules();
+  chess.start(c);
   syncAnimalDexEmojis();
   family100.autoStart(c).catch(e => console.error('[Family100] autoStart:', e));
   questHelper.restore(c).catch(e => console.error('[QuestHelper] restore:', e));
@@ -237,6 +239,10 @@ client.on(Events.MessageDelete, async message => {
 });
 client.on(Events.InteractionCreate, async i => {
   try {
+    if (i.isChatInputCommand() && i.commandName === 'chess') { await chess.execute(i); return; }
+    if (i.isButton() && chess.isChessButton(i.customId)) { await chess.handleButton(i); return; }
+    if (i.isStringSelectMenu() && chess.isChessSelect(i.customId)) { await chess.handleSelect(i); return; }
+    if (i.isModalSubmit() && chess.isChessModal(i.customId)) { await chess.handleModal(i); return; }
     if (i.isButton() && teamXpPanel.isPanelButton(i.customId)) { await teamXpPanel.handleButton(i); return; }
     if (i.isModalSubmit() && teamXpPanel.isPanelModal(i.customId)) { await teamXpPanel.handleModal(i); return; }
     if (i.isChatInputCommand() && i.commandName === 'boss') { await command.execute(i, tracker); return; }

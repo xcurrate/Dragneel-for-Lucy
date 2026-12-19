@@ -801,6 +801,59 @@ Port dari `battle/` Lucy. Beberapa perilaku **tidak** boleh "dirapikan" karena m
   hanya untuk tes. Jangan menulis literal `d ...`, `dtm`, atau `dteam` di string
   yang dilihat user — server bisa memakai prefix lain.
 
+## Dragneel Chess (`src/chess/`)
+
+Catur Discord: PvP lewat tantangan, PvE melawan Stockfish, papan PNG, jam 10+0, dan ELO global.
+Perintah: `/chess play opponent:@user [color]`, `/chess ai difficulty:... color:...`,
+`/chess profile [user]`, `/chess leaderboard`, `/chess history [user]`. Interaksi dirutekan di
+`src/index.js` (cek `chess.*` sebelum handler lama) dan didaftarkan di `src/deploy-commands.js`.
+
+Modul (CommonJS; dependency baru hanya `chess.js`, `@napi-rs/canvas` sudah ada):
+- `config.js` — time control, K-factor, skill Stockfish, warna papan, kandidat font.
+- `engine.js` — pembungkus `chess.js`; satu-satunya tempat aturan catur diputuskan.
+- `database.js` — `data/chess.db` (SQLite `node:sqlite`): `chess_players`, `chess_games`, helper transaksi.
+- `timer.js` — jam berbasis `turn_started_at`, bukan counter `setInterval`.
+- `ai.js` — Stockfish via UCI (`spawn`, non-blocking, satu proses per langkah).
+- `renderer.js` — PNG 640x640 (`@napi-rs/canvas`, glyph U+2654-U+265F dari DejaVu Sans).
+- `manager.js` — lifecycle game, lock per game, tantangan in-memory (TTL 60 detik).
+- `ranking.js` — ELO + leaderboard; `components.js`/`interactions.js`/`index.js` — UI dan routing.
+
+Aturan yang **tidak boleh dilanggar**:
+- **Posisi dibangun dari daftar langkah, bukan hanya FEN.** `manager.loadChess` memakai
+  `engine.restore(moves)`; FEN tidak menyimpan riwayat, sehingga threefold repetition tidak akan
+  terdeteksi kalau game dimuat dari FEN saja.
+- **Setiap perubahan state satu game lewat `withGameLock`.** Tanpa ini klik ganda atau modal
+  bersamaan menghasilkan dua langkah.
+- **Hasil akhir hanya sekali.** `database.finishGame` menulis dengan guard `status='active'` di dalam
+  transaksi, dan ELO dihitung di dalam transaksi itu (`ranking.ratingUpdates`). Jangan pindahkan
+  perhitungan ELO ke luar transaksi.
+- **Timeout dicek dua kali**: saat menyaring daftar game dan lagi di dalam lock, supaya giliran yang
+  baru berpindah tidak dianggap habis.
+- **Orientasi papan = sisi yang sedang bergerak**, jadi pemain hitam melihat bidaknya di bawah.
+- **PvE tidak menyentuh `chess_players`** (tanpa ELO/leaderboard); statistik PvE hanya di `chess_games`.
+- Validasi tombol/select/modal memakai user id + game id di `interactions.js`; jangan hanya
+  mengandalkan `disabled` pada komponen.
+
+Stockfish:
+- Env `STOCKFISH_PATH` (pakai path absolut). Tanpa env, kandidat `/usr/games/stockfish`,
+  `/usr/bin/stockfish`, `/usr/local/bin/stockfish`, lalu `stockfish` di `PATH` dicoba.
+- Debian/Ubuntu: `apt install stockfish`. Di Pterodactyl tanpa root: unduh rilis resmi
+  `official-stockfish/Stockfish` (`stockfish-linux-x86-64-universal.tar.gz`), taruh di ROOT container
+  (mis. `/home/container/stockfish`), lalu set `STOCKFISH_PATH` ke file itu.
+- Tanpa Stockfish, `/chess ai` membalas instruksi dan PvP tetap jalan. Kegagalan engine di tengah game
+  menutup game sebagai kemenangan pemain (`ai-error`), bukan menggantung.
+- Skill: easy 2, medium 8, hard 15; `movetime` 300/600/1000 ms.
+
+Skema database (`data/chess.db`, dibuat otomatis):
+- `chess_players(user_id PK, elo, wins, losses, draws, games, created_at, updated_at)`
+- `chess_games(game_id PK, mode, white_id, black_id, difficulty, fen, moves, white_time, black_time,
+  turn_started_at, status, result, termination_reason, channel_id, message_id, draw_offer_by,
+  created_at, finished_at)`
+- `moves` = `[{f,t,p,san}]`; `turn_started_at` = epoch ms saat giliran mulai; `white_time`/`black_time`
+  = sisa waktu saat giliran mulai.
+- Pemulihan restart: `chess.start(client)` memanggil `manager.recover()` — game yang waktunya habis
+  diselesaikan, giliran AI yang tertunda dilanjutkan, lalu ticker 5 detik memantau timeout.
+
 ## Rencana tier user (belum dikerjakan)
 
 - Arah: tier per user, default **Free**, developer tetap bypass.
@@ -833,3 +886,22 @@ Port dari `battle/` Lucy. Beberapa perilaku **tidak** boleh "dirapikan" karena m
 - Fitur baru: `d w <id|nama|alias>` (embed info senjata 100%, Ability→Effect→Stats), `d purge` (jumlah/user/bots/humans, admin atau developer), `d msg` (kirim JSON content/embed/V2, simpan template) + panel dashboard "Kirim Pesan" (channel ID, jenis pesan, template Muat/Kirim).
 - Handler buff: Anniversary Blessing (16) `postTurn` heal Max HP + Max WP; Wither (14) spread; Midnight Curse (15) drain.
 - File untracked (sengaja tidak di-commit): `Weapon Chances.pdf`, `archive-*.tar.gz`, `message-debug.json`.
+
+## Deploy hosting (boot.js)
+- Hosting menjalankan `node boot.js` dari `/home/container`. File yang dipakai ada di ROOT hosting;
+  salinan acuannya di repo: `deploy/boot.js`.
+- Alur: clone/fetch `main` ke `/home/container/.github-source` → `npm ci` hanya kalau hash
+  `package-lock.json` berubah → jalankan `.github-source/src/index.js` dengan **cwd ROOT**.
+- **Data live, `.env`, dan cache OCR (`eng.traineddata`) tinggal di ROOT, bukan di `.github-source`.**
+  Semua storage memakai `process.cwd()/data`, jadi cwd child wajib ROOT; kalau diubah, bot akan
+  membuat database kosong di dalam folder source dan datanya hilang tiap restart.
+- `git clean` memakai `-fd` tanpa `-x`, sehingga file ignored (node_modules, data, `.env`,
+  eng.traineddata) tidak pernah ikut terhapus.
+- Gagal fetch dari GitHub hanya jadi peringatan: bot tetap jalan dengan kode terakhir di disk.
+  Repo rusak (`.git` hilang atau HEAD tidak valid) otomatis di-clone ulang.
+- `engines.node` di `package.json` wajib **Node ≥ 22.13** (kode memakai `node:sqlite`); boot berhenti
+  dengan pesan jelas kalau versi Node di image kurang.
+- Env opsional: `APP_ROOT` (default `/home/container`), `BOOT_BRANCH` (default `main`),
+  `BOOT_REPO`, dan `BOOT_DRY_RUN=1` untuk sinkron + install tanpa start (berguna saat debug panel).
+- Sisa kode lama di ROOT (`/home/container/src`, `test`) tidak dipakai boot; jangan pernah mengubah
+  startup command jadi `node src/index.js` karena itu menjalankan salinan lama.

@@ -556,6 +556,29 @@ memengaruhi hasil pertarungan.
 Resistensi memakai `(res / (100 + res)) × 0.8`, jadi damage tidak pernah nol
 total tetapi juga tidak pernah kebal.
 
+## Dragneel Chess (`/chess`)
+
+Catur lengkap di Discord: PvP, PvE melawan Stockfish, papan PNG, jam 10+0, dan leaderboard ELO global.
+
+- `/chess play opponent:@user color:putih|hitam|acak` — mengirim tantangan. Lawan harus menekan **Accept** (tantangan kedaluwarsa dalam 60 detik).
+- `/chess ai difficulty:easy|medium|hard color:putih|hitam` — melawan Stockfish. PvE tidak mengubah ELO maupun leaderboard.
+- `/chess profile [user]` — Elo, peringkat, menang/kalah/draw, win rate, jumlah game PvE.
+- `/chess leaderboard` — peringkat global (Elo, lalu kemenangan, lalu jumlah game).
+- `/chess history [user]` — 10 pertandingan terakhir.
+
+Di papan: tombol **Move** membuka modal koordinat (`e2e4`, promosi `e7e8q`), lalu **Offer Draw**, **Resign**, dan **Move History**. Select menu "lihat langkah legal" menampilkan papan ephemeral dengan titik tujuan legal untuk bidak yang dipilih. Papan dibalik mengikuti pemain yang sedang bergerak, dengan highlight langkah terakhir dan kotak raja yang diskak.
+
+Menyiapkan Stockfish (khusus PvE):
+
+```bash
+apt install stockfish          # binary biasanya di /usr/games/stockfish
+# atau tanpa root: unduh stockfish-linux-x86-64-universal.tar.gz dari rilis resmi
+# official-stockfish/Stockfish, taruh di ROOT container, lalu:
+STOCKFISH_PATH=/home/container/stockfish
+```
+
+Tanpa Stockfish, `/chess ai` hanya membalas instruksi pemasangan; PvP tetap berjalan. Pertandingan disimpan di `data/chess.db` dan dipulihkan setelah restart karena sisa waktu dihitung dari timestamp, bukan dari timer di memori.
+
 ## Panel tim (`d tm`)
 
 `d tm` langsung menampilkan **komposisi** tim aktif, bukan daftar nama. Berpindah
