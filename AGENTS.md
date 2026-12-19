@@ -483,6 +483,11 @@ tunggal), lalu pasangan dari 8 pasif terbaik, lalu tripel dari 5 pasif terbaik (
 seluruh slot tim walau `slot=` dipakai — kalau hanya slot terpilih yang dimasukkan, hasilnya
 1 pet lawan 3 dan rekomendasinya menyesatkan.
 
+Stinky hanya bereaksi sekali per aplikasi buff: Frost Armor menempelkan 20 stack Frostbite
+dalam satu aksi, dan referensi mencatat satu kali "prevented Frostbite", bukan 20. Damage
+Stinky juga ditandai `pest` supaya tidak memicu Living Hive lagi — tanpa penanda itu
+Pest -> Stinky -> Living Hive berantai sampai puluhan hit dalam satu turn.
+
 Pertarungan yang tidak selesai dalam `limits.maxTurns` (24) berakhir seri, dan seri **bukan** menang.
 Karena itu output `tm auto` menampilkan menang/seri/kalah, bukan hanya persen menang: "0% menang"
 tanpa rincian tidak bisa dibedakan antara selalu kalah dan selalu kehabisan turn.

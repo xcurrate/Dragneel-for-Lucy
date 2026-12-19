@@ -355,7 +355,7 @@ const PASSIVES = {
       withTag(ctx, 'frostArmor', unit, () => {
         for (let i = 0; i < stacks; i++) {
           const frost = buffs().createBuff(17, { quality: null, from: unit, rng: ctx.rng });
-          if (frost) engine().bindBuff(ctx, attacker, frost);
+          if (frost) engine().bindBuff(ctx, attacker, frost, { silent: i > 0 });
         }
       });
     },

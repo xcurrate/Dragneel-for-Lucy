@@ -280,8 +280,12 @@ const FACTORIES = {
   12: (def, stats, from) => ({
     id: 12, name: def.name, debuff: true, stats, duration: 2, from,
     // Mesin memanggil ini sebelum buff lain menempel: blokir + damage MAG.
+    // Damage ini bukan serangan pet, jadi ditandai seperti ledakan Pest: tanpa
+    // penanda, Living Hive ikut terpicu dan Pest -> Stinky -> Living Hive
+    // berulang sampai puluhan kali dalam satu turn.
     preBind(ctx, unit) {
-      buffDamage(ctx, from, unit, 'mag', stats[0] / 100, 'm');
+      const e = engine();
+      e.withTag(ctx, 'pest', from, () => buffDamage(ctx, from, unit, 'mag', stats[0] / 100, 'm'));
       return { dontBind: true };
     },
   }),

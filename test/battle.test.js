@@ -3211,6 +3211,38 @@ describe('update Lucy: Wounding Crossbow, Frostbite, Pest, Exposed, Resonance, L
     }
   });
 
+  it('Stinky mencegah 20 stack Frost Armor dengan satu kali damage', () => {
+    const defender = fresh('defender', { weapon: { id: 4, quality: 100, passives: [24] } });
+    const attacker = fresh('attacker');
+    link([defender], [attacker]);
+    // Stinky dipasang ke penyerang, jadi seluruh 20 stack Frostbite diblokir.
+    attacker.buffs.push(createBuff(12, { quality: 100, from: defender, rng: rngModule.createRng(3) }));
+    defender.stats.mag = [1000, 0];
+    attacker.stats.mr = [0, 0];
+    const before = attacker.stats.hp[0];
+    engine.inflictDamage(ctxOf(), attacker, defender, 100, engine.PHYSICAL);
+    const dealt = before - attacker.stats.hp[0];
+    assert.strictEqual(attacker.buffs.filter(b => b.id === 17).length, 0, 'tidak ada stack yang masuk');
+    // Satu prok Stinky = 50% MAG defender (500) ± derau 50, bukan 20 kali.
+    assert.ok(dealt > 400 && dealt < 600, `satu prok saja, dapat ${dealt}`);
+  });
+
+  it('damage Stinky tidak memicu Living Hive lagi', () => {
+    const attacker = fresh('attacker', { weapon: { id: 21, quality: 100, passives: [25] } });
+    const defender = fresh('defender');
+    link([attacker], [defender]);
+    defender.buffs.push(createBuff(12, { quality: 100, from: attacker, rng: rngModule.createRng(3) }));
+    const livingHive = attacker.weapon.passives.find(p => p.name === 'Living Hive');
+    const wpBefore = attacker.stats.wp[0];
+    engine.inflictDamage(ctxOf(), attacker, defender, 100, engine.PHYSICAL);
+    assert.strictEqual(defender.buffs.filter(b => b.id === 18).length, 0, 'Pest diblokir Stinky');
+    assert.strictEqual(
+      wpBefore - attacker.stats.wp[0],
+      livingHive.stats[0],
+      'Living Hive hanya sekali, bukan berantai lewat damage Stinky',
+    );
+  });
+
   it('Frostbite berubah menjadi Freeze pada 100 stack lalu stack dihapus', () => {
     const holder = fresh('holder');
     const source = fresh('source');

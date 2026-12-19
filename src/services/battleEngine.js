@@ -145,6 +145,10 @@ function inflictDamage(ctx, attacker, target, rawDamage, type, { bypassRes = fal
   if (!ctx.damageBySide) ctx.damageBySide = { player: 0, enemy: 0 };
   if (attacker.side === 'player') ctx.damageBySide.player += total;
   else if (attacker.side === 'enemy') ctx.damageBySide.enemy += total;
+  // Dicatat sebelum hook reaktif: kalau setelahnya, HP yang tersimpan sudah
+  // termasuk damage/heal susulan sehingga pemutar log menampilkan bar yang
+  // melompat dan urutan event tidak lagi sesuai sebab-akibat.
+  ctx.log?.damage(attacker, target, total, type);
   notifyTeamWeapons(attacker.team, 'onAllyDamage', ctx, attacker, target, total, type);
 
   for (const buff of target.buffs) buff.postAttacked?.(ctx, target, attacker, total, type);
@@ -152,7 +156,6 @@ function inflictDamage(ctx, attacker, target, rawDamage, type, { bypassRes = fal
   for (const buff of attacker.buffs) buff.postAttack?.(ctx, attacker, target, total, type);
   if (attacker.weapon) for (const p of attacker.weapon.passives) p.postAttack?.(ctx, attacker, target, total, type);
 
-  ctx.log?.damage(attacker, target, total, type);
   return Math.round(total);
 }
 
@@ -297,10 +300,17 @@ function buildUnit(spec, rng, quality) {
 }
 
 // Buff masuk lewat satu pintu supaya Stinky dan penumpukan durasi konsisten.
-function bindBuff(ctx, target, buff) {
+// `silent` dipakai saat satu aksi menempelkan banyak instance sekaligus (Frost
+// Armor): Stinky hanya bereaksi sekali per aplikasi, sama seperti referensi yang
+// mencatat satu kali "prevented Frostbite" untuk 20 stack.
+function bindBuff(ctx, target, buff, { silent = false } = {}) {
   if (!isAlive(target)) return;
   const stinky = target.buffs.find(b => b.id === 12);
-  if (stinky) { stinky.preBind?.(ctx, target, buff); ctx.log?.buff(target, buff); return; }
+  if (stinky) {
+    if (!silent) stinky.preBind?.(ctx, target, buff);
+    ctx.log?.buff(target, buff);
+    return;
+  }
 
   // Sacred Ward menolak debuff: satu stack habis, lalu replenish MAG pemasang.
   const ward = buff.debuff && target.buffs.find(b => b.id === 13);
