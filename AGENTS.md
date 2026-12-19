@@ -472,8 +472,13 @@ jadi seluruh tim ikut tersimulasi — bukan 1 pet melawan 3 lawan. Opsi `slot=1`
 membatasi pencarian ke slot itu saja; slot lain tetap memakai senjata tersimpan.
 Pencarian dua tahap (saring 12 run → 8 finalis 60 run) dengan seed tetap: 10 run saja membuat
 urutan didominasi undian, sehingga senjata bagus bisa tampil 0% dan berubah tiap pemanggilan.
-Opsi lain: `level=`, `quality=` (default 100), `runs=` (default 60), `passives=1|2` (default 2 =
-semua pasangan pasif untuk senjata ber-2 slot pasif, saat ini hanya Orb of Potency). Simulasi selalu memakai
+Opsi lain: `level=`, `quality=` (default 100), `runs=` (default 60), `passives=1-3` (default 3).
+
+Jumlah pasif yang sah **bukan** `passiveCount` saja, tapi rentang `data.passiveRange(weapon)` =
+`passiveCount`..`passiveCount + passiveBonus`: senjata biasa 1-2, Rune of the Forgotten 0-2,
+Orb of Potency 2-3. Kandidat di luar rentang itu ilegal, jadi `tm auto` memfilternya (dulu bisa
+menyarankan Great Sword tanpa pasif). Pencarian berlapis: semua senjata × (tanpa pasif/pasif
+tunggal), lalu pasangan dari 10 pasif terbaik, lalu tripel dari 6 pasif terbaik (hanya Orb). Simulasi selalu memakai
 seluruh slot tim walau `slot=` dipakai — kalau hanya slot terpilih yang dimasukkan, hasilnya
 1 pet lawan 3 dan rekomendasinya menyesatkan.
 `globalSim.runGlobalSim(playerSpecs, opponents, ...)` menerima `opponents` berupa

@@ -56,11 +56,11 @@ function usageSections(prefix = 'd') {
     {
       name: '🤖 Optimasi Otomatis',
       value: [
-        `\`${prefix} tm auto [tim] [slot=<n>] [level=<n>] [quality=<n>] [runs=<n>] [passives=1|2] vs <komposisi lawan>\``,
+        `\`${prefix} tm auto [tim] [slot=<n>] [level=<n>] [quality=<n>] [runs=<n>] [passives=1-3] vs <komposisi lawan>\``,
         `Mis. \`${prefix} tm auto slot=1 level=60 quality=85 vs 91 adawong aegis frarm frarm\``,
         'Tanpa `slot=`, semua slot terisi dicari. Dengan `slot=1` (boleh `slot=1,2`), hanya slot itu yang dicarikan senjata; slot lain tetap bertarung memakai senjata tersimpan.',
         '`level=` menimpa level tim saat dihitung, `quality=` quality senjata kandidat (default 100), `runs=` jumlah run finalis (default 60, 10-500).',
-        '`passives=2` (default) menguji semua pasangan pasif untuk senjata ber-2 slot pasif; `passives=1` hanya pasif tunggal (lebih cepat).',
+        '`passives=` = jumlah pasif maksimal yang dicari (default 3, sesuai batas senjata): 1 hanya pasif tunggal, 2 ikut pasangan, 3 ikut tiga pasif untuk Orb of Potency.',
         'Pencarian dua tahap: saring 12 run untuk semua kombinasi, lalu 8 finalis diuji `runs` kali dengan seed tetap supaya hasil konsisten.',
         'Tanpa nama/ID, dipakai tim aktif. Tiap kombinasi dijalankan 10 kali; senjata dianggap Fabled (100). Hasil tidak disimpan, pasang manual dengan `tm s`.',
       ].join('\n'),
@@ -312,7 +312,7 @@ function createTeamFromBlueprint(message, name, blueprint, prefix, send, userId)
     `\`\`\`\n${blueprint}\n\`\`\``);
 }
 
-const AUTO_SCREEN_RUNS = 12;
+const AUTO_SCREEN_RUNS = 8;
 const AUTO_FINAL_RUNS = 60;
 const AUTO_FINALISTS = 8;
 const AUTO_TOP = 3;
@@ -337,18 +337,59 @@ function loadoutLabel(weaponId, passives) {
   return list.length ? `${name} + ${list.join(' + ')}` : name;
 }
 
-// Kombinasi pasif yang dicoba per senjata: tanpa pasif, tiap pasif tunggal, lalu
-// pasangan untuk senjata yang punya dua slot pasif. `pairs` = 'all' menguji semua
-// pasangan (435 untuk 30 pasif), 'none' melewati pasangan sama sekali.
-function autoPassiveSets(weapon, allPassives, pairs = 'all') {
-  const sets = [[]];
-  for (const passive of allPassives) sets.push([passive.id]);
-  if (pairs !== 'none' && (Number(weapon.passiveCount) || 1) >= 2) {
-    for (let i = 0; i < allPassives.length; i += 1) {
-      for (let j = i + 1; j < allPassives.length; j += 1) sets.push([allPassives[i].id, allPassives[j].id]);
+const AUTO_PAIR_POOL = 8;
+const AUTO_TRIPLE_POOL = 5;
+
+function nChooseK(n, k) {
+  if (k > n) return 0;
+  let result = 1;
+  for (let i = 1; i <= k; i += 1) result = (result * (n - k + i)) / i;
+  return Math.round(result);
+}
+
+function combinations(list, size) {
+  const out = [];
+  const walk = (start, current) => {
+    if (current.length === size) {
+      out.push(current.slice());
+      return;
     }
+    for (let i = start; i < list.length; i += 1) {
+      current.push(list[i]);
+      walk(i + 1, current);
+      current.pop();
+    }
+  };
+  walk(0, []);
+  return out;
+}
+
+// Jumlah pasif yang sah per senjata adalah rentang `passiveCount`..`passiveCount +
+// passiveBonus`: Orb of Potency 2-3, senjata biasa 1-2, Rune of the Forgotten 0-2.
+// Tahap dasar menguji jumlah minimal sampai satu pasif; kombinasi 2-3 pasif diuji
+// terpisah memakai pasif yang sudah terbukti bagus.
+function basePassiveSets(weapon, allPassives, cap) {
+  const { min, max } = data.passiveRange(weapon);
+  const sets = [];
+  if (min === 0) sets.push([]);
+  if (min <= 1 && Math.min(max, cap) >= 1) {
+    for (const passive of allPassives) sets.push([passive.id]);
   }
   return sets;
+}
+
+function comboPassiveSets(weapon, pool, cap, size) {
+  const { min, max } = data.passiveRange(weapon);
+  if (min > size || Math.min(max, cap) < size || pool.length < size) return [];
+  return combinations(pool, size).map(combo => combo.map(passive => passive.id));
+}
+
+function comboCount(weapons, poolSize, cap, size) {
+  return weapons.reduce((sum, weapon) => {
+    const { min, max } = data.passiveRange(weapon);
+    if (min > size || Math.min(max, cap) < size) return sum;
+    return sum + nChooseK(poolSize, size);
+  }, 0);
 }
 
 // Satu kandidat bisa ditolak antrean simulasi kalau user lain baru jalan; ulangi
@@ -401,7 +442,7 @@ async function autoTeam({ message, rest, prefix, send }) {
   const vsIdx = rest.findIndex(arg => String(arg).toLowerCase() === 'vs');
   if (vsIdx < 0) {
     return say(send, message, [
-      `Format: \`${prefix} tm auto [tim] [slot=<n>] [level=<n>] [quality=<n>] [runs=<n>] [passives=1|2] vs <komposisi lawan>\``,
+      `Format: \`${prefix} tm auto [tim] [slot=<n>] [level=<n>] [quality=<n>] [runs=<n>] [passives=1-3] vs <komposisi lawan>\``,
       `Contoh: \`${prefix} tm auto vs 91 adawong aegis frarm frarm\` (semua slot, tim aktif)`,
       `\`${prefix} tm auto 3 slot=1 level=60 quality=85 vs ...\` (tim ID 3, hanya slot 1)`,
     ].join('\n'));
@@ -436,9 +477,9 @@ async function autoTeam({ message, rest, prefix, send }) {
   if (!Number.isInteger(finalRuns) || finalRuns < 10 || finalRuns > 500) {
     return say(send, message, '`runs=` harus angka 10-500.');
   }
-  const pairMode = options.get('passives') === '1' ? 'none' : 'all';
-  if (options.has('passives') && !['1', '2'].includes(options.get('passives'))) {
-    return say(send, message, '`passives=` harus `1` (tanpa pasangan) atau `2` (cari pasangan 2 pasif).');
+  const passiveCap = options.has('passives') ? Number(options.get('passives')) : 3;
+  if (!Number.isInteger(passiveCap) || passiveCap < 1 || passiveCap > 3) {
+    return say(send, message, '`passives=` harus angka 1-3: jumlah pasif maksimal yang dicari (3 = sesuai batas senjata).');
   }
 
   const userId = message.author.id;
@@ -487,12 +528,16 @@ async function autoTeam({ message, rest, prefix, send }) {
 
   const allPassives = typeof passiveData.all === 'function' ? passiveData.all() : (passiveData.passives || []);
   const weapons = data.weapons();
-  const perSlotCount = weapons.reduce((sum, weapon) => sum + autoPassiveSets(weapon, allPassives, pairMode).length, 0);
+  const pairPool = Math.min(AUTO_PAIR_POOL, allPassives.length);
+  const triplePool = Math.min(AUTO_TRIPLE_POOL, allPassives.length);
+  const perSlotCount = weapons.reduce((sum, weapon) => sum + basePassiveSets(weapon, allPassives, passiveCap).length, 0)
+    + comboCount(weapons, pairPool, passiveCap, 2)
+    + comboCount(weapons, triplePool, passiveCap, 3);
   const total = perSlotCount * targets.length;
 
   const scope = wanted ? `slot ${wanted.join(', ')}` : `${targets.length} slot`;
   const levelText = levelOverride ? ` · level ${levelOverride}` : '';
-  const pairText = pairMode === 'all' ? ' · pasif sampai 2' : ' · pasif tunggal';
+  const pairText = passiveCap === 1 ? ' · pasif tunggal' : ` · pasif maks ${passiveCap}`;
   const header = `🤖 **Auto team** · **${team.name}** vs ${opponent.label}\n_${scope} · saring ${AUTO_SCREEN_RUNS} run, finalis ${finalRuns} run · senjata quality ${weaponQuality}${levelText}${pairText}_`;
   const progress = await message.reply({ embeds: [warnEmbed(`${header}\nMulai menghitung ${total} kombinasi…`)] }).catch(() => null);
   const update = async text => {
@@ -510,29 +555,65 @@ async function autoTeam({ message, rest, prefix, send }) {
       const before = await winRateOf(teamSlots, overrides, opponent, finalRuns, settings);
 
       const screened = [];
-      for (const weapon of weapons) {
-        for (const passives of autoPassiveSets(weapon, allPassives, pairMode)) {
-          done += 1;
-          const trial = new Map(overrides).set(slotId, { weaponId: weapon.id, passives });
-          const rate = await winRateOf(teamSlots, trial, opponent, AUTO_SCREEN_RUNS, settings);
-          if (rate != null) screened.push({ weapon, passives, screenRate: rate });
-          // Edit dibatasi waktu, bukan per jumlah kandidat: Discord membatasi laju
-          // edit pesan, sedangkan ribuan kombinasi selesai dalam hitungan detik.
-          if (Date.now() - lastUpdate >= 2000) {
-            lastUpdate = Date.now();
-            await update(`${header}\nSlot ${slot.slot} · ${Math.round((done / total) * 100)}% (${done}/${total})`);
-          }
+      const screen = async (weapon, passives) => {
+        done += 1;
+        const trial = new Map(overrides).set(slotId, { weaponId: weapon.id, passives });
+        const rate = await winRateOf(teamSlots, trial, opponent, AUTO_SCREEN_RUNS, settings);
+        if (rate != null) screened.push({ weapon, passives, screenRate: rate });
+        // Edit dibatasi waktu, bukan per jumlah kandidat: Discord membatasi laju
+        // edit pesan, sedangkan ribuan kombinasi selesai dalam hitungan detik.
+        if (Date.now() - lastUpdate >= 2000) {
+          lastUpdate = Date.now();
+          await update(`${header}\nSlot ${slot.slot} · ${Math.round((done / total) * 100)}% (${done}/${total})`);
         }
+      };
+
+      for (const weapon of weapons) {
+        for (const passives of basePassiveSets(weapon, allPassives, passiveCap)) await screen(weapon, passives);
       }
 
-      screened.sort((a, b) => b.screenRate - a.screenRate || a.passives.length - b.passives.length);
+      // Kombinasi 2-3 pasif hanya diuji dengan pasif yang sudah terbukti bagus
+      // sendirian; menguji semua pasangan untuk semua senjata butuh ~10x waktu.
+      const passiveRank = new Map();
+      for (const row of screened) {
+        if (row.passives.length !== 1) continue;
+        const id = row.passives[0];
+        passiveRank.set(id, Math.max(passiveRank.get(id) ?? 0, row.screenRate));
+      }
+      const ranked = [...passiveRank.entries()]
+        .sort((a, b) => b[1] - a[1])
+        .map(([id]) => allPassives.find(passive => passive.id === id))
+        .filter(Boolean);
+      const pairPoolPassives = (ranked.length ? ranked : allPassives).slice(0, pairPool);
+      const triplePoolPassives = (ranked.length ? ranked : allPassives).slice(0, triplePool);
+
+      for (const weapon of weapons) {
+        for (const passives of comboPassiveSets(weapon, pairPoolPassives, passiveCap, 2)) await screen(weapon, passives);
+        for (const passives of comboPassiveSets(weapon, triplePoolPassives, passiveCap, 3)) await screen(weapon, passives);
+      }
+
+      // Saat win rate sama, kombinasi dengan pasif lebih banyak diutamakan: kalau
+      // hasilnya seri, tambahan pasif hanya menambah stat, bukan mengurangi.
+      screened.sort((a, b) => b.screenRate - a.screenRate || b.passives.length - a.passives.length);
+      // Finalis dibatasi maksimal dua kombinasi per senjata supaya daftar tidak
+      // dihabiskan variasi pasif dari satu senjata saja.
+      const finalists = [];
+      const perWeapon = new Map();
+      for (const row of screened) {
+        const used = perWeapon.get(row.weapon.id) || 0;
+        if (used >= 2) continue;
+        perWeapon.set(row.weapon.id, used + 1);
+        finalists.push(row);
+        if (finalists.length >= AUTO_FINALISTS) break;
+      }
+
       const results = [];
-      for (const candidate of screened.slice(0, AUTO_FINALISTS)) {
+      for (const candidate of finalists) {
         const trial = new Map(overrides).set(slotId, { weaponId: candidate.weapon.id, passives: candidate.passives });
         const rate = await winRateOf(teamSlots, trial, opponent, finalRuns, settings);
         results.push({ ...candidate, winRate: rate == null ? 0 : rate });
       }
-      results.sort((a, b) => b.winRate - a.winRate || a.passives.length - b.passives.length);
+      results.sort((a, b) => b.winRate - a.winRate || b.passives.length - a.passives.length);
       if (results.length) {
         overrides.set(slotId, { weaponId: results[0].weapon.id, passives: results[0].passives });
       }

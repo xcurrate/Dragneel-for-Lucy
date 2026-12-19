@@ -130,7 +130,7 @@ describe('d tm auto', () => {
       const { message: msg, replies } = autoMessage('u4');
       await command.handleTeamCommand(msg, ['auto', 'slot=1', 'vs', '100', 'snail'], 'd');
       const text = JSON.stringify(replies.at(-1).lastEdit);
-      assert.match(text, /_slot 1 · saring 12 run, finalis 60 run/);
+      assert.match(text, /_slot 1 · saring 8 run, finalis 60 run/);
       assert.match(text, /Slot 1 · stat manual/);
       assert.doesNotMatch(text, /Slot 2 · stat manual/);
     });
@@ -186,7 +186,7 @@ describe('d tm auto', () => {
     });
   });
 
-  it('passives=2 menguji semua pasangan pasif pada senjata 2 slot', async () => {
+  it('passives=1 melewati pasangan, default menguji pasangan dan tripel', async () => {
     const team = store.createTeam('u12', 'Pasif').team;
     store.setActiveTeam('u12', team.name);
     store.setSlot('u12', team.name, 1, { level: 90, custom: { hp: 8, att: 1, pr: 2, wp: 3, mag: 5, mr: 1 } });
@@ -197,25 +197,48 @@ describe('d tm auto', () => {
     try {
       const count = async option => {
         const { message: msg, replies } = autoMessage('u12');
-        await command.handleTeamCommand(msg, ['auto', option, 'vs', '100', 'snail'], 'd');
+        const args = option ? ['auto', option, 'vs', '100', 'snail'] : ['auto', 'vs', '100', 'snail'];
+        await command.handleTeamCommand(msg, args, 'd');
         const text = JSON.stringify(replies[0].payload);
         return Number(/Mulai menghitung (\d+) kombinasi/.exec(text)[1]);
       };
       const tunggal = await count('passives=1');
       const pasangan = await count('passives=2');
-      assert.equal(pasangan - tunggal, (30 * 29) / 2, 'seluruh pasangan 30 pasif diuji');
+      const tripel = await count();
+      assert.equal(tunggal, 0, 'Orb of Potency butuh minimal 2 pasif, jadi tidak ada kandidat tunggal');
+      assert.equal(pasangan, (8 * 7) / 2, 'pasangan dari 8 pasif teratas');
+      assert.equal(tripel - pasangan, (5 * 4 * 3) / 6, 'Orb of Potency mendapat kombinasi 3 pasif');
     } finally {
       data.weapons = allWeapons;
     }
   });
 
-  it('menolak nilai passives= selain 1 atau 2', async () => {
+  it('tidak menyarankan jumlah pasif di bawah batas senjata', async () => {
+    const team = store.createTeam('u14', 'Minimal').team;
+    store.setActiveTeam('u14', team.name);
+    store.setSlot('u14', team.name, 1, { level: 90, custom: { hp: 8, att: 1, pr: 2, wp: 3, mag: 5, mr: 1 } });
+
+    const data = require('../src/data/battleData');
+    const allWeapons = data.weapons;
+    data.weapons = () => allWeapons().filter(weapon => weapon.name === 'Great Sword');
+    try {
+      const { message: msg, replies } = autoMessage('u14');
+      await command.handleTeamCommand(msg, ['auto', 'vs', '100', 'snail'], 'd');
+      const text = JSON.stringify(replies.at(-1).lastEdit);
+      assert.doesNotMatch(text, /Great Sword\*\* tanpa pasif/, 'Great Sword wajib minimal 1 pasif');
+      assert.match(text, /Great Sword/);
+    } finally {
+      data.weapons = allWeapons;
+    }
+  });
+
+  it('menolak nilai passives= di luar 1-3', async () => {
     const team = store.createTeam('u13', 'PasifSalah').team;
     store.setActiveTeam('u13', team.name);
     store.setSlot('u13', team.name, 1, { level: 90, custom: { hp: 8, att: 1, pr: 2, wp: 3, mag: 5, mr: 1 } });
     const replies = [];
-    await command.handleTeamCommand(message('u13'), ['auto', 'passives=3', 'vs', '100', 'snail'], 'd', { sendEmbed: sender(replies) });
-    assert.match(JSON.stringify(replies), /passives=. harus .1./);
+    await command.handleTeamCommand(message('u13'), ['auto', 'passives=4', 'vs', '100', 'snail'], 'd', { sendEmbed: sender(replies) });
+    assert.match(JSON.stringify(replies), /passives=. harus angka 1-3/);
   });
 
   it('menolak opsi yang tidak relevan untuk auto', async () => {
