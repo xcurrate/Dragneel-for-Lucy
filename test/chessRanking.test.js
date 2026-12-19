@@ -96,6 +96,49 @@ describe('chess ranking · leaderboard dan profil', () => {
     assert.equal(rows.some(row => row.user_id === 'e'), false, 'pemain tanpa game tidak masuk leaderboard');
   });
 
+  it('membaca hasil pertandingan terakhir dari sudut pandang pemain', () => {
+    const START = 'rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1';
+    let seq = 0;
+    const finished = (result, whiteId, blackId) => {
+      seq += 1;
+      const id = 'game-' + seq;
+      database.createGame({
+        game_id: id,
+        mode: 'pvp',
+        white_id: whiteId,
+        black_id: blackId,
+        fen: START,
+        white_time: 600000,
+        black_time: 600000,
+        turn_started_at: Date.now(),
+        created_at: 1000 + seq,
+      });
+      database.finishGame(id, { result, reason: 'checkmate', whiteTime: 600000, blackTime: 600000 });
+      return id;
+    };
+
+    finished('white', 'a', 'b'); // a menang
+    finished('black', 'a', 'b'); // a kalah
+    finished('draw', 'b', 'a'); // seri, a di sisi hitam
+    finished('black', 'b', 'a'); // a menang sebagai hitam
+
+    const id = 'game-aktif';
+    database.createGame({
+      game_id: id,
+      mode: 'pvp',
+      white_id: 'a',
+      black_id: 'b',
+      fen: START,
+      white_time: 600000,
+      black_time: 600000,
+      turn_started_at: Date.now(),
+      created_at: 2000,
+    });
+
+    assert.deepEqual(ranking.recentResults('a'), ['win', 'draw', 'loss', 'win']);
+    assert.deepEqual(ranking.recentResults('b'), ['loss', 'draw', 'win', 'loss']);
+  });
+
   it('menghitung peringkat dan profil pemain', () => {
     setPlayer('a', { elo: 1300, wins: 1, losses: 1, draws: 0, games: 2 });
     setPlayer('b', { elo: 1400, wins: 3, losses: 0, draws: 0, games: 3 });

@@ -92,8 +92,48 @@ const STOCKFISH = {
   moveTimeoutMs: 8 * 1000,
 };
 
+// Tingkatan tampilan berdasarkan Elo. Hanya kosmetik untuk kartu profil; tidak
+// memengaruhi perhitungan rating.
+const TIERS = [
+  { min: 0, name: 'Pion', color: '#8e9aae' },
+  { min: 1100, name: 'Kuda', color: '#6bf3d0' },
+  { min: 1250, name: 'Uskup', color: '#6bb8f3' },
+  { min: 1400, name: 'Benteng', color: '#b38bf3' },
+  { min: 1550, name: 'Ratu', color: '#f3c96b' },
+  { min: 1700, name: 'Raja', color: '#f36b8f' },
+];
+
+function tierOf(elo) {
+  const value = Number(elo);
+  let tier = TIERS[0];
+  for (const candidate of TIERS) {
+    if (Number.isFinite(value) && value >= candidate.min) tier = candidate;
+  }
+  return tier;
+}
+
+// `progress` dipakai kartu profil untuk bar menuju tingkatan berikutnya.
+function tierProgress(elo) {
+  const tier = tierOf(elo);
+  const index = TIERS.indexOf(tier);
+  const next = TIERS[index + 1] || null;
+  const value = Number(elo);
+  if (!next) return { tier, next: null, progress: 1, toNext: 0 };
+  const span = next.min - tier.min;
+  const progress = span > 0 ? Math.min(1, Math.max(0, (value - tier.min) / span)) : 1;
+  return { tier, next, progress, toNext: Math.max(0, next.min - value) };
+}
+
 const HISTORY_PAGE_SIZE = 5;
 const LEADERBOARD_SIZE = 10;
+
+// Kartu profil PNG. Ukuran dipilih supaya tetap tajam di Discord tanpa
+// melebihi lebar tampilan mobile.
+const PROFILE_CARD = {
+  width: 1000,
+  height: 570,
+  fontFamily: 'sans-serif',
+};
 
 module.exports = {
   TIME_CONTROL,
@@ -109,4 +149,8 @@ module.exports = {
   STOCKFISH,
   HISTORY_PAGE_SIZE,
   LEADERBOARD_SIZE,
+  TIERS,
+  tierOf,
+  tierProgress,
+  PROFILE_CARD,
 };

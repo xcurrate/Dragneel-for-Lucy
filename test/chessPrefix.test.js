@@ -261,7 +261,11 @@ describe('chess prefix · statistik dan PvE', () => {
     await run('d chess resign', { client, userId: OPPONENT });
 
     const profile = await run('d chess profile', { client });
-    assert.match(lastReply(profile.replies).embeds[0].data.title, /Profil Catur/);
+    const card = lastReply(profile.replies);
+    assert.match(card.embeds[0].data.title, /Profil Catur/);
+    assert.equal(card.files.length, 1, 'profil dikirim sebagai kartu gambar');
+    assert.equal(card.files[0].name, 'chess-profile.png');
+    assert.equal(card.embeds[0].data.image.url, 'attachment://chess-profile.png');
 
     const other = await run('d chess profile <@' + OPPONENT + '>', { client, mentions: [{ id: OPPONENT, bot: false }] });
     assert.match(lastReply(other.replies).embeds[0].data.title, new RegExp(OPPONENT));

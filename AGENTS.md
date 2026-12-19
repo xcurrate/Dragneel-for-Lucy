@@ -850,6 +850,9 @@ Modul (CommonJS; dependency baru hanya `chess.js`, `@napi-rs/canvas` sudah ada):
   menyimpan `white_time`/`black_time` = 0 dan `timer.isExpired` selalu false, jadi tidak pernah timeout.
 - `ai.js` — Stockfish via UCI (`spawn`, non-blocking, satu proses per langkah).
 - `renderer.js` — PNG 640x640 (`@napi-rs/canvas`, glyph U+2654-U+265F dari DejaVu Sans).
+- `profileCard.js` — kartu profil PNG 1000x570: avatar, tingkatan Elo (`config.tierProgress`), donut win rate,
+  kotak menang/kalah/seri, dan strip 10 hasil terakhir (`ranking.recentResults`). `profileMessage` mengirim
+  gambar + embed teks yang sama, dan jatuh ke embed saja kalau render gagal.
 - `manager.js` — lifecycle game, lock per game, tantangan in-memory (TTL 60 detik).
 - `ranking.js` — ELO + leaderboard; `components.js`/`interactions.js`/`index.js` — UI dan routing.
 - `prefix.js` — perintah `d chess ...`; memakai `interactions.gamePayload` dan mengedit pesan papan

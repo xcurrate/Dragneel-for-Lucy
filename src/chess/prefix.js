@@ -11,6 +11,7 @@ const components = require('./components');
 const database = require('./database');
 const interactions = require('./interactions');
 const manager = require('./manager');
+const profileCard = require('./profileCard');
 const ranking = require('./ranking');
 const utils = require('./utils');
 
@@ -330,7 +331,8 @@ function targetUser(message, rest) {
 
 async function profileAction(message, rest, send) {
   const user = targetUser(message, rest);
-  return send({ embeds: [components.profileEmbed(user, ranking.profile(user.id))] });
+  const profile = ranking.profile(user.id);
+  return send(await profileCard.profileMessage(user, profile, ranking.recentResults(user.id)));
 }
 
 async function leaderboardAction(send) {

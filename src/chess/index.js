@@ -11,6 +11,7 @@ const components = require('./components');
 const database = require('./database');
 const interactions = require('./interactions');
 const manager = require('./manager');
+const profileCard = require('./profileCard');
 const ranking = require('./ranking');
 const timer = require('./timer');
 
@@ -128,7 +129,7 @@ async function aiCommand(interaction) {
 async function profileCommand(interaction) {
   const user = interaction.options.getUser('user') || interaction.user;
   const profile = ranking.profile(user.id);
-  await interaction.reply({ embeds: [components.profileEmbed(user, profile)] });
+  await interaction.reply(await profileCard.profileMessage(user, profile, ranking.recentResults(user.id)));
   return true;
 }
 

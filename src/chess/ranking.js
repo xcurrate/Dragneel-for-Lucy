@@ -70,6 +70,19 @@ function profile(userId) {
   };
 }
 
+// Hasil 10 pertandingan terakhir dari sudut pandang pemain, dipakai strip
+// "forme" di kartu profil. Game yang belum selesai dilewati.
+function recentResults(userId, limit = 10) {
+  const id = String(userId);
+  return database.listGamesForUser(id, limit)
+    .filter(game => game.status === 'finished' && game.result)
+    .map(game => {
+      if (game.result === 'draw') return 'draw';
+      const side = String(game.white_id) === id ? 'white' : 'black';
+      return game.result === side ? 'win' : 'loss';
+    });
+}
+
 function leaderboard(limit) {
   return database.leaderboard(limit).map((player, index) => ({
     ...player,
@@ -86,5 +99,6 @@ module.exports = {
   winRate,
   formatWinRate,
   profile,
+  recentResults,
   leaderboard,
 };
