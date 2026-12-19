@@ -56,7 +56,8 @@ function usageSections(prefix = 'd') {
     {
       name: '🤖 Optimasi Otomatis',
       value: [
-        `\`${prefix} tm auto [tim] vs <komposisi lawan>\` — cari senjata + pasif terbaik untuk semua slot tim, mis. \`${prefix} tm auto vs 91 adawong aegis frarm frarm\``,
+        `\`${prefix} tm auto [tim] [slot=<n>] vs <komposisi lawan>\` — cari senjata + pasif terbaik, mis. \`${prefix} tm auto slot=1 vs 91 adawong aegis frarm frarm\``,
+        'Tanpa `slot=`, semua slot terisi dicari. Dengan `slot=1` (boleh `slot=1,2`), hanya slot itu; slot lain tetap memakai senjata tersimpan.',
         'Tanpa nama/ID, dipakai tim aktif. Tiap kombinasi dijalankan 10 kali; senjata dianggap Fabled (100). Hasil tidak disimpan, pasang manual dengan `tm s`.',
       ].join('\n'),
     },
@@ -364,12 +365,15 @@ async function autoTeam({ message, rest, prefix, send }) {
   const vsIdx = rest.findIndex(arg => String(arg).toLowerCase() === 'vs');
   if (vsIdx < 0) {
     return say(send, message, [
-      `Format: \`${prefix} tm auto [tim] vs <komposisi lawan>\``,
-      `Contoh: \`${prefix} tm auto vs 91 adawong aegis frarm frarm\` (tim aktif) atau \`${prefix} tm auto 3 vs ...\``,
+      `Format: \`${prefix} tm auto [tim] [slot=<n>] vs <komposisi lawan>\``,
+      `Contoh: \`${prefix} tm auto vs 91 adawong aegis frarm frarm\` (semua slot, tim aktif)`,
+      `\`${prefix} tm auto 3 slot=1 vs ...\` (tim ID 3, hanya slot 1)`,
     ].join('\n'));
   }
 
-  const teamRef = rest.slice(0, vsIdx).join(' ').trim();
+  const beforeVs = rest.slice(0, vsIdx);
+  const slotOption = beforeVs.find(arg => /^slot=/i.test(arg));
+  const teamRef = beforeVs.filter(arg => !/^slot=/i.test(arg)).join(' ').trim();
   const blueprint = rest.slice(vsIdx + 1).join(' ');
   if (!blueprint) return say(send, message, `Sebutkan lawannya. Contoh: \`${prefix} tm auto vs 91 adawong aegis frarm frarm\``);
 
@@ -381,10 +385,30 @@ async function autoTeam({ message, rest, prefix, send }) {
       : `Kamu belum punya tim aktif. Pilih dulu: \`${prefix} team pick <id|nama>\`.`);
   }
 
-  const slots = team.slots.filter(slot => slot.animalKey || slot.custom || slot.finalStats);
-  if (!slots.length) {
+  const filled = team.slots.filter(slot => slot.animalKey || slot.custom || slot.finalStats);
+  if (!filled.length) {
     return say(send, message, `Tim **${team.name}** belum punya hewan di slot mana pun. Isi dulu: \`${prefix} team add 1 <hewan|stat>\`.`);
   }
+
+  const filledIds = filled.map(slot => Number(slot.slot)).sort((a, b) => a - b);
+  let wanted = null;
+  if (slotOption) {
+    wanted = slotOption.split('=')[1].split(',').map(value => Number(value.trim()));
+    const invalid = wanted.find(slot => !Number.isInteger(slot) || slot < 1 || slot > store.MAX_SLOTS);
+    if (invalid !== undefined) {
+      return say(send, message, `\`slot=\` harus berisi nomor slot 1-${store.MAX_SLOTS}. Slot terisi di **${team.name}**: ${filledIds.join(', ')}.`);
+    }
+    const kosong = wanted.find(slot => !filledIds.includes(slot));
+    if (kosong !== undefined) {
+      return say(send, message, `Slot ${kosong} di tim **${team.name}** masih kosong. Slot terisi: ${filledIds.join(', ')}.`);
+    }
+  }
+
+  // Tanpa `slot=`, semua slot terisi ikut dicari. Dengan `slot=`, slot lain tetap
+  // memakai senjata yang tersimpan, jadi rekomendasinya khusus untuk komposisi itu.
+  const slots = wanted
+    ? filled.filter(slot => wanted.includes(Number(slot.slot))).sort((a, b) => Number(a.slot) - Number(b.slot))
+    : filled;
 
   const missingDex = slots.find(slot => slot.animalKey && !slot.custom && !slot.finalStats && !dexStore.resolveAnimal(slot.animalKey));
   if (missingDex) {
@@ -400,7 +424,8 @@ async function autoTeam({ message, rest, prefix, send }) {
   const perSlotCount = weapons.reduce((sum, weapon) => sum + autoPassiveSets(weapon, allPassives).length, 0);
   const total = perSlotCount * slots.length;
 
-  const header = `🤖 **Auto team** · **${team.name}** vs ${opponent.label}\n_${slots.length} slot · ${AUTO_RUNS} run per kombinasi · senjata dianggap Fabled (100)_`;
+  const scope = wanted ? `slot ${wanted.join(', ')}` : `${slots.length} slot`;
+  const header = `🤖 **Auto team** · **${team.name}** vs ${opponent.label}\n_${scope} · ${AUTO_RUNS} run per kombinasi · senjata dianggap Fabled (100)_`;
   const progress = await message.reply({ embeds: [warnEmbed(`${header}\nMulai menghitung ${total} kombinasi…`)] }).catch(() => null);
   const update = async text => {
     if (!progress || typeof progress.edit !== 'function') return undefined;

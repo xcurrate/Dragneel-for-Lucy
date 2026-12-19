@@ -84,7 +84,7 @@ describe('d tm auto', () => {
     store.setActiveTeam('u9', team.name);
     const replies = [];
     await command.handleTeamCommand(message('u9'), ['auto'], 'd', { sendEmbed: sender(replies) });
-    assert.match(JSON.stringify(replies), /tm auto \[tim\] vs/);
+    assert.match(JSON.stringify(replies), /tm auto \[tim\] \[slot=<n>\] vs/);
   });
 
   it('menolak tim yang tidak ada', async () => {
@@ -118,6 +118,36 @@ describe('d tm auto', () => {
       assert.match(text, /menang/);
       assert.match(text, /tm s <senjata> <pasif> 2/);
     });
+  });
+
+  it('membatasi pencarian ke slot tertentu dengan slot=1', async () => {
+    const team = store.createTeam('u4', 'SatuSlot').team;
+    store.setActiveTeam('u4', team.name);
+    store.setSlot('u4', team.name, 1, { level: 90, custom: { hp: 8, att: 1, pr: 2, wp: 3, mag: 5, mr: 1 } });
+    store.setSlot('u4', team.name, 2, { level: 80, custom: { hp: 7, att: 2, pr: 3, wp: 2, mag: 4, mr: 2 } });
+
+    await withFewWeapons(async () => {
+      const { message: msg, replies } = autoMessage('u4');
+      await command.handleTeamCommand(msg, ['auto', 'slot=1', 'vs', '100', 'snail'], 'd');
+      const text = JSON.stringify(replies.at(-1).lastEdit);
+      assert.match(text, /_slot 1 · 10 run/);
+      assert.match(text, /Slot 1 · stat manual/);
+      assert.doesNotMatch(text, /Slot 2 · stat manual/);
+    });
+  });
+
+  it('menolak slot= yang kosong atau di luar 1-3', async () => {
+    const team = store.createTeam('u3', 'CekSlot').team;
+    store.setActiveTeam('u3', team.name);
+    store.setSlot('u3', team.name, 1, { level: 90, custom: { hp: 8, att: 1, pr: 2, wp: 3, mag: 5, mr: 1 } });
+
+    const kosong = [];
+    await command.handleTeamCommand(message('u3'), ['auto', 'slot=3', 'vs', '100', 'snail'], 'd', { sendEmbed: sender(kosong) });
+    assert.match(JSON.stringify(kosong), /Slot 3 di tim \*\*CekSlot\*\* masih kosong/);
+
+    const invalid = [];
+    await command.handleTeamCommand(message('u3'), ['auto', 'slot=9', 'vs', '100', 'snail'], 'd', { sendEmbed: sender(invalid) });
+    assert.match(JSON.stringify(invalid), /harus berisi nomor slot 1-3/);
   });
 
   it('menerima ID tim sebagai argumen', async () => {

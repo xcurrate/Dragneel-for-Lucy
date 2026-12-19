@@ -468,7 +468,8 @@ siap untuk integrasi giveaway nanti.
 
 Catatan `d tm auto` (`src/commands/battleTeam.js`): argumennya **tim** (ID/nama, default tim aktif),
 bukan slot. Pencarian berjalan per slot terisi dengan hasil slot sebelumnya sudah dipakai (greedy),
-jadi seluruh tim ikut tersimulasi — bukan 1 pet melawan 3 lawan.
+jadi seluruh tim ikut tersimulasi — bukan 1 pet melawan 3 lawan. Opsi `slot=1` (boleh `slot=1,2`)
+membatasi pencarian ke slot itu saja; slot lain tetap memakai senjata tersimpan.
 `globalSim.runGlobalSim(playerSpecs, opponents, ...)` menerima `opponents` berupa
 `[{ label, specs }]` — mengirim `[specs]` membuat `aggregateChunk` membaca `opponent.specs`
 yang `undefined` dan melempar TypeError. Daftar pasif diambil dari `passiveData.all()`
