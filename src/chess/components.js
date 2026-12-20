@@ -9,6 +9,21 @@ const {
   ModalBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, TextInputBuilder, TextInputStyle,
 } = require('discord.js');
 const { DIFFICULTIES, LEADERBOARD_SIZE } = require('./config');
+const { appEmoji } = require('../services/appEmoji');
+// Ikon memakai emoji aplikasi bot; argumen kedua adalah fallback unicode.
+const PAWN = appEmoji.emoji('chess_pawn', '♟️');
+const WHITE = appEmoji.emoji('chess_white', '⚪');
+const BLACK = appEmoji.emoji('chess_black', '⚫');
+const WARN = appEmoji.emoji('ui_warn', '⚠️');
+const DRAW = appEmoji.emoji('chess_draw', '🤝');
+const SWORDS = appEmoji.emoji('chess_swords', '⚔️');
+const OK = appEmoji.emoji('ui_ok', '✅');
+const NO = appEmoji.emoji('ui_no', '✖️');
+const CHART = appEmoji.emoji('ui_chart', '📊');
+const TROPHY = appEmoji.emoji('ui_trophy', '🏆');
+const SCROLL = appEmoji.emoji('chess_scroll', '📜');
+const FLAG = appEmoji.emoji('chess_flag', '🏳️');
+const CLIPBOARD = appEmoji.emoji('ui_clipboard', '📋');
 const database = require('./database');
 const engine = require('./engine');
 const timer = require('./timer');
@@ -99,19 +114,19 @@ function gameEmbed(game, { note } = {}) {
     lines.push('**Hasil:** ' + utils.resultText(game));
   } else {
     lines.push('Giliran **' + (turn === 'white' ? 'Putih' : 'Hitam') + '** · ' + utils.mention(utils.userIdOf(game, turn) === 'ai' ? null : utils.userIdOf(game, turn)));
-    if (inCheck) lines.push('⚠️ **Skak!**');
+    if (inCheck) lines.push(WARN + ' **Skak!**');
   }
-  if (game.draw_offer_by) lines.push('🤝 Tawaran draw dari ' + utils.mention(game.draw_offer_by) + ' — menunggu jawaban lawan.');
+  if (game.draw_offer_by) lines.push(DRAW + ' Tawaran draw dari ' + utils.mention(game.draw_offer_by) + ' — menunggu jawaban lawan.');
   if (note) lines.push(note);
   lines.push('Langkah: ' + moveListText(game));
 
   const embed = new EmbedBuilder()
     .setColor(finished ? (game.result === 'draw' ? COLOR.draw : COLOR.win) : COLOR.active)
-    .setTitle('♟️ Dragneel Chess · ' + modeLabel(game))
+    .setTitle(PAWN + ' Dragneel Chess · ' + modeLabel(game))
     .setDescription(lines.join('\n'))
     .addFields(
-      { name: '⚪ Putih · ' + utils.clockText(clocks.white), value: playerLine(game, 'white'), inline: true },
-      { name: '⚫ Hitam · ' + utils.clockText(clocks.black), value: playerLine(game, 'black'), inline: true },
+      { name: WHITE + ' Putih · ' + utils.clockText(clocks.white), value: playerLine(game, 'white'), inline: true },
+      { name: BLACK + ' Hitam · ' + utils.clockText(clocks.black), value: playerLine(game, 'black'), inline: true },
     )
     .setFooter({ text: utils.timeModeLabel(game) + ' · ID ' + game.game_id })
     .setImage('attachment://board.png');
@@ -129,11 +144,11 @@ function gameRows(game, { page = 0 } = {}) {
   const id = game.game_id;
 
   const controls = new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId(customId(ACTIONS.MOVE, id)).setLabel('Move').setEmoji('♟️').setStyle(ButtonStyle.Primary).setDisabled(finished),
-    new ButtonBuilder().setCustomId(customId(ACTIONS.DRAW, id)).setLabel('Offer Draw').setEmoji('🤝').setStyle(ButtonStyle.Secondary).setDisabled(finished || Boolean(game.draw_offer_by) || game.mode === 'pve'),
-    new ButtonBuilder().setCustomId(customId(ACTIONS.RESIGN, id)).setLabel('Resign').setEmoji('🏳️').setStyle(ButtonStyle.Danger).setDisabled(finished),
-    new ButtonBuilder().setCustomId(customId(ACTIONS.HISTORY, id, page)).setLabel('Move History').setEmoji('📜').setStyle(ButtonStyle.Secondary),
-    new ButtonBuilder().setCustomId(customId(ACTIONS.FEN, id)).setLabel('Copy FEN').setEmoji('📋').setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId(customId(ACTIONS.MOVE, id)).setLabel('Move').setEmoji(PAWN).setStyle(ButtonStyle.Primary).setDisabled(finished),
+    new ButtonBuilder().setCustomId(customId(ACTIONS.DRAW, id)).setLabel('Offer Draw').setEmoji(DRAW).setStyle(ButtonStyle.Secondary).setDisabled(finished || Boolean(game.draw_offer_by) || game.mode === 'pve'),
+    new ButtonBuilder().setCustomId(customId(ACTIONS.RESIGN, id)).setLabel('Resign').setEmoji(FLAG).setStyle(ButtonStyle.Danger).setDisabled(finished),
+    new ButtonBuilder().setCustomId(customId(ACTIONS.HISTORY, id, page)).setLabel('Move History').setEmoji(SCROLL).setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId(customId(ACTIONS.FEN, id)).setLabel('Copy FEN').setEmoji(CLIPBOARD).setStyle(ButtonStyle.Secondary),
   );
   rows.push(controls);
 
@@ -180,14 +195,14 @@ function gameMessage(game, { board, note, page = 0 } = {}) {
 function fenText(game) {
   const turn = game.fen.split(' ')[1] === 'b' ? 'Hitam' : 'Putih';
   const status = game.status === 'active' ? 'giliran ' + turn : 'pertandingan selesai';
-  return '📋 **FEN** · ' + status + '\n`' + game.fen + '`';
+  return CLIPBOARD + ' **FEN** · ' + status + '\n`' + game.fen + '`';
 }
 
 function challengeEmbed(challenge) {
   const color = challenge.color === 'random' ? 'acak' : (challenge.color === 'white' ? 'Putih' : 'Hitam');
   return new EmbedBuilder()
     .setColor(COLOR.active)
-    .setTitle('⚔️ Tantangan Catur')
+    .setTitle(SWORDS + ' Tantangan Catur')
     .setDescription([
       utils.mention(challenge.challengerId) + ' menantang ' + utils.mention(challenge.opponentId),
       'Warna: **' + color + '** · ' + utils.timeModeLabel({ time_mode: challenge.timeMode }),
@@ -198,8 +213,8 @@ function challengeEmbed(challenge) {
 
 function challengeRows(challenge) {
   return [new ActionRowBuilder().addComponents(
-    new ButtonBuilder().setCustomId(customId(ACTIONS.CHALLENGE_ACCEPT, challenge.id)).setLabel('Accept').setEmoji('✅').setStyle(ButtonStyle.Success),
-    new ButtonBuilder().setCustomId(customId(ACTIONS.CHALLENGE_DECLINE, challenge.id)).setLabel('Decline').setEmoji('✖️').setStyle(ButtonStyle.Secondary),
+    new ButtonBuilder().setCustomId(customId(ACTIONS.CHALLENGE_ACCEPT, challenge.id)).setLabel('Accept').setEmoji(OK).setStyle(ButtonStyle.Success),
+    new ButtonBuilder().setCustomId(customId(ACTIONS.CHALLENGE_DECLINE, challenge.id)).setLabel('Decline').setEmoji(NO).setStyle(ButtonStyle.Secondary),
   )];
 }
 
@@ -227,7 +242,7 @@ function profileEmbed(user, profile) {
   const num = value => String(Number(value) || 0);
   return new EmbedBuilder()
     .setColor(COLOR.active)
-    .setTitle('📊 Profil Catur · ' + name)
+    .setTitle(CHART + ' Profil Catur · ' + name)
     .addFields(
       { name: 'Elo', value: num(profile.elo), inline: true },
       { name: 'Peringkat', value: rank, inline: true },
@@ -244,7 +259,7 @@ function profileEmbed(user, profile) {
 function leaderboardEmbed(rows) {
   const embed = new EmbedBuilder()
     .setColor(COLOR.draw)
-    .setTitle('🏆 Leaderboard Catur Global')
+    .setTitle(TROPHY + ' Leaderboard Catur Global')
     .setFooter({ text: 'Urutan: Elo, lalu jumlah kemenangan, lalu total pertandingan' });
   if (!rows.length) {
     embed.setDescription('Belum ada pertandingan PvP yang selesai.');
@@ -260,7 +275,7 @@ function leaderboardEmbed(rows) {
 function matchHistoryEmbed(games, { user, page, totalPages, total }) {
   const embed = new EmbedBuilder()
     .setColor(COLOR.active)
-    .setTitle('📜 Riwayat Catur · ' + (user ? (user.globalName || user.username) : 'pemain'))
+    .setTitle(SCROLL + ' Riwayat Catur · ' + (user ? (user.globalName || user.username) : 'pemain'))
     .setFooter({ text: 'Halaman ' + (page + 1) + '/' + Math.max(1, totalPages) + ' · ' + total + ' pertandingan' });
   if (!games.length) {
     embed.setDescription('Belum ada pertandingan.');
@@ -272,7 +287,7 @@ function matchHistoryEmbed(games, { user, page, totalPages, total }) {
     const opponentText = opponent === 'ai' ? 'Stockfish' : utils.mention(opponent);
     const result = game.status !== 'active' ? utils.resultText(game) : '⏳ masih berjalan';
     const when = '<t:' + Math.floor((game.finished_at || game.created_at) / 1000) + ':R>';
-    return '• ' + when + ' · ' + (side === 'white' ? '⚪' : '⚫') + ' vs ' + opponentText + ' · ' + result;
+    return '• ' + when + ' · ' + (side === 'white' ? WHITE : BLACK) + ' vs ' + opponentText + ' · ' + result;
   }).join('\n'));
   return embed;
 }
@@ -296,7 +311,7 @@ function moveHistoryEmbed(game, page = 0) {
   }
   return new EmbedBuilder()
     .setColor(COLOR.active)
-    .setTitle('📜 Riwayat Langkah')
+    .setTitle(SCROLL + ' Riwayat Langkah')
     .setDescription(lines.length ? lines.join('\n') : 'Belum ada langkah.')
     .setFooter({ text: 'Halaman ' + (current + 1) + '/' + totalPages + ' · ' + moves.length + ' langkah' });
 }

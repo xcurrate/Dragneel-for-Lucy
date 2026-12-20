@@ -11,11 +11,28 @@ const bank = require('../data/family100Bank');
 const scores = require('../utils/family100Storage');
 const { matchAnswer } = require('./family100Match');
 const { pointsFor } = require('./family100Score');
+const { appEmoji } = require('./appEmoji');
+
+// Ikon memakai emoji aplikasi bot; fallback unicode dipakai bila belum terunggah.
+const ICON = {
+  clue: appEmoji.emoji('f100_clue', '🔎'),
+  found: appEmoji.emoji('f100_found', '✅'),
+  slot: appEmoji.emoji('f100_slot', '⬜'),
+  trophy: appEmoji.emoji('ui_trophy', '🏆'),
+  game: appEmoji.emoji('ui_gamepad', '🎮'),
+  gear: appEmoji.emoji('ui_gear', '⚙️'),
+  tools: appEmoji.emoji('ui_wrench', '🛠️'),
+  dice: appEmoji.emoji('ui_dice', '🎲'),
+};
 
 const WIB = 'Asia/Jakarta';
 const F100_NAV = 'f100nav';
 const PAGE_SIZE = 10;
-const MEDALS = ['🥇', '🥈', '🥉'];
+const MEDALS = [
+  appEmoji.emoji('f100_gold', '🥇'),
+  appEmoji.emoji('f100_silver', '🥈'),
+  appEmoji.emoji('f100_bronze', '🥉'),
+];
 // Jumlah pesan biasa di channel ronde sebelum papan otomatis dikirim ulang. Menjaga
 // soal tetap terlihat saat ramai walau tak ada yang menjawab (lihat noteChannelActivity).
 const AUTO_BUMP_AFTER = 20;
@@ -121,9 +138,9 @@ function buildBoard(session) {
   const { question, points, revealed, players } = session;
   return question.answers.map((a, i) => {
     const slot = String(i + 1).padStart(2, '0');
-    if (!revealed.has(i)) return `⬜ ${slot}. ${clueMask(a.text, session.hints?.get(i))}`;
+    if (!revealed.has(i)) return `${ICON.slot} ${slot}. ${clueMask(a.text, session.hints?.get(i))}`;
     const finder = players.get(i);
-    return `✅ ${slot}. **${a.text}** — ${points[i]} poin${finder ? ' (' + finder.name + ')' : ''}`;
+    return `${ICON.found} ${slot}. **${a.text}** — ${points[i]} poin${finder ? ' (' + finder.name + ')' : ''}`;
   }).join('\n');
 }
 
@@ -133,7 +150,7 @@ function roundEmbed(session, { finished = false } = {}) {
   const clued = [...(session.hints?.values() || [])].reduce((n, set) => n + set.size, 0);
   const embed = new EmbedBuilder()
     .setColor(finished ? 0x57F287 : 0xFEE75C)
-    .setTitle(`📺 FAMILY 100 — Soal #${question.id + 1}`)
+    .setTitle(`${ICON.game} FAMILY 100 — Soal #${question.id + 1}`)
     .setDescription(`**${question.soal}**\n\n${buildBoard(session)}`)
     .setFooter({ text: `${found}/${question.answers.length} jawaban terbuka` + (clued ? ` • Clue ${clued} huruf` : '') + (finished ? ' • Ronde selesai' : ' • Ketik jawabanmu di channel ini') });
   const leaderboard = [...players.entries()]
@@ -156,13 +173,13 @@ function revealEmbed(session) {
     const slot = String(i + 1).padStart(2, '0');
     if (revealed.has(i)) {
       const finder = players.get(i);
-      return `✅ ${slot}. ${a.text} — ${points[i]} poin${finder ? ' (' + finder.name + ')' : ''}`;
+      return `${ICON.found} ${slot}. ${a.text} — ${points[i]} poin${finder ? ' (' + finder.name + ')' : ''}`;
     }
-    return `⬜ ${slot}. ${a.text} — ${points[i]} poin`;
+    return `${ICON.slot} ${slot}. ${a.text} — ${points[i]} poin`;
   });
   return new EmbedBuilder()
     .setColor(0xEB459E)
-    .setTitle('🛠️ [Developer] Semua jawaban — Soal #' + (question.id + 1))
+    .setTitle(ICON.tools + ' [Developer] Semua jawaban — Soal #' + (question.id + 1))
     .setDescription('**' + question.soal + '**\n\n' + lines.join('\n'))
     .setFooter({ text: 'Pesan ini hilang otomatis dalam ' + (REVEAL_MS / 1000) + ' detik.' });
 }
@@ -316,7 +333,7 @@ async function handleGuess(message) {
 
   scores.addPoints({ guildId: message.guildId, userId: message.author.id, name, points: awarded, day: dayKey() });
 
-  await message.react('✅').catch(() => {});
+  await message.react(ICON.found).catch(() => {});
   if (session.revealed.size === session.question.answers.length) endRound(session, { reason: 'semua jawaban terbuka' });
   // Kirim ulang papan sebagai pesan baru supaya tetap terlihat di channel ramai.
   await postBoard(message.client, session, { replyTo: message, finished: session.ended === true });
@@ -351,7 +368,7 @@ function leaderboardView(guildId, type, page = 1) {
   const range = weekRange();
   const embed = new EmbedBuilder()
     .setColor(0x5865F2)
-    .setTitle(type === 'alltime' ? '🏆 Family 100 — All-Time' : '🏆 Family 100 — Mingguan')
+    .setTitle(type === 'alltime' ? ICON.trophy + ' Family 100 — All-Time' : ICON.trophy + ' Family 100 — Mingguan')
     .setDescription(desc)
     .setFooter({ text: `Halaman ${current}/${totalPages} • ${rows.length} pemain • ${type === 'alltime' ? 'semua waktu' : formatIndonesianDate(range.from) + ' – ' + formatIndonesianDate(range.to)}` });
   return { embed, page: current, totalPages };
@@ -411,7 +428,7 @@ async function sendDevHint(client, session) {
   const container = new ContainerBuilder()
     .setAccentColor(0xEB459E)
     .addTextDisplayComponents(new TextDisplayBuilder().setContent(
-      `## 🔎 Hint Family 100\n${answers}\n\n-# ${session.question.answers.length} jawaban • otomatis • <#${session.channelId}>`,
+      `## ${ICON.clue} Hint Family 100\n${answers}\n\n-# ${session.question.answers.length} jawaban • otomatis • <#${session.channelId}>`,
     ));
   const payload = { components: [container], flags: MessageFlags.IsComponentsV2 };
   await Promise.all(ids.map(async id => {
@@ -507,10 +524,10 @@ async function handleCommand(message) {
     }
     session.clueByUser.set(message.author.id, used + 1);
     const left = CLUE_MAX - (used + 1);
-    await message.react('🔎').catch(() => {});
+    await message.react(ICON.clue).catch(() => {});
     await message.reply(left > 0
-      ? `🔎 Clue dipakai. Sisa jatah kamu: **${left}/${CLUE_MAX}**.`
-      : `🔎 Clue dipakai. Jatah clue kamu sudah habis (${CLUE_MAX}/${CLUE_MAX}).`).catch(() => {});
+      ? `${ICON.clue} Clue dipakai. Sisa jatah kamu: **${left}/${CLUE_MAX}**.`
+      : `${ICON.clue} Clue dipakai. Jatah clue kamu sudah habis (${CLUE_MAX}/${CLUE_MAX}).`).catch(() => {});
     await postBoard(message.client, session, { replyTo: message, finished: session.ended === true });
     return true;
   }
@@ -533,7 +550,7 @@ async function handleCommand(message) {
     const container = new ContainerBuilder()
       .setAccentColor(0xEB459E)
       .addTextDisplayComponents(new TextDisplayBuilder().setContent(
-        `## 🔎 Hint Family 100\n${answers}\n\n-# ${session.question.answers.length} jawaban • hanya kamu (DM)`,
+        `## ${ICON.clue} Hint Family 100\n${answers}\n\n-# ${session.question.answers.length} jawaban • hanya kamu (DM)`,
       ));
     try {
       await message.author.send({ components: [container], flags: MessageFlags.IsComponentsV2 });
@@ -605,7 +622,7 @@ async function handleNavigation(interaction) {
 function helpSections(prefix) {
   return [
     {
-      name: '🎮 Ronde',
+      name: ICON.game + ' Ronde',
       value: [
         `\`${prefix}f100\` — mulai ronde; jika sudah jalan, tampilkan ulang soalnya`,
         `\`${prefix}f100 soal\` — tampilkan ulang soal & jawaban terbuka (alias \`status\`)`,
@@ -614,11 +631,11 @@ function helpSections(prefix) {
       ].join('\n'),
     },
     {
-      name: '🏆 Leaderboard',
+      name: ICON.trophy + ' Leaderboard',
       value: `\`${prefix}f100 lb [all]\` — leaderboard mingguan/all-time`,
     },
     {
-      name: '⚙️ Moderator & Developer',
+      name: ICON.gear + ' Moderator & Developer',
       value: [
         `\`${prefix}f100 hint\` — kirim semua jawaban ke DM (khusus developer)`,
         `\`${prefix}f100 reveal\` — tampilkan semua jawaban ${REVEAL_MS / 1000} detik lalu hilang (khusus developer)`,
@@ -635,7 +652,7 @@ function helpText(prefix) {
 
 function helpEmbed(prefix) {
   return commandHelpEmbed({
-    title: '🎲 Family 100 — Cara Pakai',
+    title: ICON.dice + ' Family 100 — Cara Pakai',
     description: `**Family 100** — ${bank.count()} soal, total 100 poin per soal.`,
     sections: helpSections(prefix),
   });

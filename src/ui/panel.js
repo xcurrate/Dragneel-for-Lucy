@@ -1,4 +1,5 @@
 const { ActionRowBuilder, ButtonBuilder, ButtonStyle, StringSelectMenuBuilder, StringSelectMenuOptionBuilder, EmbedBuilder } = require('discord.js');
+const { appEmoji } = require('../services/appEmoji');
 
 const IDS = {
   notifyMode: 'boss_notify_mode',
@@ -149,7 +150,7 @@ function statusEmbed(settings, userId) {
 function helpEmbed(prefix, { isAdmin = false } = {}) {
   const fields = [
     {
-      name: '🐉 Boss Tracker',
+      name: appEmoji.label('ui_flame', 'Boss Tracker', '🐉'),
       value: [
         '`/boss menu` — panel pengaturan pribadi',
         '`/boss notify mode:` / `/boss warn detik:` — atur notifikasi & peringatan',
@@ -159,7 +160,7 @@ function helpEmbed(prefix, { isAdmin = false } = {}) {
       inline: false,
     },
     {
-      name: '🐾 Tim & Battle',
+      name: appEmoji.label('ui_paw', 'Tim & Battle', '🐾'),
       value: [
         `\`${prefix} tm\` — panel tim`,
         `\`${prefix} team help\` — semua perintah tim (add/set/clear/swap/blueprint)`,
@@ -169,7 +170,7 @@ function helpEmbed(prefix, { isAdmin = false } = {}) {
       inline: false,
     },
     {
-      name: '🎮 Game & Dex',
+      name: appEmoji.label('ui_gamepad', 'Game & Dex', '🎮'),
       value: [
         `\`${prefix} f100 help\` — Family 100`,
         `\`${prefix} math help\` — Cepat Tepat`,
@@ -178,7 +179,7 @@ function helpEmbed(prefix, { isAdmin = false } = {}) {
       inline: false,
     },
     {
-      name: '💬 Lucy & Reminder',
+      name: appEmoji.label('ui_chat', 'Lucy & Reminder', '💬'),
       value: [
         `\`${prefix} lreminder\` — pengingat aksi Lucy`,
         `\`${prefix} top\` / \`${prefix} global\` / \`${prefix} chart\` — leaderboard & chart`,
@@ -187,7 +188,7 @@ function helpEmbed(prefix, { isAdmin = false } = {}) {
       inline: false,
     },
     {
-      name: '🛠️ Utilitas',
+      name: appEmoji.label('ui_wrench', 'Utilitas', '🛠️'),
       value: [
         `\`${prefix} ping\` — cek latency bot`,
         `\`${prefix} count\` — counter Lucy`,
@@ -205,7 +206,8 @@ function helpEmbed(prefix, { isAdmin = false } = {}) {
       inline: false,
     },
     {
-      name: '⚙️ Admin',
+      name: appEmoji.label('ui_gear', 'Admin', '⚙️'),
+      admin: true,
       value: [
         `\`${prefix} boss admin-help\` — panduan moderator`,
         `\`${prefix} prefix\` — lihat/ubah prefix server`,
@@ -216,9 +218,10 @@ function helpEmbed(prefix, { isAdmin = false } = {}) {
     },
   ];
   const embed = new EmbedBuilder().setColor(0x5865F2)
-    .setTitle('🐉 Bantuan Boss Tracker')
+    .setTitle(appEmoji.label('ui_flame', 'Bantuan Boss Tracker', '🐉'))
     .setDescription('Panduan ringkas per kategori. Pilih detail lewat menu di bawah.')
-    .addFields(isAdmin ? fields : fields.filter(f => !f.name.startsWith('⚙️')));
+    // Penanda `admin` hanya untuk filter; jangan ikut terkirim ke Discord.
+    .addFields((isAdmin ? fields : fields.filter(f => !f.admin)).map(({ admin, ...field }) => field));
   embed.setFooter({ text: 'Mode channel server berlaku untuk seluruh server; panel ini hanya mengubah pengaturan pribadimu.' });
   return embed;
 }

@@ -1187,6 +1187,28 @@ Aset PNG 128×128 ada di `assets/server-monitor/` (dibuat oleh `node scripts/ser
 
 Kode: `src/services/serverMonitoring.js` (logika + embed), `src/services/serverMonitorEmoji.js` (emoji kustom), dan `src/utils/serverMonitoringStorage.js` (SQLite). Tes: `test/serverMonitoring.test.js`.
 
+## Emoji kustom aplikasi
+
+Catur, Family 100, dan halaman bantuan memakai emoji milik aplikasi bot, bukan emoji unicode bawaan Discord.
+
+| Grup | Emoji |
+|---|---|
+| Status | `ui_ok`, `ui_no`, `ui_warn` |
+| Catur | `chess_pawn`, `chess_white`, `chess_black`, `chess_clock`, `chess_swords`, `chess_draw`, `chess_flag`, `chess_bot`, `chess_scroll` |
+| Family 100 | `f100_clue`, `f100_slot`, `f100_found`, `f100_gold`, `f100_silver`, `f100_bronze` |
+| Help & UI | `ui_clipboard`, `ui_flame`, `ui_paw`, `ui_gamepad`, `ui_chat`, `ui_wrench`, `ui_gear`, `ui_user`, `ui_note`, `ui_target`, `ui_slider`, `ui_refresh`, `ui_book`, `ui_gift`, `ui_calc`, `ui_dice`, `ui_trophy`, `ui_chart` |
+
+Aset PNG 128×128 ada di `assets/app-emojis/` dan dibuat oleh `node scripts/app-emojis.js` (menghasilkan juga `preview.png`). Saat start, `src/services/appEmoji.js` mencocokkan emoji aplikasi berdasarkan nama, mengunggah yang belum ada, lalu menyimpan tokennya di `data/app-emojis.json`. Pemakaian di kode:
+
+```js
+const { appEmoji } = require('./appEmoji');
+appEmoji.label('chess_pawn', 'Dragneel Chess');   // <:chess_pawn:…> Dragneel Chess
+appEmoji.emoji('ui_ok', '✅');                     // token, atau '✅' bila belum terunggah
+appEmoji.object('ui_gear', '⚙️');                  // untuk setEmoji tombol / select menu
+```
+
+Berbeda dengan laporan server monitoring, emoji UI **memakai fallback unicode** supaya tampilan tetap wajar kalau unggahan gagal. Emoji yang sudah diunggah manual lewat Developer Portal dengan nama sama langsung dipakai tanpa upload ulang.
+
 ## Instalasi
 Persyaratan: Node.js 22.13 atau lebih baru (leaderboard Lucy memakai `node:sqlite` bawaan Node).
 

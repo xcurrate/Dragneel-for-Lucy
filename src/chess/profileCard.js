@@ -7,6 +7,7 @@
 const { AttachmentBuilder } = require('discord.js');
 const { createCanvas, loadImage } = require('@napi-rs/canvas');
 const components = require('./components');
+const { appEmoji } = require('../services/appEmoji');
 const { PROFILE_CARD, tierProgress } = require('./config');
 
 const ATTACHMENT_NAME = 'chess-profile.png';
@@ -366,7 +367,8 @@ async function profileMessage(user, profile, recent = [], { member = null } = {}
     try {
       return { embeds: [components.profileEmbed(user, profile)] };
     } catch {
-      return { content: '❌ Gagal membuat kartu profil. Coba lagi sebentar lagi.' };
+      const no = appEmoji.emoji('ui_no', '❌');
+      return { content: no + ' Gagal membuat kartu profil. Coba lagi sebentar lagi.' };
     }
   }
 }

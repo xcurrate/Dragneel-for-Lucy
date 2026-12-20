@@ -943,6 +943,28 @@ Skema database (`data/chess.db`, dibuat otomatis):
   restart, rejoin, left, channel/izin gagal, retry, race sync + guildCreate, owner gagal,
   unggah emoji + pemakaian token + fallback polos).
 
+## Emoji kustom aplikasi (`src/services/appEmoji.js`)
+- Dipakai catur, Family 100, dan halaman bantuan. Aset PNG 128×128 di
+  `assets/app-emojis/` (36 ikon, regenerate: `node scripts/app-emojis.js`; hasilnya
+  `preview.png` untuk cek visual). Gaya: glyph tebal + outline gelap, latar transparan.
+- `createEmojiSet()` di `appEmoji.js` adalah satu-satunya implementasi unggah/cache;
+  `serverMonitorEmoji.js` memakai factory yang sama. Jangan menulis ulang logika upload.
+- API: `emoji(key, fallback)`, `label(key, teks, fallbackEmoji)`, `object(key, fallback)`
+  (untuk `setEmoji` tombol/select), `sync(client)`, `reset()` (tes).
+  **`fallback` hanya emoji, bukan seluruh teks** — `label('ui_gear','Admin','⚙️')`
+  menghasilkan `⚙️ Admin`, sedangkan `label('ui_gear','Admin','⚙️ Admin')` menghasilkan
+  `⚙️ Admin Admin`.
+- Cache `data/app-emojis.json` ditimpa hasil `fetch()` tiap sync; token basi (emoji
+  dihapus) membuat Discord menolak pesan (10014). Bila `fetch()` gagal, tidak ada
+  unggahan sama sekali supaya tidak ada duplikat.
+- Fallback unicode **sengaja dipertahankan** di fitur UI (beda dengan monitoring yang
+  tampil polos). Konstanta ikon dibaca sekali saat modul dimuat, jadi tes yang menulis
+  cache harus `resetModules()` dulu sebelum me-require ulang `ui/panel`/`ui/helpPages`.
+- Snowflake emoji harus 17-19 digit; id pendek di tes membuat `parseEmoji` menolak token
+  dan menganggapnya emoji unicode (tanpa `id`).
+- Tes: `test/appEmoji.test.js` (fallback, aset lengkap, unggah 36 emoji, pakai ulang,
+  fetch gagal, cache setelah restart, token dipakai di help/catur/Family 100).
+
 ## Rencana tier user (belum dikerjakan)
 
 - Arah: tier per user, default **Free**, developer tetap bypass.

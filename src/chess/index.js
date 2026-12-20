@@ -5,6 +5,9 @@
 // ini tidak tahu soal Discord selain lewat components.js dan interactions.js.
 
 const { MessageFlags, SlashCommandBuilder } = require('discord.js');
+const { appEmoji } = require('../services/appEmoji');
+const NO = appEmoji.emoji('ui_no', '❌');
+const BOT = appEmoji.emoji('chess_bot', '🤖');
 const { DEFAULT_TIME_MODE, DIFFICULTIES, LEADERBOARD_SIZE, TIMER } = require('./config');
 const ai = require('./ai');
 const components = require('./components');
@@ -65,8 +68,8 @@ async function playCommand(interaction) {
   const opponent = interaction.options.getUser('opponent', true);
   const color = interaction.options.getString('color') || 'random';
   const timeMode = interaction.options.getString('time') || DEFAULT_TIME_MODE;
-  if (opponent.bot) return replyEphemeral(interaction, '❌ Kamu tidak bisa menantang bot. Untuk melawan Stockfish gunakan `/chess ai`.');
-  if (opponent.id === interaction.user.id) return replyEphemeral(interaction, '❌ Kamu tidak bisa menantang dirimu sendiri.');
+  if (opponent.bot) return replyEphemeral(interaction, NO + ' Kamu tidak bisa menantang bot. Untuk melawan Stockfish gunakan `/chess ai`.');
+  if (opponent.id === interaction.user.id) return replyEphemeral(interaction, NO + ' Kamu tidak bisa menantang dirimu sendiri.');
 
   let challenge;
   try {
@@ -79,7 +82,7 @@ async function playCommand(interaction) {
       channelId: interaction.channelId,
     });
   } catch (error) {
-    return replyEphemeral(interaction, '❌ ' + error.message);
+    return replyEphemeral(interaction, NO + ' ' + error.message);
   }
 
   const message = await interaction.reply({
@@ -99,7 +102,7 @@ async function aiCommand(interaction) {
   const timeMode = interaction.options.getString('time') || DEFAULT_TIME_MODE;
   if (!ai.isAvailable()) {
     return replyEphemeral(interaction, [
-      '❌ Stockfish belum terpasang di server ini, jadi mode PvE belum bisa dipakai.',
+      NO + ' Stockfish belum terpasang di server ini, jadi mode PvE belum bisa dipakai.',
       'Pasang Stockfish lalu set environment variable `STOCKFISH_PATH` ke executable-nya (contoh `/usr/games/stockfish`).',
       'Mode PvP tetap bisa dimainkan dengan `/chess play`.',
     ].join('\n'));
@@ -109,7 +112,7 @@ async function aiCommand(interaction) {
   try {
     game = manager.createPve({ userId: interaction.user.id, difficulty, color, timeMode, channelId: interaction.channelId });
   } catch (error) {
-    return replyEphemeral(interaction, '❌ ' + error.message);
+    return replyEphemeral(interaction, NO + ' ' + error.message);
   }
 
   const message = await interaction.reply({ ...interactions.gamePayload(game), fetchReply: true });
@@ -119,7 +122,7 @@ async function aiCommand(interaction) {
     const aiTurn = await manager.playAiTurn(game.game_id);
     if (aiTurn?.game) {
       await message.edit(interactions.gamePayload(aiTurn.game, {
-        note: aiTurn.move ? '🤖 Stockfish: ' + aiTurn.move.san : undefined,
+        note: aiTurn.move ? BOT + ' Stockfish: ' + aiTurn.move.san : undefined,
       }));
     }
   }

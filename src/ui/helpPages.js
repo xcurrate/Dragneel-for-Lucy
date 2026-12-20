@@ -3,26 +3,27 @@
 const {
   ActionRowBuilder, StringSelectMenuBuilder, StringSelectMenuOptionBuilder,
 } = require('discord.js');
+const { appEmoji } = require('../services/appEmoji');
 const { IDS, scopedCustomId, helpEmbed } = require('./panel');
 const { commandHelpEmbed } = require('./commandHelp');
 
 const CATEGORIES = [
-  { value: 'overview', label: 'Ringkasan', description: 'Semua kategori', emoji: '📋' },
-  { value: 'boss', label: 'Boss Tracker', description: 'Notifikasi, status, dan panel pribadi', emoji: '🐉' },
-  { value: 'battle', label: 'Tim & Battle', description: 'Tim kustom dan simulasi', emoji: '🐾' },
-  { value: 'games', label: 'Game & Dex', description: 'Family 100, Cepat Tepat, Animal Dex', emoji: '🎮' },
-  { value: 'lucy', label: 'Lucy & Reminder', description: 'Aksi Lucy, leaderboard, reminder', emoji: '💬' },
-  { value: 'utility', label: 'Utilitas', description: 'Ping, count, bantuan', emoji: '🛠️' },
-  { value: 'admin', label: 'Admin', description: 'Pengaturan server', emoji: '⚙️' },
+  { value: 'overview', label: 'Ringkasan', description: 'Semua kategori', emoji: appEmoji.object('ui_clipboard', '📋') },
+  { value: 'boss', label: 'Boss Tracker', description: 'Notifikasi, status, dan panel pribadi', emoji: appEmoji.object('ui_flame', '🐉') },
+  { value: 'battle', label: 'Tim & Battle', description: 'Tim kustom dan simulasi', emoji: appEmoji.object('ui_paw', '🐾') },
+  { value: 'games', label: 'Game & Dex', description: 'Family 100, Cepat Tepat, Animal Dex', emoji: appEmoji.object('ui_gamepad', '🎮') },
+  { value: 'lucy', label: 'Lucy & Reminder', description: 'Aksi Lucy, leaderboard, reminder', emoji: appEmoji.object('ui_chat', '💬') },
+  { value: 'utility', label: 'Utilitas', description: 'Ping, count, bantuan', emoji: appEmoji.object('ui_wrench', '🛠️') },
+  { value: 'admin', label: 'Admin', description: 'Pengaturan server', emoji: appEmoji.object('ui_gear', '⚙️') },
 ];
 
 const PAGES = {
   boss: {
-    title: '🐉 Boss Tracker — Detail',
+    title: appEmoji.label('ui_flame', 'Boss Tracker — Detail', '🐉'),
     description: 'Pengingat boss Lucy dan pengaturan pribadi.',
     sections: prefix => [
       {
-        name: '👤 Pengguna — Slash',
+        name: appEmoji.label('ui_user', 'Pengguna — Slash', '👤'),
         value: [
           '`/boss menu` — panel pengaturan pribadi',
           '`/boss notify mode:` — pilih DM, channel, atau keduanya',
@@ -33,7 +34,7 @@ const PAGES = {
         ].join('\n'),
       },
       {
-        name: '📝 Pengguna — Prefix',
+        name: appEmoji.label('ui_note', 'Pengguna — Prefix', '📝'),
         value: [
           `\`${prefix} boss menu\` — panel pengaturan pribadi`,
           `\`${prefix} boss notify dm|channel|both\` — pilih mode notifikasi`,
@@ -43,22 +44,22 @@ const PAGES = {
         ].join('\n'),
       },
       {
-        name: '🎛️ Panel Interaktif',
+        name: appEmoji.label('ui_slider', 'Panel Interaktif', '🎛️'),
         value: [
           '**Dropdown notifikasi** — DM, tanpa DM, atau DM + channel.',
           '**Dropdown peringatan** — atur waktu peringatan DM.',
           '**Tombol DM ON/OFF** — nyalakan atau matikan DM pribadi.',
-          '**Tombol bawah** — Status, Bantuan, Admin Help, dan 🔄.',
+          `**Tombol bawah** — Status, Bantuan, Admin Help, dan ${appEmoji.emoji('ui_refresh', '🔄')}.`,
         ].join('\n'),
       },
     ],
   },
   battle: {
-    title: '🐾 Tim & Battle — Detail',
+    title: appEmoji.label('ui_paw', 'Tim & Battle — Detail', '🐾'),
     description: 'Panduan tim kustom dan simulasi battle.',
     sections: prefix => [
       {
-        name: '🐾 Tim',
+        name: appEmoji.label('ui_paw', 'Tim', '🐾'),
         value: [
           `\`${prefix} tm\` — panel tim`,
           `\`${prefix} team help\` — semua perintah tim`,
@@ -68,7 +69,7 @@ const PAGES = {
         ].join('\n'),
       },
       {
-        name: '⚔️ Simulasi',
+        name: appEmoji.label('chess_swords', 'Simulasi', '⚔️'),
         value: [
           `\`${prefix} sim\` — satu pertarungan`,
           `\`${prefix} sim -m <jumlah>\` — statistik banyak pertarungan`,
@@ -78,7 +79,7 @@ const PAGES = {
         ].join('\n'),
       },
       {
-        name: '🎯 Filter & Log',
+        name: appEmoji.label('ui_target', 'Filter & Log', '🎯'),
         value: [
           '`-win`, `-lose`, `-tie` — ulangi sampai hasil cocok',
           '`-log` — simpan log pertarungan (developer)',
@@ -87,11 +88,11 @@ const PAGES = {
     ],
   },
   games: {
-    title: '🎮 Game & Dex — Detail',
+    title: appEmoji.label('ui_gamepad', 'Game & Dex — Detail', '🎮'),
     description: 'Game interaktif dan Animal Dex.',
     sections: prefix => [
       {
-        name: '🎲 Family 100',
+        name: appEmoji.label('ui_dice', 'Family 100', '🎲'),
         value: [
           `\`${prefix} f100\` — mulai ronde`,
           `\`${prefix} f100 clue\` — buka satu huruf`,
@@ -100,7 +101,7 @@ const PAGES = {
         ].join('\n'),
       },
       {
-        name: '🧮 Cepat Tepat',
+        name: appEmoji.label('ui_calc', 'Cepat Tepat', '🧮'),
         value: [
           `\`${prefix} math\` — mulai ronde`,
           `\`${prefix} math <jumlah>\` — atur jumlah soal`,
@@ -109,14 +110,14 @@ const PAGES = {
         ].join('\n'),
       },
       {
-        name: '📖 Animal Dex',
+        name: appEmoji.label('ui_book', 'Animal Dex', '📖'),
         value: [
           `\`${prefix} dex <nama>\` — kartu hewan`,
           `\`${prefix} dex <nama> -c\` — tabel stat ringkas`,
         ].join('\n'),
       },
       {
-        name: '♟️ Catur',
+        name: appEmoji.label('chess_pawn', 'Catur', '♟️'),
         value: [
           `\`${prefix} chess play @lawan [putih|hitam|acak]\` — tantangan PvP`,
           `\`${prefix} chess ai <mudah|sedang|sulit>\` — lawan Stockfish`,
@@ -127,11 +128,11 @@ const PAGES = {
     ],
   },
   lucy: {
-    title: '💬 Lucy & Reminder — Detail',
+    title: appEmoji.label('ui_chat', 'Lucy & Reminder — Detail', '💬'),
     description: 'Aksi Lucy, leaderboard, dan pengingat.',
     sections: prefix => [
       {
-        name: '💬 Aksi Lucy',
+        name: appEmoji.label('ui_chat', 'Aksi Lucy', '💬'),
         value: [
           '`lucy pray` / `lpray` • `lucy curse` / `lcurse`',
           '`lucy battle` / `lb` • `lucy hunt` / `lh`',
@@ -139,7 +140,7 @@ const PAGES = {
         ].join('\n'),
       },
       {
-        name: '🏆 Leaderboard & Chart',
+        name: appEmoji.label('ui_trophy', 'Leaderboard & Chart', '🏆'),
         value: [
           `\`${prefix} top [kategori] [rentang]\` — leaderboard`,
           `\`${prefix} global\` — leaderboard lintas server`,
@@ -148,17 +149,17 @@ const PAGES = {
         ].join('\n'),
       },
       {
-        name: '🎁 Custom Reminder',
+        name: appEmoji.label('ui_gift', 'Custom Reminder', '🎁'),
         value: `\`${prefix} reminder help\` — panduan Custom Reminder`,
       },
     ],
   },
   utility: {
-    title: '🛠️ Utilitas — Detail',
+    title: appEmoji.label('ui_wrench', 'Utilitas — Detail', '🛠️'),
     description: 'Perintah bantu sehari-hari.',
     sections: prefix => [
       {
-        name: '🛠️ Perintah',
+        name: appEmoji.label('ui_wrench', 'Perintah', '🛠️'),
         value: [
           `\`${prefix} ping\` — cek latency bot`,
           `\`${prefix} count\` — counter Lucy`,
@@ -181,11 +182,11 @@ const PAGES = {
     ],
   },
   admin: {
-    title: '⚙️ Admin — Detail',
+    title: appEmoji.label('ui_gear', 'Admin — Detail', '⚙️'),
     description: 'Khusus moderator dengan izin Manage Server atau administrator.',
     sections: prefix => [
       {
-        name: '⚙️ Slash Command',
+        name: appEmoji.label('ui_gear', 'Slash Command', '⚙️'),
         value: [
           '`/boss setup channel:#channel role:@role` — atur channel & role',
           '`/boss server-on` / `/boss server-off` — tracker server',
@@ -194,7 +195,7 @@ const PAGES = {
         ].join('\n'),
       },
       {
-        name: '⚙️ Prefix Command',
+        name: appEmoji.label('ui_gear', 'Prefix Command', '⚙️'),
         value: [
           `\`${prefix} boss setup #channel @role\` — atur channel & role`,
           `\`${prefix} boss server on\` / \`${prefix} boss server off\` — tracker server`,
@@ -207,7 +208,7 @@ const PAGES = {
         ].join('\n'),
       },
       {
-        name: '🛠️ Pengaturan Server',
+        name: appEmoji.label('ui_wrench', 'Pengaturan Server', '🛠️'),
         value: [
           `\`${prefix} s\` / \`${prefix} settings\` — ringkasan pengaturan`,
           `\`${prefix} s count on|off\` — sakelar counter Lucy`,

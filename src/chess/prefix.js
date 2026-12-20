@@ -6,6 +6,15 @@
 
 const { EmbedBuilder } = require('discord.js');
 const { DEFAULT_TIME_MODE, LEADERBOARD_SIZE, resolveTimeMode } = require('./config');
+const { appEmoji } = require('../services/appEmoji');
+const NO = appEmoji.emoji('ui_no', '❌');
+const OK = appEmoji.emoji('ui_ok', '✅');
+const PAWN = appEmoji.emoji('chess_pawn', '♟️');
+const SWORDS = appEmoji.emoji('chess_swords', '⚔️');
+const FLAG = appEmoji.emoji('chess_flag', '🏳️');
+const DRAW = appEmoji.emoji('chess_draw', '🤝');
+const BOT = appEmoji.emoji('chess_bot', '🤖');
+const CHART = appEmoji.emoji('ui_chart', '📊');
 const ai = require('./ai');
 const components = require('./components');
 const database = require('./database');
@@ -55,11 +64,11 @@ function usagePayload(prefix) {
   const p = prefix + ' chess';
   const embed = new EmbedBuilder()
     .setColor(components.COLOR.active)
-    .setTitle('♟️ Dragneel Chess · Bantuan')
+    .setTitle(PAWN + ' Dragneel Chess · Bantuan')
     .setDescription('Catur PvP dan PvE langsung dari chat. Tombol di pesan papan juga bisa dipakai.')
     .addFields(
       {
-        name: '⚔️ Mulai',
+        name: SWORDS + ' Mulai',
         value: [
           '`' + p + ' play @lawan [putih|hitam|acak] [10+0|bebas]`',
           '`' + p + ' ai <mudah|sedang|sulit> [putih|hitam] [10+0|bebas]`',
@@ -68,7 +77,7 @@ function usagePayload(prefix) {
         ].join('\n'),
       },
       {
-        name: '♟️ Saat bermain',
+        name: PAWN + ' Saat bermain',
         value: [
           '`' + p + ' move e2e4` atau `' + p + ' move Qf5` — jalan (promosi: `e7e8q`)',
           '`' + p + ' board` — kirim ulang papan di channel ini',
@@ -78,7 +87,7 @@ function usagePayload(prefix) {
         ].join('\n'),
       },
       {
-        name: '📊 Statistik',
+        name: CHART + ' Statistik',
         value: [
           '`' + p + ' profile [@user]`',
           '`' + p + ' lb` — leaderboard global',
@@ -126,13 +135,13 @@ async function refreshBoard(message, game, note, send) {
 async function playAction(message, rest, prefix, send) {
   const opponent = mentionedUser(message);
   if (!opponent) {
-    return send({ content: '❌ Sebut lawannya: `' + prefix + ' chess play @lawan [putih|hitam|acak]`' });
+    return send({ content: NO + ' Sebut lawannya: `' + prefix + ' chess play @lawan [putih|hitam|acak]`' });
   }
   if (opponent.bot) {
-    return send({ content: '❌ Kamu tidak bisa menantang bot. Untuk melawan Stockfish pakai `' + prefix + ' chess ai`.', allowedMentions: { parse: [] } });
+    return send({ content: NO + ' Kamu tidak bisa menantang bot. Untuk melawan Stockfish pakai `' + prefix + ' chess ai`.', allowedMentions: { parse: [] } });
   }
   if (opponent.id === message.author.id) {
-    return send({ content: '❌ Kamu tidak bisa menantang dirimu sendiri.' });
+    return send({ content: NO + ' Kamu tidak bisa menantang dirimu sendiri.' });
   }
   const color = parseColor(rest.find(arg => !isMentionToken(arg) && !resolveTimeMode(arg))) || 'random';
   const timeMode = parseTimeMode(rest) || DEFAULT_TIME_MODE;
@@ -148,7 +157,7 @@ async function playAction(message, rest, prefix, send) {
       channelId: message.channelId,
     });
   } catch (error) {
-    return send({ content: '❌ ' + error.message });
+    return send({ content: NO + ' ' + error.message });
   }
 
   const sent = await send({
@@ -165,12 +174,12 @@ async function playAction(message, rest, prefix, send) {
 async function pveAction(message, rest, prefix, send) {
   const difficulty = parseDifficulty(rest[0]);
   if (!difficulty) {
-    return send({ content: '❌ Pilih kesulitan: `' + prefix + ' chess ai mudah|sedang|sulit [putih|hitam]`' });
+    return send({ content: NO + ' Pilih kesulitan: `' + prefix + ' chess ai mudah|sedang|sulit [putih|hitam]`' });
   }
   if (!ai.isAvailable()) {
     return send({
       content: [
-        '❌ Stockfish belum terpasang di server ini, jadi mode PvE belum bisa dipakai.',
+        NO + ' Stockfish belum terpasang di server ini, jadi mode PvE belum bisa dipakai.',
         'Set environment variable `STOCKFISH_PATH` ke executable Stockfish (contoh `/usr/games/stockfish`).',
         'Mode PvP tetap bisa dimainkan dengan `' + prefix + ' chess play @lawan`.',
       ].join('\n'),
@@ -183,13 +192,13 @@ async function pveAction(message, rest, prefix, send) {
   try {
     game = manager.createPve({ userId: message.author.id, difficulty, color, timeMode, channelId: message.channelId });
   } catch (error) {
-    return send({ content: '❌ ' + error.message });
+    return send({ content: NO + ' ' + error.message });
   }
 
   const sent = await replyBoard(message, game, null, send);
   if (manager.aiSide(game) === 'white') {
     const turn = await manager.playAiTurn(game.game_id);
-    if (turn?.game) await refreshBoard(message, turn.game, turn.move ? '🤖 Stockfish: ' + turn.move.san : null, send);
+    if (turn?.game) await refreshBoard(message, turn.game, turn.move ? BOT + ' Stockfish: ' + turn.move.san : null, send);
   }
   return sent;
 }
@@ -197,24 +206,24 @@ async function pveAction(message, rest, prefix, send) {
 async function moveAction(message, rest, prefix, send) {
   const input = rest[0];
   if (!input) {
-    return send({ content: '❌ Format: `' + prefix + ' chess move e2e4` atau `' + prefix + ' chess move Qf5` (promosi: `e7e8q`)' });
+    return send({ content: NO + ' Format: `' + prefix + ' chess move e2e4` atau `' + prefix + ' chess move Qf5` (promosi: `e7e8q`)' });
   }
   const game = activeGameOrNull(message.author.id);
   if (!game) {
-    return send({ content: '❌ Kamu tidak punya pertandingan aktif. Mulai dengan `' + prefix + ' chess play @lawan` atau `' + prefix + ' chess ai mudah`.' });
+    return send({ content: NO + ' Kamu tidak punya pertandingan aktif. Mulai dengan `' + prefix + ' chess play @lawan` atau `' + prefix + ' chess ai mudah`.' });
   }
 
   let result;
   try {
     result = await manager.makeMove(game.game_id, message.author.id, input);
   } catch (error) {
-    return send({ content: '❌ ' + error.message });
+    return send({ content: NO + ' ' + error.message });
   }
 
-  await refreshBoard(message, result.game, '♟️ ' + result.move.san, send);
+  await refreshBoard(message, result.game, PAWN + ' ' + result.move.san, send);
   if (result.game.mode === 'pve' && result.game.status === 'active') {
     const turn = await manager.playAiTurn(result.game.game_id);
-    if (turn?.game) await refreshBoard(message, turn.game, turn.move ? '🤖 Stockfish: ' + turn.move.san : null, send);
+    if (turn?.game) await refreshBoard(message, turn.game, turn.move ? BOT + ' Stockfish: ' + turn.move.san : null, send);
   }
   return true;
 }
@@ -222,7 +231,7 @@ async function moveAction(message, rest, prefix, send) {
 async function boardAction(message, prefix, send) {
   const game = activeGameOrNull(message.author.id);
   if (!game) {
-    return send({ content: '❌ Kamu tidak punya pertandingan aktif. Mulai dengan `' + prefix + ' chess play @lawan`.' });
+    return send({ content: NO + ' Kamu tidak punya pertandingan aktif. Mulai dengan `' + prefix + ' chess play @lawan`.' });
   }
   return replyBoard(message, game, null, send);
 }
@@ -230,7 +239,7 @@ async function boardAction(message, prefix, send) {
 async function fenAction(message, prefix, send) {
   const game = activeGameOrNull(message.author.id);
   if (!game) {
-    return send({ content: '❌ Kamu tidak punya pertandingan aktif. Mulai dengan `' + prefix + ' chess play @lawan`.' });
+    return send({ content: NO + ' Kamu tidak punya pertandingan aktif. Mulai dengan `' + prefix + ' chess play @lawan`.' });
   }
   return send({ content: components.fenText(game) });
 }
@@ -238,7 +247,7 @@ async function fenAction(message, prefix, send) {
 async function drawAction(message, rest, prefix, send) {
   const game = activeGameOrNull(message.author.id);
   if (!game) {
-    return send({ content: '❌ Kamu tidak punya pertandingan aktif. Mulai dengan `' + prefix + ' chess play @lawan`.' });
+    return send({ content: NO + ' Kamu tidak punya pertandingan aktif. Mulai dengan `' + prefix + ' chess play @lawan`.' });
   }
   const verb = String(rest[0] || '').toLowerCase();
   const acceptWords = ['accept', 'terima', 'ya', 'setuju'];
@@ -247,32 +256,32 @@ async function drawAction(message, rest, prefix, send) {
   try {
     if (acceptWords.includes(verb)) {
       const done = await manager.acceptDraw(game.game_id, message.author.id);
-      return refreshBoard(message, done.game, '🤝 Draw disepakati.', send);
+      return refreshBoard(message, done.game, DRAW + ' Draw disepakati.', send);
     }
     if (declineWords.includes(verb)) {
       const updated = await manager.declineDraw(game.game_id, message.author.id);
       return refreshBoard(message, updated, 'Tawaran draw ditolak.', send);
     }
     const offered = await manager.offerDraw(game.game_id, message.author.id);
-    return refreshBoard(message, offered, '🤝 ' + message.author.username + ' menawarkan draw.', send);
+    return refreshBoard(message, offered, DRAW + ' ' + message.author.username + ' menawarkan draw.', send);
   } catch (error) {
-    return send({ content: '❌ ' + error.message });
+    return send({ content: NO + ' ' + error.message });
   }
 }
 
 async function resignAction(message, prefix, send) {
   const game = activeGameOrNull(message.author.id);
   if (!game) {
-    return send({ content: '❌ Kamu tidak punya pertandingan aktif. Mulai dengan `' + prefix + ' chess play @lawan`.' });
+    return send({ content: NO + ' Kamu tidak punya pertandingan aktif. Mulai dengan `' + prefix + ' chess play @lawan`.' });
   }
   let done;
   try {
     done = await manager.resign(game.game_id, message.author.id);
   } catch (error) {
-    return send({ content: '❌ ' + error.message });
+    return send({ content: NO + ' ' + error.message });
   }
   if (!done.applied) return send({ content: 'Pertandingan ini sudah selesai.' });
-  return refreshBoard(message, done.game, '🏳️ ' + message.author.username + ' menyerah.', send);
+  return refreshBoard(message, done.game, FLAG + ' ' + message.author.username + ' menyerah.', send);
 }
 
 function pendingChallengeFor(userId) {
@@ -282,31 +291,31 @@ function pendingChallengeFor(userId) {
 async function acceptAction(message, prefix, send) {
   const challenge = pendingChallengeFor(message.author.id);
   if (!challenge) {
-    return send({ content: '❌ Tidak ada tantangan masuk untukmu. Minta lawan mengirim `' + prefix + ' chess play @kamu`.' });
+    return send({ content: NO + ' Tidak ada tantangan masuk untukmu. Minta lawan mengirim `' + prefix + ' chess play @kamu`.' });
   }
   let result;
   try {
     result = await manager.acceptChallenge(challenge.id, message.author.id, { channelId: message.channelId });
   } catch (error) {
-    return send({ content: '❌ ' + error.message });
+    return send({ content: NO + ' ' + error.message });
   }
-  const sent = await replyBoard(message, result.game, '⚔️ Pertandingan dimulai. Putih jalan lebih dulu.', send);
-  await closeChallengeMessage(message, challenge, '✅ Tantangan diterima.').catch(() => {});
+  const sent = await replyBoard(message, result.game, SWORDS + ' Pertandingan dimulai. Putih jalan lebih dulu.', send);
+  await closeChallengeMessage(message, challenge, OK + ' Tantangan diterima.').catch(() => {});
   return sent;
 }
 
 async function declineAction(message, prefix, send) {
   const challenge = pendingChallengeFor(message.author.id);
   if (!challenge) {
-    return send({ content: '❌ Tidak ada tantangan masuk untukmu.' });
+    return send({ content: NO + ' Tidak ada tantangan masuk untukmu.' });
   }
   try {
     manager.declineChallenge(challenge.id, message.author.id);
   } catch (error) {
-    return send({ content: '❌ ' + error.message });
+    return send({ content: NO + ' ' + error.message });
   }
-  await closeChallengeMessage(message, challenge, '❌ Tantangan ditolak.').catch(() => {});
-  return send({ content: '❌ Tantangan dari <@' + challenge.challengerId + '> ditolak.', allowedMentions: { parse: [] } });
+  await closeChallengeMessage(message, challenge, NO + ' Tantangan ditolak.').catch(() => {});
+  return send({ content: NO + ' Tantangan dari <@' + challenge.challengerId + '> ditolak.', allowedMentions: { parse: [] } });
 }
 
 async function closeChallengeMessage(message, challenge, note) {
@@ -382,7 +391,7 @@ async function handleChessCommand(message, args = [], prefix = 'd', deps = {}) {
     if (['history', 'riwayat', 'hist'].includes(action)) return historyAction(message, rest, send);
     return send(usagePayload(prefix));
   } catch (error) {
-    return send({ content: '❌ ' + (error.message || 'Terjadi kesalahan pada pertandingan.') });
+    return send({ content: NO + ' ' + (error.message || 'Terjadi kesalahan pada pertandingan.') });
   }
 }
 

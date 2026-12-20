@@ -5,6 +5,13 @@
 // tidak berubah saat langkah ilegal.
 
 const { MessageFlags } = require('discord.js');
+const { appEmoji } = require('../services/appEmoji');
+const NO = appEmoji.emoji('ui_no', '❌');
+const SWORDS = appEmoji.emoji('chess_swords', '⚔️');
+const PAWN = appEmoji.emoji('chess_pawn', '♟️');
+const BOT = appEmoji.emoji('chess_bot', '🤖');
+const FLAG = appEmoji.emoji('chess_flag', '🏳️');
+const DRAW = appEmoji.emoji('chess_draw', '🤝');
 const components = require('./components');
 const manager = require('./manager');
 const renderer = require('./renderer');
@@ -44,7 +51,7 @@ function rememberMessage(game, interaction) {
 }
 
 async function replyError(interaction, message) {
-  const payload = { content: '❌ ' + message, flags: EPHEMERAL };
+  const payload = { content: NO + ' ' + message, flags: EPHEMERAL };
   if (interaction.replied || interaction.deferred) await interaction.followUp(payload);
   else await interaction.reply(payload);
 }
@@ -62,18 +69,18 @@ async function onChallengeAccept(interaction, challengeId) {
     return true;
   }
   if (interaction.user.id !== challenge.opponentId) {
-    await interaction.reply({ content: '❌ Hanya pemain yang ditantang yang bisa menerima tantangan ini.', flags: EPHEMERAL });
+    await interaction.reply({ content: NO + ' Hanya pemain yang ditantang yang bisa menerima tantangan ini.', flags: EPHEMERAL });
     return true;
   }
   let result;
   try {
     result = manager.acceptChallenge(challengeId, interaction.user.id, { channelId: interaction.channelId });
   } catch (error) {
-    await interaction.reply({ content: '❌ ' + error.message, flags: EPHEMERAL });
+    await interaction.reply({ content: NO + ' ' + error.message, flags: EPHEMERAL });
     return true;
   }
   const game = rememberMessage(result.game, interaction);
-  await interaction.update(gamePayload(game, { note: '⚔️ Pertandingan dimulai. Putih jalan lebih dulu.' }));
+  await interaction.update(gamePayload(game, { note: SWORDS + ' Pertandingan dimulai. Putih jalan lebih dulu.' }));
   return true;
 }
 
@@ -84,12 +91,12 @@ async function onChallengeDecline(interaction, challengeId) {
     return true;
   }
   if (interaction.user.id !== challenge.opponentId) {
-    await interaction.reply({ content: '❌ Hanya pemain yang ditantang yang bisa menolak tantangan ini.', flags: EPHEMERAL });
+    await interaction.reply({ content: NO + ' Hanya pemain yang ditantang yang bisa menolak tantangan ini.', flags: EPHEMERAL });
     return true;
   }
   manager.declineChallenge(challengeId, interaction.user.id);
   await interaction.update({
-    embeds: [components.challengeEmbed(challenge).setDescription('❌ Tantangan ditolak oleh ' + interaction.user.toString() + '.')],
+    embeds: [components.challengeEmbed(challenge).setDescription(NO + ' Tantangan ditolak oleh ' + interaction.user.toString() + '.')],
     components: [],
   });
   return true;
@@ -100,7 +107,7 @@ async function onMoveButton(interaction, gameId) {
   if (game.status !== 'active') throw new manager.ChessError('Pertandingan ini sudah selesai.');
   const side = game.white_id === interaction.user.id ? 'white' : game.black_id === interaction.user.id ? 'black' : null;
   if (!side) {
-    await interaction.reply({ content: '❌ Kamu bukan pemain di pertandingan ini.', flags: EPHEMERAL });
+    await interaction.reply({ content: NO + ' Kamu bukan pemain di pertandingan ini.', flags: EPHEMERAL });
     return true;
   }
   const chess = engine.create(game.fen);
@@ -119,17 +126,17 @@ async function onMoveSubmit(interaction, gameId) {
   try {
     result = await manager.makeMove(gameId, interaction.user.id, raw);
   } catch (error) {
-    await interaction.followUp({ content: '❌ ' + error.message, flags: EPHEMERAL });
+    await interaction.followUp({ content: NO + ' ' + error.message, flags: EPHEMERAL });
     return true;
   }
   rememberMessage(result.game, interaction);
-  await interaction.editReply(gamePayload(result.game, { note: '♟️ ' + result.move.san }));
+  await interaction.editReply(gamePayload(result.game, { note: PAWN + ' ' + result.move.san }));
 
   if (result.game.mode === 'pve' && result.game.status === 'active') {
     const aiTurn = await manager.playAiTurn(result.game.game_id);
     if (aiTurn?.game) {
       await interaction.editReply(gamePayload(aiTurn.game, {
-        note: aiTurn.move ? '🤖 Stockfish: ' + aiTurn.move.san : undefined,
+        note: aiTurn.move ? BOT + ' Stockfish: ' + aiTurn.move.san : undefined,
       }));
     }
   }
@@ -149,7 +156,7 @@ async function onResign(interaction, gameId) {
     return true;
   }
   rememberMessage(done.game, interaction);
-  await interaction.update(gamePayload(done.game, { note: '🏳️ ' + interaction.user.username + ' menyerah.' }));
+  await interaction.update(gamePayload(done.game, { note: FLAG + ' ' + interaction.user.username + ' menyerah.' }));
   return true;
 }
 
@@ -162,7 +169,7 @@ async function onDrawOffer(interaction, gameId) {
     return true;
   }
   rememberMessage(game, interaction);
-  await interaction.update(gamePayload(game, { note: '🤝 ' + interaction.user.username + ' menawarkan draw.' }));
+  await interaction.update(gamePayload(game, { note: DRAW + ' ' + interaction.user.username + ' menawarkan draw.' }));
   return true;
 }
 
@@ -179,7 +186,7 @@ async function onDrawAccept(interaction, gameId) {
     return true;
   }
   rememberMessage(done.game, interaction);
-  await interaction.update(gamePayload(done.game, { note: '🤝 Draw disepakati.' }));
+  await interaction.update(gamePayload(done.game, { note: DRAW + ' Draw disepakati.' }));
   return true;
 }
 
@@ -233,7 +240,7 @@ async function onLegalSelect(interaction, gameId) {
   }
   const side = game.white_id === interaction.user.id ? 'white' : game.black_id === interaction.user.id ? 'black' : null;
   if (!side) {
-    await interaction.reply({ content: '❌ Kamu bukan pemain di pertandingan ini.', flags: EPHEMERAL });
+    await interaction.reply({ content: NO + ' Kamu bukan pemain di pertandingan ini.', flags: EPHEMERAL });
     return true;
   }
   const chess = engine.create(game.fen);

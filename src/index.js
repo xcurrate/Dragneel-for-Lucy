@@ -42,6 +42,7 @@ const petTracker = require('./services/petTracker');
 const petTrack = require('./commands/petTrack');
 const rpc = require('./services/rpc');
 const serverMonitoring = require('./services/serverMonitoring');
+const { appEmoji } = require('./services/appEmoji');
 const chess = require('./chess');
 
 logBuffer.install();
@@ -71,6 +72,9 @@ async function syncAnimalDexEmojis() {
   // di-mirror juga agar `d team` dan `d sim` tampil dengan ikon.
   try { await battleEmoji.syncEmojis(); }
   catch (e) { console.error('[Battle] mirror emoji:', e.message); }
+  // Emoji kustom UI (catur, Family 100, halaman help) diunggah sekali di start.
+  try { await appEmoji.sync(client); }
+  catch (e) { console.error('[AppEmoji] sync:', e.message); }
 }
 
 async function handleAutoThreadRep(message) {
