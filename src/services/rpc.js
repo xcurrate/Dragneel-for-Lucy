@@ -33,10 +33,10 @@ function buttons() {
 
 function activities() {
   const list = [
-    { name: `${PREFIX} help`, type: ActivityType.Watching, state: 'Dragneel • bot utility Lucy' },
-    { name: 'Lucy hunt & battle', type: ActivityType.Playing, state: `Ketik ${PREFIX} help` },
+    { name: `${PREFIX} chess`, type: ActivityType.Playing, state: 'Catur PvP & lawan Stockfish' },
+    { name: 'Family 100', type: ActivityType.Playing, state: `Ketik ${PREFIX} f100` },
+    { name: `${PREFIX} help`, type: ActivityType.Watching, state: 'Game, fun & alat bantu komunitas' },
     { name: 'Animal Dex', type: ActivityType.Watching, state: `${PREFIX} dex lawliet` },
-    { name: 'Pet Tracker', type: ActivityType.Watching, state: `${PREFIX}pt` },
     { name: 'Boss Raid', type: ActivityType.Competing, state: `${PREFIX} boss` },
     { name: 'Lucy', type: ActivityType.Listening, state: 'say Lucy' },
   ];

@@ -943,6 +943,21 @@ Skema database (`data/chess.db`, dibuat otomatis):
   restart, rejoin, left, channel/izin gagal, retry, race sync + guildCreate, owner gagal,
   unggah emoji + pemakaian token + fallback polos).
 
+## Identitas bot (`src/data/botProfile.js`)
+- Satu sumber teks identitas: `NAME`, `TAGLINE`, `DESCRIPTION`, `BIO`.
+  `DESCRIPTION` (maks 400 karakter) dipakai `npm run set-description`
+  (`scripts/set-bot-description.js` → `PATCH /applications/@me`) dan disalin apa
+  adanya ke README; `TAGLINE` harus sama dengan `description` di `package.json`.
+  `BIO` (maks 190 karakter) diisi manual di Developer Portal karena API tidak
+  menyediakannya. `test/botProfile.test.js` menjaga panjang + sinkronisasi ini,
+  jadi ubah teks di satu tempat lalu samakan README/package.json.
+- Dragneel diposisikan sebagai bot mandiri (game & fun: catur, Family 100, Cepat
+  Tepat, simulasi battle, Animal Dex) **plus** alat bantu Lucy. Jangan menulis
+  deskripsi yang hanya menyebut boss tracker.
+- Saat fitur besar ditambah, perbarui: `botProfile.js`, README (`### Game & fun` /
+  `### Alat bantu Lucy`), presence `src/services/rpc.js`, `helpEmbed` di
+  `src/ui/panel.js`, dan intro `src/dashboard/public/terms.html`.
+
 ## Emoji kustom aplikasi (`src/services/appEmoji.js`)
 - Dipakai catur, Family 100, dan halaman bantuan. Aset PNG 128×128 di
   `assets/app-emojis/` (36 ikon, regenerate: `node scripts/app-emojis.js`; hasilnya

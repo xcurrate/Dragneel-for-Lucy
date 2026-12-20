@@ -172,6 +172,7 @@ function helpEmbed(prefix, { isAdmin = false } = {}) {
     {
       name: appEmoji.label('ui_gamepad', 'Game & Dex', '🎮'),
       value: [
+        `\`${prefix} chess help\` — catur PvP/PvE`,
         `\`${prefix} f100 help\` — Family 100`,
         `\`${prefix} math help\` — Cepat Tepat`,
         `\`${prefix} dex <nama>\` — Animal Dex`,

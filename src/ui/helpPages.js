@@ -11,7 +11,7 @@ const CATEGORIES = [
   { value: 'overview', label: 'Ringkasan', description: 'Semua kategori', emoji: appEmoji.object('ui_clipboard', '📋') },
   { value: 'boss', label: 'Boss Tracker', description: 'Notifikasi, status, dan panel pribadi', emoji: appEmoji.object('ui_flame', '🐉') },
   { value: 'battle', label: 'Tim & Battle', description: 'Tim kustom dan simulasi', emoji: appEmoji.object('ui_paw', '🐾') },
-  { value: 'games', label: 'Game & Dex', description: 'Family 100, Cepat Tepat, Animal Dex', emoji: appEmoji.object('ui_gamepad', '🎮') },
+  { value: 'games', label: 'Game & Dex', description: 'Catur, Family 100, Cepat Tepat, Animal Dex', emoji: appEmoji.object('ui_gamepad', '🎮') },
   { value: 'lucy', label: 'Lucy & Reminder', description: 'Aksi Lucy, leaderboard, reminder', emoji: appEmoji.object('ui_chat', '💬') },
   { value: 'utility', label: 'Utilitas', description: 'Ping, count, bantuan', emoji: appEmoji.object('ui_wrench', '🛠️') },
   { value: 'admin', label: 'Admin', description: 'Pengaturan server', emoji: appEmoji.object('ui_gear', '⚙️') },

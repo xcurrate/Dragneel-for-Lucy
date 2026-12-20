@@ -1,8 +1,21 @@
-# Lucy Boss Tracker
+# Dragneel
 
-Bot Discord Node.js untuk memantau pesan Components V2 dari bot Lucy, membaca timestamp Boss baru, lalu mengirim notifikasi saat waktunya tiba.
+Game, fun, dan alat bantu komunitas dalam satu bot Discord.
+
+Dragneel adalah bot Discord mandiri untuk main dan komunitas. Main catur PvP/PvE dengan papan gambar dan leaderboard, Family 100, Cepat Tepat, dan simulasi battle tim. Lengkap dengan Animal Dex, pet & hunt tracker, battle log yang bisa dibagikan, serta alat bantu Lucy: pelacak boss, pengingat, counter, panel tim, dan dashboard web.
+
+Dragneel tidak lagi hanya pelengkap bot Lucy: permainan, kuis, dan simulasi battle bisa dipakai sendiri, sementara fitur berbasis Lucy (pelacak boss, pengingat hadiah, counter, battle log) tetap tersedia sebagai pelengkap.
 
 ## Fitur
+
+### Game & fun (berdiri sendiri)
+- **Catur (Dragneel Chess)** — PvP antar anggota dan PvE melawan Stockfish, papan bergambar, timer, notasi langkah, kartu profil, leaderboard, dan riwayat. Tersedia lewat `/chess` maupun `d chess`.
+- **Family 100** — kuis tebak jawaban dengan clue, papan skor ronde, dan leaderboard mingguan/all-time.
+- **Cepat Tepat** — lomba hitung cepat di channel dengan poin dan leaderboard.
+- **Simulasi battle** — tim kustom, template tim, simulasi global, dan battle log yang bisa dibagikan lewat tautan.
+- **Animal Dex, Pet Tracker, Hunt Tracker** — data hewan, pelacakan pet, dan perhitungan hasil hunt dari tangkapan layar.
+
+### Alat bantu Lucy
 - Membaca timestamp Discord khusus pada baris Boss baru.
 - Memantau pesan baru dan pesan yang diperbarui dari Lucy.
 - Notifikasi channel server dengan role mention yang dikonfigurasi moderator/admin.
