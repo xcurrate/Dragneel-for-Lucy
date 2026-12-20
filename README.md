@@ -11,6 +11,7 @@ Bot Discord Node.js untuk memantau pesan Components V2 dari bot Lucy, membaca ti
 - Panel Components v2 untuk preferensi pribadi.
 - Perintah slash dan prefix dengan alias per subperintah.
 - Auto Thread Rep: membuat thread dari pesan *rep dengan mention target yang benar pada channel yang dipilih; instruksi rep dikirim sebagai teks untuk disalin, bukan dieksekusi.
+- Server Monitoring: mencatat server yang mengundang Dragneel (baru, lama, rejoin, keluar) dan mengirim laporannya ke satu channel khusus.
 - Web Control Dashboard lokal untuk konfigurasi fitur dan runtime logs.
 - Konfigurasi tersimpan dan jadwal dipulihkan setelah restart.
 
@@ -1139,6 +1140,39 @@ Membutuhkan izin Discord Manage Server (Administrator juga diizinkan):
 - /prefix nilai:$ — ubah prefix server (prefix bawaan `d`).
 - d prefix <prefix-baru> — ubah prefix lewat chat (moderator/admin).
 - /boss admin-help — panduan moderator/admin.
+
+## Server Monitoring
+
+Fitur ini mencatat setiap server yang ditempati Dragneel dan mengirim laporan ke channel monitoring (`SERVER_MONITOR_CHANNEL_ID`, bawaan `1583823218123477114`).
+
+Jenis laporan:
+
+| Status | Kapan dikirim |
+|---|---|
+| 🔵 EXISTING SERVER | Sinkronisasi awal saat bot start: server yang sudah ada sebelum fitur ini aktif |
+| 🟢 NEW SERVER | Event `guildCreate` untuk server yang belum pernah tercatat |
+| 🟡 REJOINED SERVER | Server yang pernah tercatat, keluar, lalu mengundang Dragneel lagi |
+| 🔴 SERVER LEFT | Event `guildDelete` (Dragneel dikeluarkan/keluar dari server) |
+
+Setiap embed memuat nama server, ID, jumlah member, owner (mention + tag bila tersedia), tanggal server dibuat, tanggal Dragneel bergabung, dan blok **📊 Statistik Server** (aktif, pernah bergabung, keluar, baru). Statistik dihitung dari database, bukan dari cache Discord.
+
+Perilaku penting:
+
+- **Sinkronisasi awal** hanya melaporkan server yang belum pernah dilaporkan. Daftar Guild ID yang sudah dilaporkan disimpan di `data/server-monitoring.db` (SQLite, tabel `monitored_guilds` + `monitor_state`), jadi restart tidak mengirim ulang laporan lama.
+- Pengiriman dilakukan **per batch** (5 server) dengan jeda antar-batch dan jeda kecil antar-pesan agar tidak menabrak rate limit. Laporan yang gagal diulang beberapa kali, lalu disimpan sebagai `pending_event` dan dicoba lagi pada sinkronisasi berikutnya.
+- Semua laporan lewat satu antrean, sehingga event `guildCreate` yang datang bersamaan dengan sinkronisasi awal tetap hanya menghasilkan satu laporan per server.
+- `guildDelete` dengan `available = false` (Discord sedang gangguan) diabaikan supaya tidak muncul laporan "keluar" palsu.
+- Riwayat server tidak pernah dihapus: server yang keluar ditandai `status = 'left'` beserta `left_at`.
+- Channel hilang, izin kurang, database sementara tidak tersedia, atau API error hanya dicatat ke console; bot utama tetap berjalan.
+
+Konfigurasi `.env`:
+
+```
+SERVER_MONITOR_CHANNEL_ID=1583823218123477114
+SERVER_MONITOR_ENABLED=1
+```
+
+Kode: `src/services/serverMonitoring.js` (logika + embed) dan `src/utils/serverMonitoringStorage.js` (SQLite). Tes: `test/serverMonitoring.test.js`.
 
 ## Instalasi
 Persyaratan: Node.js 22.13 atau lebih baru (leaderboard Lucy memakai `node:sqlite` bawaan Node).

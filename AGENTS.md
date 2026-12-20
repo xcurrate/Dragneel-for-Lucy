@@ -898,6 +898,41 @@ Skema database (`data/chess.db`, dibuat otomatis):
 - Pemulihan restart: `chess.start(client)` memanggil `manager.recover()` — game yang waktunya habis
   diselesaikan, giliran AI yang tertunda dilanjutkan, lalu ticker 5 detik memantau timeout.
 
+## Server Monitoring (`src/services/serverMonitoring.js`)
+- Tujuan: mencatat server yang mengundang Dragneel dan mengirim laporan ke channel
+  `SERVER_MONITOR_CHANNEL_ID` (bawaan `1583823218123477114`). `SERVER_MONITOR_ENABLED=0`
+  mematikan fitur tanpa menghapus ID.
+- Tiga jalur masuk, semuanya lewat **satu antrean** (`enqueue`): `start(client)` →
+  `initialSync()` saat `ClientReady`, `handleGuildCreate` (`Events.GuildCreate`), dan
+  `handleGuildDelete` (`Events.GuildDelete`). Listener didaftarkan di `src/index.js`;
+  jangan menambah listener kedua untuk event yang sama.
+- Status laporan: `existing` (sinkronisasi awal), `new` (guildCreate pertama), `rejoined`
+  (baris ada dengan `status = 'left'`), `left` (guildDelete). Judul embed mengikuti
+  `TITLES`, warna mengikuti `COLORS`, footer tetap `Dragneel Server Monitoring System`.
+- **Idempotensi dari database, bukan memori.** `decideEvent()` membaca
+  `data/server-monitoring.db` (SQLite `node:sqlite`, tabel `monitored_guilds` +
+  `monitor_state`). Server yang sudah punya `last_reported_at` tidak dilaporkan lagi,
+  jadi restart tidak mengirim ulang. `pending_event` diisi `beginReport()` sebelum
+  kirim dan dihapus `finishReport()` setelah sukses; kalau gagal, laporan yang sama
+  dicoba lagi pada sinkronisasi berikutnya dengan status aslinya (bukan berubah jadi
+  EXISTING).
+- **Statistik** (`stats()`) dihitung dengan SQL dari seluruh baris, termasuk server yang
+  sudah keluar. `first_event` diisi saat laporan pertama sukses dan tidak pernah ditimpa,
+  sehingga rejoin tidak menambah hitungan "server baru".
+- Rate limit: sinkronisasi mengirim per `batchSize` (5) dengan `batchDelayMs` (1200 ms)
+  dan `sendGapMs` (350 ms) antar-pesan; `configure()` dipakai tes untuk menonaktifkan jeda.
+  Gagal kirim diulang `retries` (3) kali memakai `error.retryAfter` bila ada. Timeout
+  **tidak** diulang (Discord tidak punya idempotency key, percobaan kedua berisiko ganda).
+- Owner diambil dari cache member; `fetchOwner()` hanya dipanggil untuk event tunggal,
+  bukan saat sinkronisasi 100 server. Gagal ambil owner tidak menggagalkan laporan.
+- `guildDelete` dengan `available === false` diabaikan (Discord outage, bukan keluar).
+  Baris server tidak pernah dihapus: `status = 'left'` + `left_at`.
+- Semua kegagalan (channel hilang, izin kurang, DB error, API error) ditangkap dan hanya
+  dicatat ke console (`warn` dibatasi sekali per 5 menit per pesan). Fitur ini tidak boleh
+  membuat bot crash.
+- Tes: `test/serverMonitoring.test.js` (17 kasus: embed, storage, sync idempotent,
+  restart, rejoin, left, channel/izin gagal, retry, race sync + guildCreate, owner gagal).
+
 ## Rencana tier user (belum dikerjakan)
 
 - Arah: tier per user, default **Free**, developer tetap bypass.

@@ -41,6 +41,7 @@ const crateReact = require('./services/crateReact');
 const petTracker = require('./services/petTracker');
 const petTrack = require('./commands/petTrack');
 const rpc = require('./services/rpc');
+const serverMonitoring = require('./services/serverMonitoring');
 const chess = require('./chess');
 
 logBuffer.install();
@@ -113,6 +114,9 @@ client.once(Events.ClientReady, async c => {
   rpc.startRpc(client);
   await tracker.restoreSchedules();
   chess.start(c);
+  // Sinkronisasi server lama berjalan di latar belakang; kegagalannya tidak
+  // boleh mengganggu fitur lain.
+  serverMonitoring.start(c).catch(e => console.error('[ServerMonitor] start:', e));
   syncAnimalDexEmojis();
   family100.autoStart(c).catch(e => console.error('[Family100] autoStart:', e));
   questHelper.restore(c).catch(e => console.error('[QuestHelper] restore:', e));
@@ -127,6 +131,14 @@ setInterval(() => {
   family100.autoStart(client).catch(e => console.error('[Family100] autoStart:', e));
 }, 60 * 1000).unref?.();
 
+// Monitoring server: laporan server yang mengundang Dragneel dan yang
+// meninggalkannya. Semua kegagalan ditangani di dalam modul.
+client.on(Events.GuildCreate, guild => {
+  serverMonitoring.handleGuildCreate(guild).catch(e => console.error('[ServerMonitor] guildCreate:', e));
+});
+client.on(Events.GuildDelete, guild => {
+  serverMonitoring.handleGuildDelete(guild).catch(e => console.error('[ServerMonitor] guildDelete:', e));
+});
 client.on(Events.GuildMemberUpdate, (oldMember, newMember) => {
   try {
     const before = oldMember?.displayName || oldMember?.user?.username;
