@@ -13,17 +13,20 @@
 // menghasilkan satu laporan.
 const { EmbedBuilder, PermissionFlagsBits } = require('discord.js');
 const store = require('../utils/serverMonitoringStorage');
+const monitorEmoji = require('./serverMonitorEmoji');
 
 // Channel laporan bisa diganti lewat env tanpa menyentuh kode.
 const DEFAULT_CHANNEL_ID = '1583823218123477114';
 const CHANNEL_ENV = 'SERVER_MONITOR_CHANNEL_ID';
 const FOOTER = 'Dragneel Server Monitoring System';
 
+// Judul tanpa emoji unicode: ikonnya datang dari emoji aplikasi bot
+// (`serverMonitorEmoji`), jadi tampilan tetap konsisten dengan identitas Dragneel.
 const TITLES = {
-  new: '🟢 NEW SERVER',
-  existing: '🔵 EXISTING SERVER',
-  rejoined: '🟡 REJOINED SERVER',
-  left: '🔴 SERVER LEFT',
+  new: 'NEW SERVER',
+  existing: 'EXISTING SERVER',
+  rejoined: 'REJOINED SERVER',
+  left: 'SERVER LEFT',
 };
 const COLORS = {
   new: 0x57f287,
@@ -140,17 +143,17 @@ function ownerLine(record) {
 
 function statsLine(stats = {}) {
   return [
-    `🟢 Aktif: **${Number(stats.active) || 0}**`,
-    `📚 Pernah bergabung: **${Number(stats.total) || 0}**`,
-    `🔴 Keluar: **${Number(stats.left) || 0}**`,
-    `🆕 Baru: **${Number(stats.new) || 0}**`,
+    monitorEmoji.label('existing', `Aktif: **${Number(stats.active) || 0}**`),
+    monitorEmoji.label('total', `Pernah bergabung: **${Number(stats.total) || 0}**`),
+    monitorEmoji.label('left', `Keluar: **${Number(stats.left) || 0}**`),
+    monitorEmoji.label('new', `Baru: **${Number(stats.new) || 0}**`),
   ].join('\n');
 }
 
 function buildEmbed(kind, record, stats) {
   const embed = new EmbedBuilder()
     .setColor(COLORS[kind] ?? COLORS.existing)
-    .setTitle(TITLES[kind] ?? TITLES.existing)
+    .setTitle(monitorEmoji.label(kind, TITLES[kind] ?? TITLES.existing))
     .setFooter({ text: FOOTER })
     .setTimestamp(new Date());
 
@@ -178,7 +181,11 @@ function buildEmbed(kind, record, stats) {
     embed.addFields(fields);
   }
 
-  embed.addFields({ name: '📊 Statistik Server', value: statsLine(stats), inline: false });
+  embed.addFields({
+    name: monitorEmoji.label('stats', 'Statistik Server'),
+    value: statsLine(stats),
+    inline: false,
+  });
   return embed;
 }
 
@@ -298,6 +305,7 @@ function decideEvent(mode, existing) {
 }
 
 async function processGuild(guild, mode) {
+  await monitorEmoji.sync(client).catch(() => {});
   const snapshot = await guildSnapshot(guild, { fetchOwner: mode === 'create' });
   const existing = store.getGuild(snapshot.guildId);
   const event = decideEvent(mode, existing);
@@ -330,6 +338,7 @@ function handleGuildDelete(guild) {
   if (guild.available === false) return Promise.resolve({ skipped: true, reason: 'guild tidak tersedia' });
   return enqueue(async () => {
     try {
+      await monitorEmoji.sync(client).catch(() => {});
       const stored = store.getGuild(guild.id);
       const leftAt = Date.now();
       const snapshot = {
@@ -428,12 +437,14 @@ function initialSync(value) {
   return syncPromise;
 }
 
-function start(value) {
+async function start(value) {
   if (value) attachClient(value);
   if (!isEnabled()) {
     console.warn('[ServerMonitor] SERVER_MONITOR_CHANNEL_ID kosong, fitur monitoring dimatikan.');
-    return Promise.resolve({ disabled: true });
+    return { disabled: true };
   }
+  // Emoji diunggah lebih dulu supaya laporan pertama sudah memakai ikon kustom.
+  await monitorEmoji.sync(client).catch(() => {});
   return initialSync();
 }
 
@@ -456,4 +467,5 @@ module.exports = {
   guildSnapshot,
   buildEmbed,
   statsLine,
+  syncEmojis: () => monitorEmoji.sync(client),
 };

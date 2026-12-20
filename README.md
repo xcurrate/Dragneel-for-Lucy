@@ -1172,7 +1172,20 @@ SERVER_MONITOR_CHANNEL_ID=1583823218123477114
 SERVER_MONITOR_ENABLED=1
 ```
 
-Kode: `src/services/serverMonitoring.js` (logika + embed) dan `src/utils/serverMonitoringStorage.js` (SQLite). Tes: `test/serverMonitoring.test.js`.
+Ikon laporan memakai **emoji kustom milik aplikasi bot**, bukan emoji unicode:
+
+| Emoji | Dipakai untuk |
+|---|---|
+| `srv_new` | NEW SERVER + baris "Baru" di statistik |
+| `srv_existing` | EXISTING SERVER + baris "Aktif" |
+| `srv_rejoin` | REJOINED SERVER |
+| `srv_left` | SERVER LEFT + baris "Keluar" |
+| `srv_total` | baris "Pernah bergabung" |
+| `srv_stats` | judul blok statistik |
+
+Aset PNG 128×128 ada di `assets/server-monitor/` (dibuat oleh `node scripts/server-monitor-emojis.js`). Saat start, `src/services/serverMonitorEmoji.js` mencocokkan emoji aplikasi berdasarkan **nama**; yang belum ada diunggah otomatis, lalu token `<:nama:id>`-nya di-cache di `data/server-monitor-emojis.json`. Emoji yang sudah diunggah manual lewat Developer Portal dengan nama sama langsung dipakai. Kalau unggahan gagal, judul tampil polos (`NEW SERVER`) — tidak pernah kembali ke emoji unicode.
+
+Kode: `src/services/serverMonitoring.js` (logika + embed), `src/services/serverMonitorEmoji.js` (emoji kustom), dan `src/utils/serverMonitoringStorage.js` (SQLite). Tes: `test/serverMonitoring.test.js`.
 
 ## Instalasi
 Persyaratan: Node.js 22.13 atau lebih baru (leaderboard Lucy memakai `node:sqlite` bawaan Node).

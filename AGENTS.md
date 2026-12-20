@@ -930,8 +930,18 @@ Skema database (`data/chess.db`, dibuat otomatis):
 - Semua kegagalan (channel hilang, izin kurang, DB error, API error) ditangkap dan hanya
   dicatat ke console (`warn` dibatasi sekali per 5 menit per pesan). Fitur ini tidak boleh
   membuat bot crash.
-- Tes: `test/serverMonitoring.test.js` (17 kasus: embed, storage, sync idempotent,
-  restart, rejoin, left, channel/izin gagal, retry, race sync + guildCreate, owner gagal).
+- **Ikon memakai emoji aplikasi, bukan unicode.** Aset PNG 128×128 di
+  `assets/server-monitor/` (regenerate: `node scripts/server-monitor-emojis.js`;
+  hasilnya juga `preview.png`). `src/services/serverMonitorEmoji.js` mencocokkan emoji
+  aplikasi berdasarkan nama (`srv_new`, `srv_existing`, `srv_rejoin`, `srv_left`,
+  `srv_total`, `srv_stats`), mengunggah yang belum ada lewat
+  `client.application.emojis.create`, lalu menyimpan token ke
+  `data/server-monitor-emojis.json`. Cache ditimpa hasil `fetch()` setiap sync supaya
+  token basi (emoji dihapus) tidak dipakai — token mati membuat Discord menolak pesan
+  (10014). Tanpa emoji, judul jadi teks polos; jangan menambahkan fallback unicode.
+- Tes: `test/serverMonitoring.test.js` (20 kasus: embed, storage, sync idempotent,
+  restart, rejoin, left, channel/izin gagal, retry, race sync + guildCreate, owner gagal,
+  unggah emoji + pemakaian token + fallback polos).
 
 ## Rencana tier user (belum dikerjakan)
 
