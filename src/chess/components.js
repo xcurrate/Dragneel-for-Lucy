@@ -266,7 +266,8 @@ function leaderboardEmbed(rows) {
     return embed;
   }
   embed.setDescription(rows.slice(0, LEADERBOARD_SIZE).map(row => {
-    return '**#' + row.rank + '** ' + utils.mention(row.user_id) + ' · **' + row.elo + '** Elo · '
+    const rank = appEmoji.medal(row.rank) || '**#' + row.rank + '**';
+    return rank + ' ' + utils.mention(row.user_id) + ' · **' + row.elo + '** Elo · '
       + row.wins + 'W/' + row.losses + 'L/' + row.draws + 'D · ' + row.winRate;
   }).join('\n'));
   return embed;

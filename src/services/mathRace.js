@@ -10,11 +10,13 @@ const { commandHelpEmbed } = require('../ui/commandHelp');
 const { getGuildSettings, DEFAULT_PREFIX, matchPrefix } = require('../utils/storage');
 const engine = require('./mathEngine');
 const scores = require('../utils/mathStorage');
+const { appEmoji } = require('./appEmoji');
 
+const TROPHY = appEmoji.emoji('ui_trophy', '🏆');
 const WIB = 'Asia/Jakarta';
 const MATH_NAV = 'mathnav';
 const PAGE_SIZE = 10;
-const MEDALS = ['🥇', '🥈', '🥉'];
+const MEDALS = [appEmoji.medal(1), appEmoji.medal(2), appEmoji.medal(3)];
 // Batas waktu menjawab satu soal. Bisa diubah per server lewat dashboard/settings.
 const DEFAULT_SECONDS = 30;
 // Jeda sebelum soal berikutnya dikirim, supaya jawaban terakhir sempat terbaca.
@@ -136,7 +138,7 @@ function leaderboardView(guildId, type, page = 1) {
   const range = weekRange();
   const embed = new EmbedBuilder()
     .setColor(0x5865F2)
-    .setTitle(type === 'alltime' ? '🏆 Cepat Tepat — All-Time' : '🏆 Cepat Tepat — Mingguan')
+    .setTitle(TROPHY + ' ' + (type === 'alltime' ? 'Cepat Tepat — All-Time' : 'Cepat Tepat — Mingguan'))
     .setDescription(desc)
     .setFooter({ text: `Halaman ${current}/${totalPages} • ${rows.length} pemain • ${type === 'alltime' ? 'semua waktu' : formatIndonesianDate(range.from) + ' – ' + formatIndonesianDate(range.to)}` });
   return { embed, page: current, totalPages };
@@ -355,7 +357,7 @@ function helpSections(prefix) {
       ].join('\n'),
     },
     {
-      name: '🏆 Leaderboard',
+      name: TROPHY + ' Leaderboard',
       value: `\`${prefix}math lb [all]\` — leaderboard mingguan/all-time`,
     },
     {

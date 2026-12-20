@@ -6,7 +6,9 @@ const {
 const { getGuildSettings, DEFAULT_PREFIX } = require('../utils/storage');
 const { isAdmin, isDeveloper } = require('../commands/prefix');
 const store = require('../utils/questStorage');
+const { appEmoji } = require('./appEmoji');
 
+const TROPHY = appEmoji.emoji('ui_trophy', '🏆');
 const LUCY_BOT_ID = process.env.LUCY_BOT_ID || '1438615298012872817';
 const UP1 = '<:Up1:1576467795854758080>';
 const TYPES = Object.freeze({
@@ -191,8 +193,8 @@ function panelPayload(guildId, channelId) {
   const groups = questGroups(guildId, channelId);
   const helpers = store.leaderboard(guildId, 3);
   const footer = helpers.length
-    ? '🏆 Helper: ' + helpers.map(row => `<@${row.userId}> ${row.count}`).join(' • ')
-    : '🏆 Belum ada helper.';
+    ? TROPHY + ' Helper: ' + helpers.map(row => `<@${row.userId}> ${row.count}`).join(' • ')
+    : TROPHY + ' Belum ada helper.';
   const total = groups.reduce((sum, group) => sum + group.list.length, 0);
   const container = new ContainerBuilder()
     .setAccentColor(0x5865F2)
@@ -226,9 +228,9 @@ function leaderboardPayload(guildId) {
   return {
     embeds: [new EmbedBuilder()
       .setColor(0xF1C40F)
-      .setTitle('🏆 Leaderboard Helper Quest')
+      .setTitle(TROPHY + ' Leaderboard Helper Quest')
       .setDescription(rows.length
-        ? rows.map((row, index) => `${index + 1}. <@${row.userId}> — **${row.count}** bantuan`).join('\n')
+        ? rows.map((row, index) => `${appEmoji.medal(index + 1) || (index + 1) + '.'} <@${row.userId}> — **${row.count}** bantuan`).join('\n')
         : 'Belum ada bantuan yang tercatat.')],
   };
 }

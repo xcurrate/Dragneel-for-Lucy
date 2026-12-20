@@ -31,7 +31,7 @@ test('all-time leaderboard has the correct title and paginates ten rows', () => 
   const users = {};
   for (let i = 1; i <= 23; i++) users['u' + i] = { name: 'User ' + i, days: { '2026-11-04': 1 } };
   const embed = leaderboardEmbed({ users }, '2026-11-04', true, 2);
-  assert.equal(embed.data.title, 'All-Time Server Lucy Leaderboard');
+  assert.equal(embed.data.title, '🏆 All-Time Server Lucy Leaderboard');
   assert.equal(embed.data.description.split('\n').length, 10);
   assert.ok(embed.data.footer.text.includes('Halaman 2/3'));
 });
@@ -44,14 +44,14 @@ test('Lucy target leaderboard is separate and uses current challenge cycle progr
   } };
   assert.deepEqual(targetRanking(guild, '2026-11-04').map(x => [x.name, x.count]), [['Alice', 12], ['Cara', 7]]);
   const embed = targetLeaderboardEmbed(guild, { targetStartTime: '12:00', targetStopTime: '10:00' }, 1, new Date('2026-11-04T06:00:00.000Z'));
-  assert.equal(embed.data.title, 'Lucy Target Leaderboard');
+  assert.equal(embed.data.title, '🏆 Lucy Target Leaderboard');
 });
 
 test('server leaderboard aggregates Lucy totals by guild and paginates ten entries', () => {
   const all = {};
   for (let i = 1; i <= 12; i++) all['g' + i] = { users: { u: { days: { '2026-11-04': i } } } };
   const embed = serverLeaderboardEmbed(all, null, 1);
-  assert.equal(embed.data.title, 'All-Time Lucy Server Leaderboard');
+  assert.equal(embed.data.title, '🏆 All-Time Lucy Server Leaderboard');
   assert.equal(embed.data.description.split('\n').length, 10);
   assert.ok(embed.data.footer.text.includes('Halaman 1/2'));
 });
@@ -131,12 +131,12 @@ test('server leaderboard can be filtered by date', () => {
     g2: { users: { u: { name: 'B', days: { '2026-11-06': 7 } } } }
   };
   const dated = serverLeaderboardEmbed(all, null, 1, '2026-11-05');
-  assert.equal(dated.data.title, 'Server Lucy Leaderboard');
+  assert.equal(dated.data.title, '🏆 Server Lucy Leaderboard');
   assert.ok(dated.data.description.includes('g1'));
   assert.ok(!dated.data.description.includes('g2'), 'server tanpa data pada tanggal itu tidak tampil');
   assert.ok(dated.data.footer.text.includes('5 nov 2026'));
   // Tanpa tanggal tetap all-time.
-  assert.equal(serverLeaderboardEmbed(all, null, 1).data.title, 'All-Time Lucy Server Leaderboard');
+  assert.equal(serverLeaderboardEmbed(all, null, 1).data.title, '🏆 All-Time Lucy Server Leaderboard');
 });
 
 test('target leaderboard reads past cycles from the history table', () => {

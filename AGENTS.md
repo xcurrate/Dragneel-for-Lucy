@@ -977,6 +977,10 @@ Skema database (`data/chess.db`, dibuat otomatis):
   cache harus `resetModules()` dulu sebelum me-require ulang `ui/panel`/`ui/helpPages`.
 - Snowflake emoji harus 17-19 digit; id pendek di tes membuat `parseEmoji` menolak token
   dan menganggapnya emoji unicode (tanpa `id`).
+- `appEmoji.medal(rank)` mengembalikan `f100_gold/silver/bronze` untuk rank 1-3 dan `''`
+  untuk rank lain. Semua leaderboard (lucyCounter, lucyReminder, mathRace, sequence,
+  questHelper, damage boss di `commands/prefix.js`, chess, family100) memakai helper ini —
+  jangan menambah emoji medali baru.
 - Tes: `test/appEmoji.test.js` (fallback, aset lengkap, unggah 36 emoji, pakai ulang,
   fetch gagal, cache setelah restart, token dipakai di help/catur/Family 100).
 

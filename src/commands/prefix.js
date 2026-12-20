@@ -6,6 +6,9 @@ const { handlePersonalCommand } = require('./bossRewardNotify');
 const { buildDexResponse, backfillChannel } = require('../services/animalDex');
 const { handleTeamCommand } = require('./battleTeam');
 const bossDamage = require('../services/bossDamage');
+const { appEmoji } = require('../services/appEmoji');
+
+const TROPHY = appEmoji.emoji('ui_trophy', '🏆');
 const customMessage = require('../services/customMessage');
 const { handlePurge } = require('./purge');
 const { handleWeaponCommand } = require('./weaponInfo');
@@ -433,9 +436,12 @@ async function handlePrefixCommand(message, tracker, deps = {}) {
     const pageSize = 10;
     const result = bossDamage.leaderboard(message.guildId, { kind, page: pageArg, pageSize });
     if (!result.rows.length) return _sendText(message, 'Belum ada data boss. Pastikan bot melihat kartu boss Lucy (Guild/Global).');
-    const lines = result.rows.map((row, i) => `${(result.page - 1) * pageSize + i + 1}. <@${row.userId}> — **${row.damage.toLocaleString('en-US')}** (${row.bosses} boss, best ${row.best.toLocaleString('en-US')})`);
+    const lines = result.rows.map((row, i) => {
+      const rank = (result.page - 1) * pageSize + i + 1;
+      return `${appEmoji.medal(rank) || rank + '.'} <@${row.userId}> — **${row.damage.toLocaleString('en-US')}** (${row.bosses} boss, best ${row.best.toLocaleString('en-US')})`;
+    });
     const label = kind ? (kind === 'global' ? 'Global Raid Boss' : 'Guild Boss') : 'semua boss';
-    return _sendText(message, `## 🏆 Leaderboard damage (${label})\n${lines.join('\n')}\n-# Halaman ${result.page}/${result.pages} • ${result.total} member`);
+    return _sendText(message, `## ${TROPHY} Leaderboard damage (${label})\n${lines.join('\n')}\n-# Halaman ${result.page}/${result.pages} • ${result.total} member`);
   }
 
   if (sub === 'status') {

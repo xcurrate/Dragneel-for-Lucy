@@ -7,7 +7,9 @@ const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, ContainerBui
 const { commandHelpEmbed } = require('../ui/commandHelp');
 const { getGuildSettings, DEFAULT_PREFIX, matchPrefix } = require('../utils/storage');
 const scores = require('../utils/sequenceStorage');
+const { appEmoji } = require('./appEmoji');
 
+const TROPHY = appEmoji.emoji('ui_trophy', '🏆');
 const DIGITS = ['0️⃣', '1️⃣', '2️⃣', '3️⃣', '4️⃣', '5️⃣', '6️⃣', '7️⃣', '8️⃣', '9️⃣'];
 const FRUITS = ['🍎', '🍌', '🍇', '🍉', '🍓', '🍒', '🍑', '🥝', '🍍', '🥥'];
 const ANIMALS = ['🐶', '🐱', '🐼', '🦊', '🐸', '🐵', '🐷', '🐰', '🐯', '🦁'];
@@ -152,7 +154,7 @@ async function endSolo(session, reason) {
   const score = reason === 'win' ? MAX_LEVEL : session.level;
   scores.recordBest({ guildId: session.guildId, userId: session.userId, name: session.name, mode: 'solo', level: score });
   const note = reason === 'win'
-    ? `🏆 Selesai! Level **${MAX_LEVEL}** (maksimal).`
+    ? `${TROPHY} Selesai! Level **${MAX_LEVEL}** (maksimal).`
     : reason === 'timeout'
       ? `⏰ Waktu habis di Level **${session.level}**. Skor: **${score}**.`
       : `❌ Salah di Level **${session.level}**. Skor: **${score}**.`;
@@ -183,7 +185,7 @@ async function handleSoloButton(i, session, index) {
   session.level += 1;
   if (session.level > MAX_LEVEL) {
     await endSolo(session, 'win');
-    await i.update(buildPayload(session, { reveal: true, note: `🏆 Level **${MAX_LEVEL}** selesai!` })).catch(() => {});
+    await i.update(buildPayload(session, { reveal: true, note: `${TROPHY} Level **${MAX_LEVEL}** selesai!` })).catch(() => {});
     return;
   }
   session.items = itemsForLevel(session.level);
@@ -260,7 +262,7 @@ async function handleRaceButton(i, session, index) {
   for (const other of session.players.values()) other.progress = 0;
   if (player.points >= RACE_TARGET) {
     await endRace(session, player);
-    await i.update(buildPayload(session, { reveal: true, note: `🏆 **${player.name}** menang!` })).catch(() => {});
+    await i.update(buildPayload(session, { reveal: true, note: `${TROPHY} **${player.name}** menang!` })).catch(() => {});
     return;
   }
   session.level += 1;
@@ -298,7 +300,7 @@ async function handleButton(i) {
 function helpSections(prefix) {
   return [
     { name: '🧠 Mulai', value: [`\`${prefix} seq\` — solo (level naik terus)`, `\`${prefix} seq race\` — race di channel (${RACE_TARGET} poin)`].join('\n') },
-    { name: '🏆 Leaderboard', value: [`\`${prefix} seq lb\` — solo`, `\`${prefix} seq lb race\` — race`].join('\n') },
+    { name: TROPHY + ' Leaderboard', value: [`\`${prefix} seq lb\` — solo`, `\`${prefix} seq lb race\` — race`].join('\n') },
     { name: '🛑 Stop', value: `\`${prefix} seq stop\` — hentikan sesi` },
     { name: '📜 Alias', value: `\`${prefix}seq\`, \`${prefix} seq\`, \`${prefix} urut\`, \`${prefix}urut\`` },
   ];
@@ -311,12 +313,12 @@ async function showLeaderboard(message, modeArg, prefix) {
   const mode = modeArg === 'race' ? 'race' : 'solo';
   const rows = scores.leaderboard(message.guildId, mode, 10);
   const embed = new EmbedBuilder()
-    .setTitle(`🏆 Memory Sequence — Leaderboard ${mode === 'race' ? 'Race' : 'Solo'}`)
+    .setTitle(`${TROPHY} Memory Sequence — Leaderboard ${mode === 'race' ? 'Race' : 'Solo'}`)
     .setColor(0x5865F2);
   if (!rows.length) {
     embed.setDescription(`Belum ada skor. Mulai dengan \`${prefix} seq${mode === 'race' ? ' race' : ''}\`.`);
   } else {
-    embed.setDescription(rows.map((row, index) => `${index + 1}. **${row.name || row.user_id}** — ${mode === 'race' ? `${row.wins} menang` : `Level ${row.best_level}`}`).join('\n'));
+    embed.setDescription(rows.map((row, index) => `${appEmoji.medal(index + 1) || (index + 1) + '.'} **${row.name || row.user_id}** — ${mode === 'race' ? `${row.wins} menang` : `Level ${row.best_level}`}`).join('\n'));
   }
   await message.reply({ embeds: [embed] }).catch(() => {});
 }

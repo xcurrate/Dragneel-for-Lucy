@@ -1220,6 +1220,8 @@ appEmoji.emoji('ui_ok', '✅');                     // token, atau '✅' bila be
 appEmoji.object('ui_gear', '⚙️');                  // untuk setEmoji tombol / select menu
 ```
 
+Medali `f100_gold`, `f100_silver`, dan `f100_bronze` dipakai **semua leaderboard** (Lucy, Catur, Family 100, Cepat Tepat, Memory Sequence, helper quest, damage boss) lewat `appEmoji.medal(1..3)`, jadi tidak ada emoji medali duplikat. Piala `ui_trophy` dipakai untuk judul leaderboard.
+
 Berbeda dengan laporan server monitoring, emoji UI **memakai fallback unicode** supaya tampilan tetap wajar kalau unggahan gagal. Emoji yang sudah diunggah manual lewat Developer Portal dengan nama sama langsung dipakai tanpa upload ulang.
 
 ## Instalasi

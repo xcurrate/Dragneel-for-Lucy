@@ -3,6 +3,9 @@ const { getGuildSettings, updateGuildSettings, DEFAULT_PREFIX, matchPrefix } = r
 const store = require('../utils/lucyCounterStorage');
 const trigger = require('../utils/lucyTrigger');
 
+const { appEmoji } = require('./appEmoji');
+
+const TROPHY = appEmoji.emoji('ui_trophy', '🏆');
 const WIB = 'Asia/Jakarta';
 const DEFAULT_TARGET_MESSAGE = '🎉 Target Lucy tercapai!';
 const DEFAULT_TARGET_START = '12:00';
@@ -270,7 +273,7 @@ function pageRows(rows, page = 1) {
 }
 function formatLeaderboard(rows, page, emptyText, footerLabel) {
   const result = pageRows(rows, page);
-  const medals = ['🥇', '🥈', '🥉'];
+  const medals = [appEmoji.medal(1), appEmoji.medal(2), appEmoji.medal(3)];
   const offset = (result.page - 1) * LEADERBOARD_PAGE_SIZE;
   const desc = result.rows.length
     ? result.rows.map((r, i) => (medals[offset + i] || (offset + i + 1) + '.') + ' **' + r.count.toLocaleString('id-ID') + '** — ' + r.name).join('\n')
@@ -286,7 +289,7 @@ function dailyLeaderboardView(guild, day, allTime = false, page = 1) {
   const rows = ranking(guild, allTime ? null : day);
   const formatted = formatLeaderboard(rows, page, 'Belum ada data Lucy yang terhitung.', allTime ? 'All-time' : 'Harian');
   const embed = new EmbedBuilder().setColor(0xFEE75C)
-    .setTitle(allTime ? 'All-Time Server Lucy Leaderboard' : 'Daily Server Lucy Leaderboard')
+    .setTitle(TROPHY + ' ' + (allTime ? 'All-Time Server Lucy Leaderboard' : 'Daily Server Lucy Leaderboard'))
     .setDescription(formatted.description)
     .setFooter({ text: formatted.footer + ' • ' + (allTime ? 'semua tanggal' : formatIndonesianDate(day)) });
   return { embed, page: formatted.page, totalPages: formatted.totalPages };
@@ -315,7 +318,7 @@ function targetLeaderboardView(guild, config, page = 1, date = new Date(), { gui
   const data = targetDataFor(guild, targetCycle, currentCycle, guildId);
   const rows = targetRanking(data, targetCycle);
   const formatted = formatLeaderboard(rows, page, 'Belum ada progres Target Lucy pada siklus ini.', 'Target Lucy');
-  const embed = new EmbedBuilder().setColor(0x57F287).setTitle('Lucy Target Leaderboard')
+  const embed = new EmbedBuilder().setColor(0x57F287).setTitle(TROPHY + ' Lucy Target Leaderboard')
     .setDescription(formatted.description)
     .setFooter({ text: formatted.footer + ' • Siklus ' + formatIndonesianDate(targetCycle) + ' (WIB)' });
   return { embed, page: formatted.page, totalPages: formatted.totalPages, cycle: targetCycle };
@@ -337,7 +340,7 @@ function serverLeaderboardView(all, client, page = 1, day = null) {
     ? 'Belum ada data Lucy dari server mana pun pada tanggal ini.'
     : 'Belum ada data Lucy dari server mana pun.', day ? 'Per server' : 'All-time per server');
   const embed = new EmbedBuilder().setColor(0x5865F2)
-    .setTitle(day ? 'Server Lucy Leaderboard' : 'All-Time Lucy Server Leaderboard')
+    .setTitle(TROPHY + ' ' + (day ? 'Server Lucy Leaderboard' : 'All-Time Lucy Server Leaderboard'))
     .setDescription(formatted.description)
     .setFooter({ text: formatted.footer + ' • ' + (day ? formatIndonesianDate(day) : 'semua tanggal') });
   return { embed, page: formatted.page, totalPages: formatted.totalPages };

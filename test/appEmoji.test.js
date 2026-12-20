@@ -8,7 +8,7 @@ let tempDir;
 
 function resetModules() {
   for (const key of Object.keys(require.cache)) {
-    if (key.includes('appEmoji') || key.includes('helpPages') || key.includes('ui/panel')) {
+    if (/appEmoji|helpPages|ui\/panel|services\/lucyCounter|services\/mathRace|services\/questHelper|services\/family100|chess\/components/.test(key)) {
       delete require.cache[key];
     }
   }
@@ -181,5 +181,64 @@ describe('app emoji · tampilan help, catur, dan Family 100', () => {
     assert.match(embed.title, /^<:ui_dice:\d+> Family 100 — Cara Pakai$/);
     assert.match(embed.fields.map(field => field.name).join(' '), /<:ui_gamepad:\d+> Ronde/);
     assert.match(embed.fields.map(field => field.name).join(' '), /<:ui_gear:\d+> Moderator & Developer/);
+  });
+});
+
+describe('app emoji · medali leaderboard', () => {
+  it('medal() memakai emoji f100_* yang sudah ada', async () => {
+    const { appEmoji } = load();
+    assert.equal(appEmoji.medal(1), '🥇');
+    assert.equal(appEmoji.medal(2), '🥈');
+    assert.equal(appEmoji.medal(3), '🥉');
+    assert.equal(appEmoji.medal(4), '');
+
+    await appEmoji.sync(fakeClient());
+    assert.match(appEmoji.medal(1), /^<:f100_gold:\d+>$/);
+    assert.match(appEmoji.medal(3), /^<:f100_bronze:\d+>$/);
+  });
+
+  it('leaderboard Lucy memakai piala dan medali kustom', async () => {
+    const { appEmoji } = load();
+    await appEmoji.sync(fakeClient());
+    resetModules();
+
+    const counter = require('../src/services/lucyCounter');
+    const guild = {
+      users: {
+        u1: { name: 'Satu', days: { '2026-12-18': 9 } },
+        u2: { name: 'Dua', days: { '2026-12-18': 5 } },
+        u3: { name: 'Tiga', days: { '2026-12-18': 2 } },
+        u4: { name: 'Empat', days: { '2026-12-18': 1 } },
+      },
+    };
+    const embed = counter.leaderboardEmbed(guild, '2026-12-18', false).data;
+    assert.match(embed.title, /^<:ui_trophy:\d+> Daily Server Lucy Leaderboard$/);
+    const lines = embed.description.split('\n');
+    assert.match(lines[0], /^<:f100_gold:\d+> /);
+    assert.match(lines[1], /^<:f100_silver:\d+> /);
+    assert.match(lines[2], /^<:f100_bronze:\d+> /);
+    assert.match(lines[3], /^4\. /);
+  });
+
+  it('leaderboard catur, Cepat Tepat, dan helper quest memakai ikon kustom', async () => {
+    const { appEmoji } = load();
+    await appEmoji.sync(fakeClient());
+    resetModules();
+
+    const components = require('../src/chess/components');
+    const chess = components.leaderboardEmbed([
+      { rank: 1, user_id: 'u1', elo: 1500, wins: 3, losses: 1, draws: 0, winRate: '75%' },
+      { rank: 4, user_id: 'u4', elo: 1200, wins: 1, losses: 2, draws: 0, winRate: '33%' },
+    ]).data;
+    assert.match(chess.title, /^<:ui_trophy:\d+> Leaderboard Catur Global$/);
+    assert.match(chess.description.split('\n')[0], /^<:f100_gold:\d+> /);
+    assert.match(chess.description.split('\n')[1], /^\*\*#4\*\* /);
+
+    const mathRace = require('../src/services/mathRace');
+    assert.match(mathRace.leaderboardView('guild-x', 'alltime').embed.data.title, /^<:ui_trophy:\d+> Cepat Tepat — All-Time$/);
+
+    const questHelper = require('../src/services/questHelper');
+    const payload = questHelper.leaderboardPayload('guild-x');
+    assert.match(payload.embeds[0].data.title, /^<:ui_trophy:\d+> Leaderboard Helper Quest$/);
   });
 });

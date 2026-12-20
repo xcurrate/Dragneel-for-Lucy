@@ -84,6 +84,15 @@ function createEmojiSet({ tag, keys, defs: explicitDefs, assetDir, cacheFile }) 
     return (def && tokens[def.name]) || fallback;
   }
 
+  // Medali peringkat 1-3 untuk semua leaderboard. Memakai emoji `f100_*` yang
+  // sudah ada supaya tidak ada unggahan duplikat dengan fungsi yang sama.
+  const MEDAL_KEYS = [['f100_gold', '🥇'], ['f100_silver', '🥈'], ['f100_bronze', '🥉']];
+
+  function medal(rank) {
+    const entry = MEDAL_KEYS[Number(rank) - 1];
+    return entry ? emoji(entry[0], entry[1]) : '';
+  }
+
   // `fallback` hanya emoji pengganti (mis. '🐉'), bukan seluruh teks.
   function label(key, text, fallback = '') {
     const icon = emoji(key, fallback);
@@ -159,6 +168,7 @@ function createEmojiSet({ tag, keys, defs: explicitDefs, assetDir, cacheFile }) 
     ASSET_DIR: assetDir,
     cacheFile: cachePath,
     emoji,
+    medal,
     label,
     object,
     sync,

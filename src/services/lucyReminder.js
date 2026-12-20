@@ -15,7 +15,10 @@
 // interaksi `lreminder`.
 const { EmbedBuilder, ActionRowBuilder, ButtonBuilder, ButtonStyle, PermissionFlagsBits, AttachmentBuilder, ContainerBuilder, TextDisplayBuilder, MessageFlags } = require('discord.js');
 const { commandHelpEmbed } = require('../ui/commandHelp');
-const { getGuildSettings, updateGuildSettings, DEFAULT_PREFIX, matchPrefix } = require('../utils/storage');
+const { appEmoji } = require('./appEmoji');
+
+const TROPHY = appEmoji.emoji('ui_trophy', '🏆');
+const CHART = appEmoji.emoji('ui_chart', '📊');const { getGuildSettings, updateGuildSettings, DEFAULT_PREFIX, matchPrefix } = require('../utils/storage');
 const store = require('../utils/lucyActionStorage');
 const lucyStore = require('../utils/lucyCounterStorage');
 const { parseIndonesianDate, parseIndonesianDateRange, parseClockSpan, formatClockSpan, counterOffNotice, navRow } = require('./lucyCounter');
@@ -27,7 +30,7 @@ const reminderVariables = require('../utils/reminderVariables');
 const WIB = 'Asia/Jakarta';
 const REMINDER_NAV = 'lrem';
 const PAGE_SIZE = 10;
-const MEDALS = ['🥇', '🥈', '🥉'];
+const MEDALS = [appEmoji.medal(1), appEmoji.medal(2), appEmoji.medal(3)];
 
 // Definisi jenis reminder. `kind` dipakai sebagai kunci di penyimpanan.
 // `kind` adalah jenis REMINDER, bukan nama aksi. battle dan hunt sengaja
@@ -569,7 +572,7 @@ function leaderboardView(guildId, category, range, page = 1, { global = false, m
     : 'Belum ada data untuk rentang ini.';
   const embed = new EmbedBuilder()
     .setColor(0xEB459E)
-    .setTitle(`🏆 Leaderboard ${cat.label} • ${rangeTitle(range)}`)
+    .setTitle(`${TROPHY} Leaderboard ${cat.label} • ${rangeTitle(range)}`)
     .setDescription(desc)
     .setFooter({ text: `Halaman ${current}/${totalPages} • ${rows.length} peserta • ${rangeLabel(range)} • ${global ? 'Global (semua server)' : 'Server ini'}${mention ? ' • tampilan mention' : ''} (WIB)` });
   return { embed, page: current, totalPages };
@@ -658,7 +661,7 @@ function statsEmbed({ name, stats, rangeText, subtitle }) {
     : 'Belum ada aksi pada rentang ini.';
   return new EmbedBuilder()
     .setColor(0xEB459E)
-    .setTitle(`📊 Statistik ${name}`)
+    .setTitle(`${CHART} Statistik ${name}`)
     .setDescription(desc)
     .addFields({ name: 'Total aksi', value: `**${total.toLocaleString('id-ID')}**`, inline: true })
     .setFooter({ text: `${rangeText}${subtitle ? ' • ' + subtitle : ''} • Server ini (WIB)` });
@@ -831,7 +834,7 @@ function helpSections(prefix) {
       ].join('\n'),
     },
     {
-      name: '🏆 Leaderboard',
+      name: TROPHY + ' Leaderboard',
       value: [
         `\`${prefix} top [kategori] [rentang] [halaman] [global]\` — alias \`${prefix} t\`, \`${prefix} llb\`, \`${prefix} lb\``,
         `Tanpa kategori = leaderboard jumlah LUCY (penghitung yang sama dengan \`${prefix} lcount\`).`,

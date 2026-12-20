@@ -28,11 +28,7 @@ const ICON = {
 const WIB = 'Asia/Jakarta';
 const F100_NAV = 'f100nav';
 const PAGE_SIZE = 10;
-const MEDALS = [
-  appEmoji.emoji('f100_gold', '🥇'),
-  appEmoji.emoji('f100_silver', '🥈'),
-  appEmoji.emoji('f100_bronze', '🥉'),
-];
+const MEDALS = [appEmoji.medal(1), appEmoji.medal(2), appEmoji.medal(3)];
 // Jumlah pesan biasa di channel ronde sebelum papan otomatis dikirim ulang. Menjaga
 // soal tetap terlihat saat ramai walau tak ada yang menjawab (lihat noteChannelActivity).
 const AUTO_BUMP_AFTER = 20;
