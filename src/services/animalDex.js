@@ -2,6 +2,7 @@ const { EmbedBuilder } = require('discord.js');
 const store = require('../utils/animalDexStorage');
 const { DEFAULT_PREFIX } = require('../utils/storage');
 const { rankToken } = require('../utils/rankTokens');
+const battleData = require('../data/battleData');
 
 // Pemetaan emoji statistik/role/weapon berdasarkan nama shortcode Discord,
 // bukan ID, supaya tahan terhadap perubahan aset Lucy.
@@ -15,12 +16,43 @@ const STAT_ICONS = {
 };
 const EMOJI_TOKEN = /<a?:(\w+):\d+>/g;
 
+// Stat dex disimpan sebagai koefisien (2.13.3.1.1.2), sedangkan `baseStats`
+// memakai urutan kunci battleData (hp, wp, att, mag, pr, mr). Petakan dulu
+// sebelum menghitung, supaya `dex snail 75` memakai rumus yang sama dengan
+// battle engine — bukan rumus terpisah yang bisa melenceng.
+const COEFF_KEYS = { hp: 'hp', attack: 'att', protection: 'pr', wisdom: 'wp', magic: 'mag', mr: 'mr' };
+
+function normalizeLevel(value) {
+  const level = Math.floor(Number(value));
+  if (!Number.isFinite(level)) return null;
+  return Math.min(battleData.MAX_LEVEL, Math.max(1, level));
+}
+
+// Stat akhir hewan pada level tertentu; null kalau koefisiennya tidak lengkap.
+function statsAtLevel(stats, level) {
+  if (!stats) return null;
+  const coeffs = {};
+  for (const [key, coeffKey] of Object.entries(COEFF_KEYS)) {
+    const value = Number(stats[key]);
+    if (stats[key] == null || !Number.isFinite(value)) return null;
+    coeffs[coeffKey] = value;
+  }
+  const base = battleData.baseStats(coeffs, level);
+  return { hp: base.hp, attack: base.att, protection: base.pr, wisdom: base.wp, magic: base.mag, mr: base.mr };
+}
+
+// Stat yang ditampilkan: hasil hitungan level kalau user menyebut level.
+function displayStats(animal, level) {
+  if (!level) return animal?.stats || null;
+  return statsAtLevel(animal?.stats, level) || animal?.stats || null;
+}
+
 // Jumlahkan seluruh statistik (hp..mr) yang tersedia; null bila tak ada.
-function totalStats(animal) {
+function totalStats(stats) {
   let total = 0;
   let found = false;
   for (const key of Object.keys(STAT_LABELS)) {
-    const value = animal.stats?.[key];
+    const value = stats?.[key];
     if (value != null && Number.isFinite(Number(value))) { total += Number(value); found = true; }
   }
   return found ? total : null;
@@ -438,22 +470,37 @@ async function backfillChannel(channel, { limit = 5000, from = null, to = null }
   return stats;
 }
 
-function formatAnimalEmbed(animal, emojiMap) {
+function formatAnimalEmbed(animal, emojiMap, { level = null } = {}) {
+  // Kalau koefisien tidak lengkap, hitungan level gagal — jangan tampilkan
+  // judul "Lv N" untuk angka yang sebenarnya masih koefisien.
+  const computed = level ? statsAtLevel(animal.stats, level) : null;
+  const shownLevel = computed ? level : null;
+  const stats = computed || animal.stats || null;
   const statParts = Object.keys(STAT_LABELS)
-    .filter(key => animal.stats?.[key] != null)
-    .map(key => applyEmojiMap(animal.statTokens?.[key] || STAT_ICONS[key], emojiMap) + ' `' + animal.stats[key] + '`');
+    .filter(key => stats?.[key] != null)
+    .map(key => applyEmojiMap(animal.statTokens?.[key] || STAT_ICONS[key], emojiMap) + ' `' + stats[key] + '`');
   // Urutan: hp att pr / wp mag mr
   const statLine = [statParts.slice(0, 3).join(' '), statParts.slice(3, 6).join(' ')]
     .filter(Boolean)
     .join('\n');
-  const embed = new EmbedBuilder().setColor(0x9B59B6).setTitle(clip('🐾 ' + animal.name, LIMITS.title));
+  const embed = new EmbedBuilder().setColor(0x9B59B6)
+    .setTitle(clip('🐾 ' + animal.name + (shownLevel ? ' · Lv ' + shownLevel : ''), LIMITS.title));
   if (animal.imageUrl) embed.setThumbnail(animal.imageUrl);
   const fields = [];
   if (animal.rank) fields.push({ name: 'Rank', value: clip(rankToken(animal.rank) || animal.rank, LIMITS.field), inline: true });
   if (animal.alias) fields.push({ name: 'Alias', value: clip(animal.alias, LIMITS.field), inline: false });
   if (statLine) fields.push({ name: 'Statistik', value: clip(statLine, LIMITS.field), inline: false });
-  const total = totalStats(animal);
+  const total = totalStats(stats);
   if (total != null) fields.push({ name: 'Total Stat', value: String(total), inline: true });
+  // Saat memakai level, koefisien asli tetap ditampilkan agar angka kartu dex
+  // tidak hilang dan bisa dipakai untuk hitung ulang.
+  if (shownLevel) {
+    const baseLine = Object.keys(STAT_LABELS)
+      .filter(key => animal.stats?.[key] != null)
+      .map(key => STAT_LABELS[key].toLowerCase() + ' ' + animal.stats[key])
+      .join(' · ');
+    if (baseLine) fields.push({ name: 'Stat Dasar', value: clip(baseLine, LIMITS.field), inline: false });
+  }
   if (fields.length) embed.addFields(fields);
   return embed;
 }
@@ -599,7 +646,7 @@ function recommendedWeapon(animal) {
 // berisi emoji statistik, baris data berisi emoji hewan + angka statistiknya.
 // Angka dibungkus code span agar lebar tiap digit sama, dan antar sel diberi
 // spasi em supaya tetap ada jarak. Hasil panjang dipecah ke beberapa pesan.
-function formatCompactTable(animals, emojiMap) {
+function formatCompactTable(animals, emojiMap, { level = null } = {}) {
   const icon = key => applyEmojiMap(STAT_ICONS[key], emojiMap);
   const groups = [
     STAT_COLUMNS.slice(0, 3).map(icon).join(COLUMN_GAP),
@@ -608,14 +655,16 @@ function formatCompactTable(animals, emojiMap) {
   const cell = value => (value != null ? '`' + value + '`' : '–');
   const rows = animals.map(animal => {
     const label = applyEmojiMap(animalEmoji(animal), emojiMap) || '**' + animal.name + '**';
-    const cells = group => group.map(k => cell(animal.stats?.[k])).join(COLUMN_GAP);
+    const stats = displayStats(animal, level);
+    const cells = group => group.map(k => cell(stats?.[k])).join(COLUMN_GAP);
     return label + ' | ' + cells(STAT_COLUMNS.slice(0, 3)) + ' | ' + cells(STAT_COLUMNS.slice(3)) +
       ' | ' + recommendedWeapon(animal);
   });
   const header = TABLE_LABEL_ICON + ' | ' + groups[0] + ' | ' + groups[1] + ' | ' + TABLE_WEAPON_ICON;
+  const title = '📖 Animal Dex (ringkas)' + (level ? ' · Lv ' + level : '');
   if (!rows.length) {
     return [[new EmbedBuilder().setColor(0x9B59B6)
-      .setTitle('📖 Animal Dex (ringkas)')
+      .setTitle(title)
       .setDescription('')
       .setFooter({ text: clip('total dex: ' + store.countAnimals(), LIMITS.footer) })]];
   }
@@ -629,7 +678,7 @@ function formatCompactTable(animals, emojiMap) {
     const label = flat.length > 1 ? ' — ' + index + '/' + flat.length : '';
     return new EmbedBuilder()
       .setColor(0x9B59B6)
-      .setTitle(clip('📖 Animal Dex (ringkas)' + label, LIMITS.title))
+      .setTitle(clip(title + label, LIMITS.title))
       .setDescription(clip(description, LIMITS.description))
       .setFooter({ text: footer });
   }));
@@ -718,6 +767,50 @@ function unionMatches(perQuery) {
   return out;
 }
 
+// Level opsional: `dex snail 75`, `dex snail lvl 75`, `dex snail lv75`,
+// `dex snail level 75`, atau `dex snail -l 75`.
+// Pisahkan level dari query. Angka tunggal hanya dianggap level kalau ada nama
+// hewan di sebelahnya: `dex 1 10` dan `dex * 11 * 2` tetap filter stat.
+function parseLevelArg(input) {
+  const raw = Array.isArray(input) ? input.join(' ') : String(input || '');
+  const tokens = raw.trim().split(/\s+/).filter(Boolean);
+  const isNumber = token => /^\d{1,6}$/.test(token);
+  const isRange = token => /^\d+-\d+$/.test(token);
+
+  const flagIndex = tokens.findIndex(token => /^-{1,2}(?:l|level)$/i.test(token));
+  if (flagIndex >= 0 && isNumber(tokens[flagIndex + 1] || '')) {
+    const rest = tokens.filter((_, i) => i !== flagIndex && i !== flagIndex + 1).join(' ');
+    return { level: normalizeLevel(tokens[flagIndex + 1]), rest };
+  }
+  const wordIndex = tokens.findIndex(token => /^(?:lvl?|level)$/i.test(token));
+  if (wordIndex >= 0) {
+    const inline = /^(?:lvl?|level)\s*[:=]?\s*(\d{1,6})$/i.exec(tokens[wordIndex]);
+    if (inline) {
+      const rest = tokens.filter((_, i) => i !== wordIndex).join(' ');
+      return { level: normalizeLevel(inline[1]), rest };
+    }
+    if (isNumber(tokens[wordIndex + 1] || '')) {
+      const rest = tokens.filter((_, i) => i !== wordIndex && i !== wordIndex + 1).join(' ');
+      return { level: normalizeLevel(tokens[wordIndex + 1]), rest };
+    }
+  }
+  // Bentuk ringkas `lvl75` / `lv75`.
+  const inlineToken = tokens.findIndex(token => /^(?:lvl?|level)\d{1,6}$/i.test(token));
+  if (inlineToken >= 0) {
+    const level = normalizeLevel(tokens[inlineToken].replace(/[^\d]/g, ''));
+    return { level, rest: tokens.filter((_, i) => i !== inlineToken).join(' ') };
+  }
+
+  const numbers = tokens.filter(isNumber);
+  const others = tokens.filter(token => !isNumber(token));
+  const hasWildcard = others.some(token => token.includes('*')) || tokens.some(isRange);
+  if (numbers.length === 1 && others.length && !hasWildcard) {
+    const rest = tokens.filter(token => token !== numbers[0]).join(' ');
+    return { level: normalizeLevel(numbers[0]), rest };
+  }
+  return { level: null, rest: raw };
+}
+
 // Filter stat posisional: `dex 1 10` (hp=1, att=10), `dex * 11 * 2`
 // (att=11, wp=2). `*` = stat bebas.
 function parseStatFilter(input) {
@@ -769,15 +862,19 @@ function formatStatFilterEmbed(filter, results) {
 async function buildDexResponse(input, { prefix } = {}) {
   const rawInput = Array.isArray(input) ? input.join(' ') : String(input || '');
   const { compact, rest } = extractFlags(input);
+  // Level opsional dihitung lebih dulu; sisa token dipakai sebagai nama/filter.
+  const levelArg = parseLevelArg(rest);
+  const level = levelArg.level;
+  const restWithoutLevel = levelArg.rest;
 
   // Filter stat posisional: `dex 1 10`, `dex * 11 * 2`.
-  const statFilter = parseStatFilter(rest);
+  const statFilter = level ? null : parseStatFilter(restWithoutLevel);
   if (statFilter) {
     const results = store.listAnimals().filter(animal => matchesStats(animal, statFilter.stats));
     return { embeds: [formatStatFilterEmbed(statFilter, results)] };
   }
 
-  const queries = toQueries(rest);
+  const queries = toQueries(restWithoutLevel);
 
   // Tanpa nama sama sekali → tampilkan panduan agar user tahu cara pakai.
   if (!queries.length) return { embeds: [formatDexUsage(prefix)] };
@@ -797,12 +894,12 @@ async function buildDexResponse(input, { prefix } = {}) {
 
   if (compact) {
     // Hasil panjang dipecah ke beberapa pesan agar tidak ada hewan yang hilang.
-    const messages = formatCompactTable(results, emojiMap);
+    const messages = formatCompactTable(results, emojiMap, { level });
     return { messages: messages.map(embeds => ({ embeds })), embeds: messages[0] };
   }
 
   if (perQuery.every(r => r.matches.length === 1) && results.length <= MAX_DETAIL_EMBEDS) {
-    return { embeds: results.map(a => formatAnimalEmbed(a, emojiMap)) };
+    return { embeds: results.map(a => formatAnimalEmbed(a, emojiMap, { level })) };
   }
   return { embeds: [formatListEmbed(found, results)] };
 }
@@ -816,6 +913,8 @@ function formatDexUsage(prefix) {
       '• `' + p + ' dex lawliet` — kartu detail satu hewan',
       '• `' + p + ' dex lawliet buaya` — beberapa hewan sekaligus (pisah spasi/koma)',
       '• `' + p + ' dex lawliet -c` — tabel stat ringkas',
+      '• `' + p + ' dex snail 75` — stat dihitung untuk level 75',
+      '• `' + p + ' dex snail lvl 75` — bentuk lain argumen level',
       '• `' + p + ' dex 1 10` — cari stat hp=1, att=10 (urutan hp att pr wp mag mr)',
       '• `' + p + ' dex * 11 * 2` — `*` = stat bebas',
       '• `' + p + ' dex * * 6-15` — rentang stat pr 6–15',
@@ -828,6 +927,7 @@ function formatDexUsage(prefix) {
 module.exports = {
   parseAnimalCard, isAnimalCard, captureMessage, backfillChannel, buildDexResponse,
   formatAnimalEmbed, formatCompactTable, formatListEmbed, formatStatFilterEmbed, extractFlags, toQueries, parseStatFilter,
+  parseLevelArg, statsAtLevel, normalizeLevel,
   normalizeName, parseStats, STAT_LABELS, STAT_ICONS, setClient, mirrorEmojiTokens, collectEmojiTokens,
   applyEmojiMap, allEmojiTokens, animalEmoji, animalEmojiId, isRenderableToken, tokenIsLive, syncAnimalEmoji, ensureAnimalEmoji, ensureAnimalEmojis
 };

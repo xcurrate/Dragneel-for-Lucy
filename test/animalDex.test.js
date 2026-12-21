@@ -294,6 +294,54 @@ describe('dex prefix command', () => {
     assert.strictEqual(compact.embeds[0].data.fields, undefined);
   });
 
+  it('hitung stat untuk level tertentu: dex snail 75', async () => {
+    const { captureMessage, buildDexResponse, parseLevelArg, statsAtLevel } = require('../src/services/animalDex');
+    captureMessage(makeMessage(card()));
+
+    // Semua bentuk argumen level menghasilkan level yang sama.
+    for (const input of ['lawliet 50', 'lawliet lvl 50', 'lawliet lv50', 'lawliet level 50', 'lawliet -l 50', 'lawliet --level 50']) {
+      assert.strictEqual(parseLevelArg(input).level, 50, input);
+      assert.strictEqual(parseLevelArg(input).rest, 'lawliet', input);
+    }
+    // Tanpa nama, angka tetap filter stat (bukan level).
+    assert.strictEqual(parseLevelArg('1 10').level, null);
+    assert.strictEqual(parseLevelArg('* 11 * 2').level, null);
+    assert.strictEqual(parseLevelArg('6-15').level, null);
+    assert.strictEqual(parseLevelArg('lawliet').level, null);
+    // Level di luar batas dijepit ke 1..MAX_LEVEL.
+    assert.strictEqual(parseLevelArg('lawliet 0').level, 1);
+    assert.strictEqual(parseLevelArg('lawliet 99999').level, 1000);
+
+    // lawliet hp2 att0 pr1 wp3 mg14 mr2 pada level 50.
+    assert.deepStrictEqual(statsAtLevel({ hp: 2, attack: 0, protection: 1, wisdom: 3, magic: 14, mr: 2 }, 50),
+      { hp: 700, attack: 100, protection: 125, wisdom: 800, magic: 800, mr: 225 });
+
+    const res = await buildDexResponse('lawliet 50');
+    const data = res.embeds[0].data;
+    assert.strictEqual(data.title, '🐾 lawliet · Lv 50');
+    const statLine = data.fields.find(f => f.name === 'Statistik').value;
+    for (const value of ['700', '100', '125', '800', '225']) assert.ok(statLine.includes('`' + value + '`'), value);
+    assert.strictEqual(data.fields.find(f => f.name === 'Total Stat').value, '2750');
+    // Koefisien asli tetap terlihat.
+    assert.strictEqual(data.fields.find(f => f.name === 'Stat Dasar').value, 'hp 2 · att 0 · pr 1 · wp 3 · mg 14 · mr 2');
+
+    // Tanpa level, kartu tetap memakai koefisien seperti sebelumnya.
+    const plain = await buildDexResponse('lawliet');
+    assert.strictEqual(plain.embeds[0].data.title, '🐾 lawliet');
+    assert.strictEqual(plain.embeds[0].data.fields.find(f => f.name === 'Stat Dasar'), undefined);
+
+    // Tabel ringkas juga memakai stat hasil hitungan.
+    const table = await buildDexResponse('lawliet 50 -c');
+    assert.strictEqual(table.embeds[0].data.title, '📖 Animal Dex (ringkas) · Lv 50');
+    const row = table.embeds[0].data.description.split('\n')[1];
+    assert.match(row, /`700`/);
+    assert.match(row, /`225`/);
+
+    // Filter stat posisional tetap jalan setelah fitur level.
+    const filter = await buildDexResponse('2 0 1');
+    assert.match(filter.embeds[0].data.title, /Daftar 1 hewan yang cocok/);
+  });
+
   it('recommends Cel Rune when protection and mr are at least 4', async () => {
     const { captureMessage, buildDexResponse } = require('../src/services/animalDex');
     captureMessage(makeMessage(card({

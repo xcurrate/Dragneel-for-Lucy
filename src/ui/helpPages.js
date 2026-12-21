@@ -114,6 +114,7 @@ const PAGES = {
         value: [
           `\`${prefix} dex <nama>\` — kartu hewan`,
           `\`${prefix} dex <nama> -c\` — tabel stat ringkas`,
+          `\`${prefix} dex <nama> <level>\` — stat dihitung di level itu`,
         ].join('\n'),
       },
       {
