@@ -377,6 +377,30 @@ describe('dex prefix command', () => {
     assert.strictEqual(withLevel.embeds[0].data.fields.find(f => f.name === 'Total Stat').value, '3800');
   });
 
+  it('menemukan pet berawalan inisial rank lewat nama dasarnya', async () => {
+    const { buildDexResponse } = require('../src/services/animalDex');
+    const dexStore = require('../src/utils/animalDexStorage');
+    const base = {
+      nickname: null, quantity: null, alias: null, points: null, sell: null, sacrifice: null,
+      role: null, weapons: null, rarity: null, imageUrl: null, emojiName: null, statTokens: {},
+    };
+    const stats = { hp: 2, attack: 13, protection: 3, wisdom: 1, magic: 1, mr: 2 };
+    dexStore.upsertAnimal({ ...base, nameKey: 'hsnake', name: 'hsnake', rank: 'hidden', stats });
+    dexStore.upsertAnimal({ ...base, nameKey: 'gspider', name: 'gspider', rank: 'gem', stats });
+    dexStore.upsertAnimal({ ...base, nameKey: 'fiona', name: 'fiona', rank: 'cpatreon', stats });
+
+    // Awalan rank dilepas saat mencocokkan, nama penuh tetap bisa dipakai.
+    assert.deepStrictEqual(dexStore.searchAnimals('snake').map(a => a.nameKey), ['hsnake']);
+    assert.deepStrictEqual(dexStore.searchAnimals('hsnake').map(a => a.nameKey), ['hsnake']);
+    assert.deepStrictEqual(dexStore.searchAnimals('spider').map(a => a.nameKey), ['gspider']);
+    // Rank lain tidak melepas huruf pertama: fiona bukan `iona`.
+    assert.deepStrictEqual(dexStore.searchAnimals('iona'), []);
+    assert.deepStrictEqual(dexStore.searchAnimals('fiona').map(a => a.nameKey), ['fiona']);
+
+    const res = await buildDexResponse('snake 75');
+    assert.strictEqual(res.embeds[0].data.title, '🐾 hsnake · Lv 75');
+  });
+
   it('recommends Cel Rune when protection and mr are at least 4', async () => {
     const { captureMessage, buildDexResponse } = require('../src/services/animalDex');
     captureMessage(makeMessage(card({

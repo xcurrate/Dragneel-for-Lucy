@@ -222,6 +222,20 @@ function listAnimals() {
   return getDb().prepare('SELECT * FROM dex_animals ORDER BY name COLLATE NOCASE').all().map(rowToAnimal);
 }
 
+// Rank tertentu menempelkan inisialnya di depan nama pet: gspider (Gem),
+// hsnake (Hidden), bdino (Botrank), feagle (Fabled), lfox (Legend); Distorted
+// memakai awalan `g` seperti Gem. Awalan hanya dilepas kalau rank-nya memang
+// rank berawalan, supaya `fiona` (cpatreon) tidak ikut jadi `iona`.
+const RANK_PREFIX = { gem: 'g', distorted: 'g', hidden: 'h', bot: 'b', fabled: 'f', legendary: 'l' };
+const MIN_BASE_LENGTH = 3;
+
+function baseNameOf(animal) {
+  const prefix = RANK_PREFIX[String(animal?.rank || '').trim().toLowerCase()];
+  const key = String(animal?.nameKey || '');
+  if (!prefix || !key.startsWith(prefix) || key.length < prefix.length + MIN_BASE_LENGTH) return null;
+  return key.slice(prefix.length);
+}
+
 // Pencarian sederhana: cocokkan nama, alias, nickname, atau rank secara persis
 // (case-insensitive). Pencocokan substring sengaja dihindari agar query seperti
 // `cat` tidak ikut menemukan `caterpie` atau nama lain yang hanya memuatnya.
@@ -243,7 +257,8 @@ function searchAnimals(query, { namesOnly = false } = {}) {
     // bisa berbentuk dua kata. Cocokkan juga per kata agar `dex snail` tetap
     // menemukannya tanpa mengubah kunci yang sudah dipakai tim tersimpan.
     const words = String(a.nameKey || '').split(' ');
-    const named = a.nameKey === q || words.includes(q) || [a.name, a.emojiName].some(exact);
+    const named = a.nameKey === q || words.includes(q) || baseNameOf(a) === q
+      || [a.name, a.emojiName].some(exact);
     if (named) return true;
     if (namesOnly) return false;
     if (String(a.rank || '').toLowerCase() === 'hidden') return false;
