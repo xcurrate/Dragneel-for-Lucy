@@ -249,7 +249,22 @@ function fitRows(header, rows, max) {
 }
 
 function stripEmoji(text) {
-  return String(text || '').replace(EMOJI_TOKEN, '').replace(/\s+/g, ' ').trim();
+  return String(text || '')
+    .replace(EMOJI_TOKEN, '')
+    // Lucy menulis emoji judul sebagai teks shortcode (`## :snail: snail`),
+    // bukan token `<:snail:id>`, sehingga tanpa ini namanya ikut kotor.
+    .replace(/:[a-z0-9_+-]{2,}:/gi, '')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
+
+// Nama untuk ditampilkan. Baris lama di database sempat menyimpan shortcode di
+// dalam nama (`:snail: snail`); kuncinya tidak diubah agar tim tersimpan tetap
+// cocok, jadi pembersihan dilakukan saat render.
+function displayName(animal) {
+  const raw = String(animal?.name || '');
+  const clean = stripEmoji(raw);
+  return clean || raw;
 }
 function emojiNames(text) {
   const names = [];
@@ -484,7 +499,7 @@ function formatAnimalEmbed(animal, emojiMap, { level = null } = {}) {
     .filter(Boolean)
     .join('\n');
   const embed = new EmbedBuilder().setColor(0x9B59B6)
-    .setTitle(clip('🐾 ' + animal.name + (shownLevel ? ' · Lv ' + shownLevel : ''), LIMITS.title));
+    .setTitle(clip('🐾 ' + displayName(animal) + (shownLevel ? ' · Lv ' + shownLevel : ''), LIMITS.title));
   if (animal.imageUrl) embed.setThumbnail(animal.imageUrl);
   const fields = [];
   if (animal.rank) fields.push({ name: 'Rank', value: clip(rankToken(animal.rank) || animal.rank, LIMITS.field), inline: true });
@@ -510,7 +525,7 @@ function formatAnimalEmbed(animal, emojiMap, { level = null } = {}) {
 function formatListEmbed(query, animals) {
   const rows = animals.slice(0, 20).map((a, i) => {
     const token = rankToken(a.rank);
-    return (i + 1) + '. **' + a.name + '**' + (token ? ' ' + token : (a.rank ? ' — ' + a.rank : ''));
+    return (i + 1) + '. **' + displayName(a) + '**' + (token ? ' ' + token : (a.rank ? ' — ' + a.rank : ''));
   });
   const desc = rows.length ? fitRows('', rows, LIMITS.description) : '';
   return new EmbedBuilder().setColor(0x9B59B6)
@@ -540,7 +555,7 @@ function animalEmojiId(animal) {
 function animalEmoji(animal) {
   const found = animalEmojiId(animal);
   if (!found) return null;
-  const name = emojiName(animal.emojiName || animal.name);
+  const name = emojiName(animal.emojiName || displayName(animal));
   return '<' + (found.animated ? 'a' : '') + ':' + name + ':' + found.id + '>';
 }
 
@@ -654,7 +669,7 @@ function formatCompactTable(animals, emojiMap, { level = null } = {}) {
   ];
   const cell = value => (value != null ? '`' + value + '`' : '–');
   const rows = animals.map(animal => {
-    const label = applyEmojiMap(animalEmoji(animal), emojiMap) || '**' + animal.name + '**';
+    const label = applyEmojiMap(animalEmoji(animal), emojiMap) || '**' + displayName(animal) + '**';
     const stats = displayStats(animal, level);
     const cells = group => group.map(k => cell(stats?.[k])).join(COLUMN_GAP);
     return label + ' | ' + cells(STAT_COLUMNS.slice(0, 3)) + ' | ' + cells(STAT_COLUMNS.slice(3)) +

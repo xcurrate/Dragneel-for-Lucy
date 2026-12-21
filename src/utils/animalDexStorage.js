@@ -239,7 +239,11 @@ function searchAnimals(query, { namesOnly = false } = {}) {
   const exactAlias = field => typeof field === 'string'
     && field.split(/\s*,\s*/).some(value => value.trim().toLowerCase() === q);
   return all.filter(a => {
-    const named = a.nameKey === q || [a.name, a.emojiName].some(exact);
+    // Nama lama sempat menyimpan shortcode emoji (`:snail: snail`), jadi kunci
+    // bisa berbentuk dua kata. Cocokkan juga per kata agar `dex snail` tetap
+    // menemukannya tanpa mengubah kunci yang sudah dipakai tim tersimpan.
+    const words = String(a.nameKey || '').split(' ');
+    const named = a.nameKey === q || words.includes(q) || [a.name, a.emojiName].some(exact);
     if (named) return true;
     if (namesOnly) return false;
     if (String(a.rank || '').toLowerCase() === 'hidden') return false;

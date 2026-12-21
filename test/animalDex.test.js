@@ -92,6 +92,16 @@ describe('animal dex parser', () => {
     assert.strictEqual(normalizeName('Lawliet'), 'lawliet');
     assert.strictEqual(normalizeName('  Law L I E T '), 'law l i e t');
   });
+
+  it('membuang shortcode emoji dari judul kartu', () => {
+    const { parseAnimalCard } = require('../src/services/animalDex');
+    // Lucy menulis emoji judul sebagai teks `:snail:`, bukan token `<:snail:id>`.
+    const raw = card({ name: 'snail' });
+    raw.components[0].components[0].components[0].content = '## :snail: snail\n*The slowest animal*';
+    const a = parseAnimalCard(raw);
+    assert.strictEqual(a.name, 'snail');
+    assert.strictEqual(a.nameKey, 'snail');
+  });
 });
 
 describe('animal dex storage', () => {
@@ -340,6 +350,31 @@ describe('dex prefix command', () => {
     // Filter stat posisional tetap jalan setelah fitur level.
     const filter = await buildDexResponse('2 0 1');
     assert.match(filter.embeds[0].data.title, /Daftar 1 hewan yang cocok/);
+  });
+
+  it('tetap menemukan hewan lama yang namanya menyimpan shortcode emoji', async () => {
+    const { buildDexResponse } = require('../src/services/animalDex');
+    const dexStore = require('../src/utils/animalDexStorage');
+    const base = {
+      nickname: null, rank: 'common', quantity: null, alias: 'slug', points: null, sell: null,
+      sacrifice: null, role: null, weapons: null, rarity: null, imageUrl: null, emojiName: null, statTokens: {},
+    };
+    // Baris lama: kunci dua kata karena `:snail:` ikut terbaca sebagai nama.
+    dexStore.upsertAnimal({
+      ...base, nameKey: 'snail snail', name: ':snail: snail',
+      stats: { hp: 8, attack: 1, protection: 2, wisdom: 3, magic: 5, mr: 1 },
+    });
+
+    assert.strictEqual(dexStore.searchAnimals('snail').length, 1);
+    assert.strictEqual(dexStore.searchAnimals('snail')[0].nameKey, 'snail snail');
+
+    const res = await buildDexResponse('snail');
+    assert.strictEqual(res.embeds[0].data.title, '🐾 snail');
+    assert.doesNotMatch(res.embeds[0].data.title, /:snail:/);
+
+    const withLevel = await buildDexResponse('snail 75');
+    assert.strictEqual(withLevel.embeds[0].data.title, '🐾 snail · Lv 75');
+    assert.strictEqual(withLevel.embeds[0].data.fields.find(f => f.name === 'Total Stat').value, '3800');
   });
 
   it('recommends Cel Rune when protection and mr are at least 4', async () => {
