@@ -42,11 +42,6 @@ function statsAtLevel(stats, level) {
   return { hp: base.hp, attack: base.att, protection: base.pr, wisdom: base.wp, magic: base.mag, mr: base.mr };
 }
 
-// Stat yang ditampilkan: hasil hitungan level kalau user menyebut level.
-function displayStats(animal, level) {
-  if (!level) return animal?.stats || null;
-  return statsAtLevel(animal?.stats, level) || animal?.stats || null;
-}
 
 // PR dan MR adalah pengurangan damage, jadi ditampilkan sebagai persen memakai
 // konversi yang sama dengan panel battle (resToPercent), bukan angka mentah.
@@ -677,29 +672,23 @@ function recommendedWeapon(animal) {
 // berisi emoji statistik, baris data berisi emoji hewan + angka statistiknya.
 // Angka dibungkus code span agar lebar tiap digit sama, dan antar sel diberi
 // spasi em supaya tetap ada jarak. Hasil panjang dipecah ke beberapa pesan.
-function formatCompactTable(animals, emojiMap, { level = null } = {}) {
+function formatCompactTable(animals, emojiMap) {
   const icon = key => applyEmojiMap(STAT_ICONS[key], emojiMap);
   const groups = [
     STAT_COLUMNS.slice(0, 3).map(icon).join(COLUMN_GAP),
     STAT_COLUMNS.slice(3).map(icon).join(COLUMN_GAP)
   ];
-  const cell = (key, value) => {
-    if (value == null) return '–';
-    const shown = level && RES_KEYS.has(key) ? formatResistance(value) : String(value);
-    return '`' + shown + '`';
-  };
+  const cell = value => (value != null ? '`' + value + '`' : '–');
   const rows = animals.map(animal => {
     const label = applyEmojiMap(animalEmoji(animal), emojiMap) || '**' + displayName(animal) + '**';
-    const stats = displayStats(animal, level);
-    const cells = group => group.map(k => cell(k, stats?.[k])).join(COLUMN_GAP);
+    const cells = group => group.map(k => cell(animal.stats?.[k])).join(COLUMN_GAP);
     return label + ' | ' + cells(STAT_COLUMNS.slice(0, 3)) + ' | ' + cells(STAT_COLUMNS.slice(3)) +
       ' | ' + recommendedWeapon(animal);
   });
   const header = TABLE_LABEL_ICON + ' | ' + groups[0] + ' | ' + groups[1] + ' | ' + TABLE_WEAPON_ICON;
-  const title = '📖 Animal Dex (ringkas)' + (level ? ' · Lv ' + level : '');
   if (!rows.length) {
     return [[new EmbedBuilder().setColor(0x9B59B6)
-      .setTitle(title)
+      .setTitle('📖 Animal Dex (ringkas)')
       .setDescription('')
       .setFooter({ text: clip('total dex: ' + store.countAnimals(), LIMITS.footer) })]];
   }
@@ -713,7 +702,7 @@ function formatCompactTable(animals, emojiMap, { level = null } = {}) {
     const label = flat.length > 1 ? ' — ' + index + '/' + flat.length : '';
     return new EmbedBuilder()
       .setColor(0x9B59B6)
-      .setTitle(clip(title + label, LIMITS.title))
+      .setTitle(clip('📖 Animal Dex (ringkas)' + label, LIMITS.title))
       .setDescription(clip(description, LIMITS.description))
       .setFooter({ text: footer });
   }));
@@ -928,8 +917,10 @@ async function buildDexResponse(input, { prefix } = {}) {
   const emojiMap = await mirrorEmojiTokens(collectEmojiTokens(results));
 
   if (compact) {
-    // Hasil panjang dipecah ke beberapa pesan agar tidak ada hewan yang hilang.
-    const messages = formatCompactTable(results, emojiMap, { level });
+    // Tabel ringkas sengaja tidak memakai level: isinya daftar koefisien kartu
+    // untuk dibandingkan cepat. Angka level tetap dibuang dari query agar tidak
+    // dianggap nama hewan.
+    const messages = formatCompactTable(results, emojiMap);
     return { messages: messages.map(embeds => ({ embeds })), embeds: messages[0] };
   }
 
@@ -948,7 +939,7 @@ function formatDexUsage(prefix) {
       '• `' + p + ' dex lawliet` — kartu detail satu hewan',
       '• `' + p + ' dex lawliet buaya` — beberapa hewan sekaligus (pisah spasi/koma)',
       '• `' + p + ' dex lawliet -c` — tabel stat ringkas',
-      '• `' + p + ' dex snail 75` — stat dihitung untuk level 75',
+      '• `' + p + ' dex snail 75` — stat dihitung untuk level 75 (kartu detail)',
       '• `' + p + ' dex snail lvl 75` — bentuk lain argumen level',
       '• `' + p + ' dex 1 10` — cari stat hp=1, att=10 (urutan hp att pr wp mag mr)',
       '• `' + p + ' dex * 11 * 2` — `*` = stat bebas',

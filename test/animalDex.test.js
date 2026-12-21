@@ -347,13 +347,15 @@ describe('dex prefix command', () => {
     assert.strictEqual(plain.embeds[0].data.title, '🐾 lawliet');
     assert.strictEqual(plain.embeds[0].data.fields.find(f => f.name === 'Stat Dasar'), undefined);
 
-    // Tabel ringkas juga memakai stat hasil hitungan.
+    // Tabel ringkas sengaja mengabaikan level: tetap koefisien kartu, dan
+    // angka level tidak dianggap nama hewan.
     const table = await buildDexResponse('lawliet 50 -c');
-    assert.strictEqual(table.embeds[0].data.title, '📖 Animal Dex (ringkas) · Lv 50');
+    const plainTable = await buildDexResponse('lawliet -c');
+    assert.strictEqual(table.embeds[0].data.title, '📖 Animal Dex (ringkas)');
+    assert.strictEqual(table.embeds[0].data.description, plainTable.embeds[0].data.description);
     const row = table.embeds[0].data.description.split('\n')[1];
-    assert.match(row, /`700`/);
-    assert.match(row, /`44%`/);
-    assert.match(row, /`55%`/);
+    assert.match(row, /`14`/);
+    assert.doesNotMatch(row, /%|700/);
 
     // Filter stat posisional tetap jalan setelah fitur level.
     const filter = await buildDexResponse('2 0 1');
