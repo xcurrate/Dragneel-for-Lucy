@@ -3,6 +3,7 @@ const store = require('../utils/animalDexStorage');
 const { DEFAULT_PREFIX } = require('../utils/storage');
 const { rankToken } = require('../utils/rankTokens');
 const battleData = require('../data/battleData');
+const { resToPercent } = require('./battleEngine');
 
 // Pemetaan emoji statistik/role/weapon berdasarkan nama shortcode Discord,
 // bukan ID, supaya tahan terhadap perubahan aset Lucy.
@@ -45,6 +46,28 @@ function statsAtLevel(stats, level) {
 function displayStats(animal, level) {
   if (!level) return animal?.stats || null;
   return statsAtLevel(animal?.stats, level) || animal?.stats || null;
+}
+
+// PR dan MR adalah pengurangan damage, jadi ditampilkan sebagai persen memakai
+// konversi yang sama dengan panel battle (resToPercent), bukan angka mentah.
+const RES_KEYS = new Set(['protection', 'mr']);
+
+function formatResistance(value) {
+  const percent = Math.round(resToPercent([Number(value), 0]) * 100);
+  return percent + '%';
+}
+
+// Satu blok statistik dua baris: hp att pr / wp mag mr, memakai emoji asli
+// kartu. `percentRes` mengubah pr/mr menjadi persen untuk stat hasil level.
+function formatStatLine(animal, stats, emojiMap, { percentRes = false } = {}) {
+  const parts = Object.keys(STAT_LABELS)
+    .filter(key => stats?.[key] != null)
+    .map(key => {
+      const icon = applyEmojiMap(animal.statTokens?.[key] || STAT_ICONS[key], emojiMap);
+      const value = percentRes && RES_KEYS.has(key) ? formatResistance(stats[key]) : String(stats[key]);
+      return icon + ' `' + value + '`';
+    });
+  return [parts.slice(0, 3).join(' '), parts.slice(3, 6).join(' ')].filter(Boolean).join('\n');
 }
 
 // Jumlahkan seluruh statistik (hp..mr) yang tersedia; null bila tak ada.
@@ -491,29 +514,22 @@ function formatAnimalEmbed(animal, emojiMap, { level = null } = {}) {
   const computed = level ? statsAtLevel(animal.stats, level) : null;
   const shownLevel = computed ? level : null;
   const stats = computed || animal.stats || null;
-  const statParts = Object.keys(STAT_LABELS)
-    .filter(key => stats?.[key] != null)
-    .map(key => applyEmojiMap(animal.statTokens?.[key] || STAT_ICONS[key], emojiMap) + ' `' + stats[key] + '`');
-  // Urutan: hp att pr / wp mag mr
-  const statLine = [statParts.slice(0, 3).join(' '), statParts.slice(3, 6).join(' ')]
-    .filter(Boolean)
-    .join('\n');
   const embed = new EmbedBuilder().setColor(0x9B59B6)
     .setTitle(clip('🐾 ' + displayName(animal) + (shownLevel ? ' · Lv ' + shownLevel : ''), LIMITS.title));
   if (animal.imageUrl) embed.setThumbnail(animal.imageUrl);
   const fields = [];
   if (animal.rank) fields.push({ name: 'Rank', value: clip(rankToken(animal.rank) || animal.rank, LIMITS.field), inline: true });
   if (animal.alias) fields.push({ name: 'Alias', value: clip(animal.alias, LIMITS.field), inline: false });
+  const statLine = formatStatLine(animal, stats, emojiMap, { percentRes: Boolean(shownLevel) });
   if (statLine) fields.push({ name: 'Statistik', value: clip(statLine, LIMITS.field), inline: false });
-  const total = totalStats(stats);
+  // Total Stat selalu jumlah koefisien kartu (mis. hsnake = 22), bukan hasil
+  // hitungan level, supaya angkanya bisa dibandingkan antar hewan.
+  const total = totalStats(animal.stats);
   if (total != null) fields.push({ name: 'Total Stat', value: String(total), inline: true });
   // Saat memakai level, koefisien asli tetap ditampilkan agar angka kartu dex
   // tidak hilang dan bisa dipakai untuk hitung ulang.
   if (shownLevel) {
-    const baseLine = Object.keys(STAT_LABELS)
-      .filter(key => animal.stats?.[key] != null)
-      .map(key => STAT_LABELS[key].toLowerCase() + ' ' + animal.stats[key])
-      .join(' · ');
+    const baseLine = formatStatLine(animal, animal.stats, emojiMap);
     if (baseLine) fields.push({ name: 'Stat Dasar', value: clip(baseLine, LIMITS.field), inline: false });
   }
   if (fields.length) embed.addFields(fields);
@@ -667,11 +683,15 @@ function formatCompactTable(animals, emojiMap, { level = null } = {}) {
     STAT_COLUMNS.slice(0, 3).map(icon).join(COLUMN_GAP),
     STAT_COLUMNS.slice(3).map(icon).join(COLUMN_GAP)
   ];
-  const cell = value => (value != null ? '`' + value + '`' : '–');
+  const cell = (key, value) => {
+    if (value == null) return '–';
+    const shown = level && RES_KEYS.has(key) ? formatResistance(value) : String(value);
+    return '`' + shown + '`';
+  };
   const rows = animals.map(animal => {
     const label = applyEmojiMap(animalEmoji(animal), emojiMap) || '**' + displayName(animal) + '**';
     const stats = displayStats(animal, level);
-    const cells = group => group.map(k => cell(stats?.[k])).join(COLUMN_GAP);
+    const cells = group => group.map(k => cell(k, stats?.[k])).join(COLUMN_GAP);
     return label + ' | ' + cells(STAT_COLUMNS.slice(0, 3)) + ' | ' + cells(STAT_COLUMNS.slice(3)) +
       ' | ' + recommendedWeapon(animal);
   });

@@ -330,10 +330,17 @@ describe('dex prefix command', () => {
     const data = res.embeds[0].data;
     assert.strictEqual(data.title, '🐾 lawliet · Lv 50');
     const statLine = data.fields.find(f => f.name === 'Statistik').value;
-    for (const value of ['700', '100', '125', '800', '225']) assert.ok(statLine.includes('`' + value + '`'), value);
-    assert.strictEqual(data.fields.find(f => f.name === 'Total Stat').value, '2750');
-    // Koefisien asli tetap terlihat.
-    assert.strictEqual(data.fields.find(f => f.name === 'Stat Dasar').value, 'hp 2 · att 0 · pr 1 · wp 3 · mg 14 · mr 2');
+    for (const value of ['700', '100', '800']) assert.ok(statLine.includes('`' + value + '`'), value);
+    // PR/MR tampil sebagai persen damage reduction (125 -> 44%, 225 -> 55%).
+    assert.ok(statLine.includes('`44%`'), statLine);
+    assert.ok(statLine.includes('`55%`'), statLine);
+    // Total Stat = jumlah koefisien kartu, bukan hasil level (2+0+1+3+14+2).
+    assert.strictEqual(data.fields.find(f => f.name === 'Total Stat').value, '22');
+    // Koefisien asli tetap terlihat, dengan emoji stat dan format dua baris.
+    const baseLine = data.fields.find(f => f.name === 'Stat Dasar').value;
+    assert.strictEqual(baseLine,
+      '<:hp:1541928276165922906> `2` <:att:1541928417069375498> `0` <:pr:1541928475454079077> `1`\n' +
+      '<:wp:1523723591194120354> `3` <:mg:1523723618016563210> `14` <:mr:1523723644243804281> `2`');
 
     // Tanpa level, kartu tetap memakai koefisien seperti sebelumnya.
     const plain = await buildDexResponse('lawliet');
@@ -345,7 +352,8 @@ describe('dex prefix command', () => {
     assert.strictEqual(table.embeds[0].data.title, '📖 Animal Dex (ringkas) · Lv 50');
     const row = table.embeds[0].data.description.split('\n')[1];
     assert.match(row, /`700`/);
-    assert.match(row, /`225`/);
+    assert.match(row, /`44%`/);
+    assert.match(row, /`55%`/);
 
     // Filter stat posisional tetap jalan setelah fitur level.
     const filter = await buildDexResponse('2 0 1');
@@ -374,7 +382,8 @@ describe('dex prefix command', () => {
 
     const withLevel = await buildDexResponse('snail 75');
     assert.strictEqual(withLevel.embeds[0].data.title, '🐾 snail · Lv 75');
-    assert.strictEqual(withLevel.embeds[0].data.fields.find(f => f.name === 'Total Stat').value, '3800');
+    // Total Stat tetap jumlah koefisien (8+1+2+3+5+1), bukan hasil level.
+    assert.strictEqual(withLevel.embeds[0].data.fields.find(f => f.name === 'Total Stat').value, '20');
   });
 
   it('menemukan pet berawalan inisial rank lewat nama dasarnya', async () => {
