@@ -1,6 +1,7 @@
 const fs = require('node:fs');
 const path = require('node:path');
 const { DatabaseSync } = require('node:sqlite');
+const { CUSTOM_PETS } = require('../data/customPets');
 
 let db = null;
 let dbPath = null;
@@ -284,7 +285,25 @@ function setEmojiToken(sourceId, appToken) {
     .run(String(sourceId), appToken, Date.now());
 }
 
+// Semai hewan buatan sendiri (mis. dragneelmog). Hanya menambah yang belum ada,
+// jadi kartu asli yang sudah tertangkap tidak pernah tertimpa.
+function seedCustomPets(pets = CUSTOM_PETS) {
+  const added = [];
+  for (const pet of pets || []) {
+    if (!pet?.nameKey || getAnimal(pet.nameKey)) continue;
+    // node:sqlite menolak `undefined`, jadi field opsional diisi null dulu.
+    upsertAnimal({
+      nickname: null, quantity: null, points: null, sell: null, sacrifice: null,
+      role: null, weapons: null, rarity: null, capturedTotal: null,
+      imageUrl: null, emojiName: null, statTokens: null,
+      ...pet,
+    });
+    added.push(pet.nameKey);
+  }
+  return added;
+}
+
 module.exports = {
   getDb, upsertAnimal, getAnimal, resolveAnimal, listAnimals, searchAnimals, countAnimals,
-  getEmojiToken, setEmojiToken
+  getEmojiToken, setEmojiToken, seedCustomPets
 };

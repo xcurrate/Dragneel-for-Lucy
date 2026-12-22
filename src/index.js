@@ -11,6 +11,7 @@ const teamPanel = require('./ui/teamPanel');
 const battlePanel = require('./ui/battlePanel');
 const { BossTracker } = require('./services/bossTracker');
 const { getGuildSettings, DEFAULT_PREFIX } = require('./utils/storage');
+const animalDexStore = require('./utils/animalDexStorage');
 const logBuffer = require('./utils/logBuffer');
 const { startDashboard } = require('./dashboard/server');
 const lucyCounter = require('./services/lucyCounter');
@@ -61,6 +62,10 @@ animalDex.setClient(client);
 // Metrik `/botinfo`: listener shard + histogram event loop dipasang sekali di
 // sini supaya status tetap terukur walau perintahnya belum pernah dipakai.
 botStatus.attach(client);
+// Hewan dex buatan sendiri (mis. dragneelmog) dipastikan ada setiap start;
+// entri yang sudah ada tidak diubah.
+try { animalDexStore.seedCustomPets(); }
+catch (e) { console.error('[AnimalDex] seed custom pet:', e.message); }
 
 // Prefix berbeda per server; label bantuan pada tombol/panel harus memakai
 // prefix server tempat interaksi terjadi, bukan `d` bawaan.

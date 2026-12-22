@@ -1092,3 +1092,36 @@ describe('animal dex — resolveAnimal alias', () => {
     assert.strictEqual(store.resolveAnimal('rusa').name, 'Deer');
   });
 });
+
+describe('custom pet dragneelmog', () => {
+  it('tersemai dengan stat 99 semua dan bisa dicari lewat alias', async () => {
+    const { buildDexResponse } = require('../src/services/animalDex');
+    const store = require('../src/utils/animalDexStorage');
+
+    assert.deepStrictEqual(store.seedCustomPets(), ['dragneelmog']);
+    // Idempoten: start berikutnya tidak menulis ulang.
+    assert.deepStrictEqual(store.seedCustomPets(), []);
+
+    const pet = store.getAnimal('dragneelmog');
+    assert.strictEqual(pet.alias, 'dragneel');
+    assert.deepStrictEqual(pet.stats, { hp: 99, attack: 99, protection: 99, wisdom: 99, magic: 99, mr: 99 });
+
+    const byName = await buildDexResponse('dragneelmog');
+    assert.strictEqual(byName.embeds[0].data.title, '🐾 dragneelmog');
+    assert.strictEqual(byName.embeds[0].data.fields.find(f => f.name === 'Total Stat').value, '594');
+
+    const byAlias = await buildDexResponse('dragneel');
+    assert.strictEqual(byAlias.embeds[0].data.title, '🐾 dragneelmog');
+  });
+
+  it('tidak menimpa entri yang sudah ada', () => {
+    const store = require('../src/utils/animalDexStorage');
+    const manual = [{
+      nameKey: 'dragneelmog', name: 'dragneelmog', alias: 'dragneel', rank: 'custom',
+      stats: { hp: 1, attack: 1, protection: 1, wisdom: 1, magic: 1, mr: 1 },
+    }];
+    assert.deepStrictEqual(store.seedCustomPets(manual), ['dragneelmog']);
+    assert.deepStrictEqual(store.seedCustomPets(), []);
+    assert.strictEqual(store.getAnimal('dragneelmog').stats.hp, 1, 'entri lama tidak boleh ditimpa');
+  });
+});
