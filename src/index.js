@@ -40,6 +40,8 @@ const autoDelete = require('./services/autoDelete');
 const crateReact = require('./services/crateReact');
 const petTracker = require('./services/petTracker');
 const petTrack = require('./commands/petTrack');
+const botinfo = require('./commands/botinfo');
+const botStatus = require('./services/botStatus');
 const rpc = require('./services/rpc');
 const serverMonitoring = require('./services/serverMonitoring');
 const { appEmoji } = require('./services/appEmoji');
@@ -56,6 +58,9 @@ const client = new Client({
 });
 const tracker = new BossTracker(client);
 animalDex.setClient(client);
+// Metrik `/botinfo`: listener shard + histogram event loop dipasang sekali di
+// sini supaya status tetap terukur walau perintahnya belum pernah dipakai.
+botStatus.attach(client);
 
 // Prefix berbeda per server; label bantuan pada tombol/panel harus memakai
 // prefix server tempat interaksi terjadi, bukan `d` bawaan.
@@ -255,6 +260,10 @@ client.on(Events.MessageDelete, async message => {
 });
 client.on(Events.InteractionCreate, async i => {
   try {
+    // Hitungan command hanya di memori (tanpa tulis DB) untuk statistik `/botinfo`.
+    if (i.isChatInputCommand()) botStatus.recordCommand(i.commandName);
+    if (i.isChatInputCommand() && i.commandName === 'botinfo') { await botinfo.execute(i); return; }
+    if (i.isButton() && botStatus.isButton(i.customId)) { await botStatus.handleButton(i); return; }
     if (i.isChatInputCommand() && i.commandName === 'chess') { await chess.execute(i); return; }
     if (i.isButton() && chess.isChessButton(i.customId)) { await chess.handleButton(i); return; }
     if (i.isStringSelectMenu() && chess.isChessSelect(i.customId)) { await chess.handleSelect(i); return; }

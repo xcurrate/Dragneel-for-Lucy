@@ -163,6 +163,7 @@ const PAGES = {
         name: appEmoji.label('ui_wrench', 'Perintah', '🛠️'),
         value: [
           `\`${prefix} ping\` — cek latency bot`,
+          '`/botinfo` — status lengkap bot (koneksi, statistik, performa, layanan)',
           `\`${prefix} count\` — counter Lucy`,
           `\`${prefix} hbcalc\` — kalkulator HuntBot (MAX ALL/target)`,
           `\`${prefix} bjhint\` — hint blackjack Lucy (khusus developer)`,
