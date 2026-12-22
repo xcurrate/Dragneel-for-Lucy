@@ -25,6 +25,7 @@ const { handleDumpCommand } = require('./messageDump');
 const { handlePetCommand } = require('./petChart');
 const { handleAutoDeleteCommand } = require('./autoDelete');
 const { handlePetTrackCommand } = require('./petTrack');
+const botinfoCommand = require('./botinfo');
 const reminderStore = require('../utils/reminderStorage');
 const lucyActionStorage = require('../utils/lucyActionStorage');
 const reminderCategories = require('../utils/reminderCategories');
@@ -224,6 +225,11 @@ async function handlePrefixCommand(message, tracker, deps = {}) {
 
   if (parsePingInput(message.content, prefix)) {
     return _sendText(message, pingContent(tracker, message));
+  }
+
+  // `<prefix> botinfo` (alias `bi`) — panel status bot, sama dengan `/botinfo`.
+  if (botinfoCommand.parsePrefixInput(message.content, prefix)) {
+    return botinfoCommand.handlePrefix(message, { send: payload => _send(message, payload) });
   }
 
   const dex = parseDexInput(message.content, prefix);

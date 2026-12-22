@@ -273,6 +273,54 @@ test('refresh yang gagal menjawab dengan pesan ephemeral', async () => {
   assert.strictEqual(followUp.payload.flags, 64);
 });
 
+test('padanan prefix menerima botinfo dan aliasnya', () => {
+  for (const content of ['d botinfo', 'd bi', 'd botstatus', 'd BOTINFO']) {
+    assert.ok(botinfo.parsePrefixInput(content, 'd'), `${content} harus dikenali`);
+  }
+  for (const content of ['d ping', 'd dex snail', 'x botinfo', 'd', 'botinfo']) {
+    assert.strictEqual(botinfo.parsePrefixInput(content, 'd'), null, `${content} tidak boleh cocok`);
+  }
+  // Prefix server dipakai apa adanya.
+  assert.ok(botinfo.parsePrefixInput('!bi', '!'));
+});
+
+test('handlePrefix mengirim panel yang sama dengan tombol refresh', async () => {
+  const sent = [];
+  const message = { client: fakeClient(), reply: async () => { throw new Error('tidak boleh dipakai'); } };
+  await botinfo.handlePrefix(message, { send: payload => { sent.push(payload); } });
+  assert.strictEqual(sent.length, 1);
+  assert.match(sent[0].embeds[0].data.title, /DRAGNEEL • BOT STATUS/);
+  assert.strictEqual(sent[0].components[0].components[0].data.custom_id, 'botinfo:refresh');
+});
+
+test('handlePrefix tetap membalas saat pengumpulan metrik gagal', async () => {
+  const sent = [];
+  const message = {
+    client: { get user() { throw new Error('client rusak'); } },
+    reply: async () => {},
+  };
+  await botinfo.handlePrefix(message, { send: payload => { sent.push(payload); } });
+  assert.strictEqual(sent.length, 1);
+  assert.match(sent[0].content, /Gagal mengambil status bot/);
+});
+
+test('dispatcher prefix merutekan botinfo', async () => {
+  const { handlePrefixCommand } = require('../src/commands/prefix');
+  const sent = [];
+  const message = {
+    guildId: 'guild-test-botinfo',
+    guild: { ownerId: 'owner-1' },
+    author: { id: 'user-1', bot: false },
+    member: { permissions: { has: () => false } },
+    content: 'd bi',
+    client: fakeClient(),
+    reply: async payload => { sent.push(payload); return payload; },
+  };
+  await handlePrefixCommand(message, {}, { send: (m, payload) => { sent.push(payload); } });
+  assert.strictEqual(sent.length, 1);
+  assert.match(sent[0].embeds[0].data.title, /DRAGNEEL • BOT STATUS/);
+});
+
 test('command /botinfo terdaftar bersama command lain', () => {
   assert.strictEqual(botinfo.data.name, 'botinfo');
   assert.ok(registry.SLASH_COMMANDS.includes(botinfo));

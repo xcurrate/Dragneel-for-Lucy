@@ -191,7 +191,7 @@ function helpEmbed(prefix, { isAdmin = false } = {}) {
     {
       name: appEmoji.label('ui_wrench', 'Utilitas', '🛠️'),
       value: [
-        `\`${prefix} ping\` — cek latency bot`,
+        `\`${prefix} ping\` / \`${prefix} botinfo\` — latency & status bot`,
         `\`${prefix} count\` — counter Lucy`,
         `\`${prefix} s\` / \`${prefix} settings\` — pengaturan server (admin)`,
         `\`${prefix} help\` — panduan ini (alias: \`${prefix}\`)`,
