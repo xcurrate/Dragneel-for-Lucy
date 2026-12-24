@@ -5,6 +5,9 @@ const storage = require('../utils/messageDebugStorage');
 
 const records = new Map();
 const recent = new Map();
+// Pesan yang dilihat tapi tidak lolos filter — dipakai dashboard untuk
+// menjelaskan kenapa hitungan tetap nol walau server ramai.
+const filtered = new Map();
 
 function snapshot(message) {
   if (!message) return null;
@@ -34,7 +37,10 @@ function matches(config, message) {
 
 function add(guildId, event, message, previous = null) {
   const config = storage.getConfig(guildId);
-  if (!matches(config, message)) return false;
+  if (!matches(config, message)) {
+    filtered.set(guildId, (filtered.get(guildId) || 0) + 1);
+    return false;
+  }
   const entry = {
     event,
     capturedAt: new Date().toISOString(),
@@ -77,9 +83,41 @@ function all(guildId) {
 
 function clear(guildId) {
   records.delete(guildId);
+  filtered.delete(guildId);
   for (const key of recent.keys()) {
     if (key.startsWith(guildId + ':')) recent.delete(key);
   }
+}
+
+// Ringkasan untuk dashboard: berapa pesan yang berhasil direkam, pecahan per
+// event/channel, dan kapan rekaman terakhir masuk.
+function stats(guildId) {
+  const list = all(guildId);
+  const byEvent = { create: 0, update: 0, delete: 0 };
+  const byChannel = new Map();
+  const unique = new Set();
+  let lastCapturedAt = null;
+  for (const entry of list) {
+    byEvent[entry.event] = (byEvent[entry.event] || 0) + 1;
+    const channelId = entry.message?.channelId || entry.message?.channel?.id || null;
+    if (channelId) byChannel.set(channelId, (byChannel.get(channelId) || 0) + 1);
+    if (entry.message?.id) unique.add(entry.message.id);
+    if (entry.capturedAt && (!lastCapturedAt || entry.capturedAt > lastCapturedAt)) lastCapturedAt = entry.capturedAt;
+  }
+  const config = storage.getConfig(guildId);
+  return {
+    enabled: config.enabled,
+    limit: config.limit,
+    total: list.length,
+    uniqueMessages: unique.size,
+    byEvent,
+    channels: [...byChannel.entries()]
+      .map(([id, count]) => ({ id, count }))
+      .sort((a, b) => b.count - a.count),
+    lastCapturedAt,
+    filteredOut: filtered.get(guildId) || 0,
+    full: list.length >= config.limit,
+  };
 }
 
 function dump(guildId, { format, limit } = {}) {
@@ -101,5 +139,5 @@ function dump(guildId, { format, limit } = {}) {
 }
 
 module.exports = {
-  handleCreate, handleUpdate, handleDelete, all, clear, dump, snapshot, matches,
+  handleCreate, handleUpdate, handleDelete, all, clear, dump, stats, snapshot, matches,
 };

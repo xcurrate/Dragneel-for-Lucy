@@ -287,10 +287,12 @@ function startDashboard(client, tracker) {
         const channels = [...guild.channels.cache.values()]
           .filter(c => c.isTextBased?.() && !c.isThread?.() && typeof c.send === 'function')
           .map(c => ({ id: c.id, name: c.name }));
+        const stats = messageDebug.stats(guild.id);
         return json(res, 200, {
           settings: messageDebugStore.getConfig(guild.id),
           channels,
-          recordCount: messageDebug.all(guild.id).length,
+          stats,
+          recordCount: stats.total,
         });
       }
       if (req.method === 'PUT' && url.pathname === '/api/message-debug') {
@@ -326,6 +328,11 @@ function startDashboard(client, tracker) {
         const guild = getGuild(client, input.guildId);
         messageDebug.clear(guild.id);
         return json(res, 200, { ok: true, recordCount: 0 });
+      }
+      // Ringkasan ringan untuk auto-refresh panel: tanpa daftar channel.
+      if (req.method === 'GET' && url.pathname === '/api/message-debug/stats') {
+        const guild = getGuild(client, url.searchParams.get('guildId'));
+        return json(res, 200, messageDebug.stats(guild.id));
       }
       if (req.method === 'GET' && url.pathname === '/api/message-debug/dump') {
         const guild = getGuild(client, url.searchParams.get('guildId'));

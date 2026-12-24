@@ -181,13 +181,19 @@
         </section>
         <section class="panel" id="message-debug">
           <div class="panel-heading"><div><div class="eyebrow">CATEGORY 07 / DIAGNOSTICS</div><h2>🐞 Debug Pesan</h2><p>Rekam pesan dan perubahannya untuk developer. Record disimpan di memori dan bisa diunduh sebagai file.</p></div><label class="switch"><input id="message-debug-enabled" type="checkbox"><span></span></label></div>
+          <div class="debug-stats" id="message-debug-stats" aria-live="polite">
+            <div class="stat-card"><span class="stat-icon">🐞</span><span class="stat-label">PESAN DI-DEBUG</span><strong id="message-debug-total">0</strong><small id="message-debug-total-note">belum ada pesan</small></div>
+            <div class="stat-card"><span class="stat-icon">🧾</span><span class="stat-label">REKAMAN</span><strong id="message-debug-records">0</strong><small id="message-debug-records-note">create 0 · update 0 · delete 0</small></div>
+            <div class="stat-card"><span class="stat-icon">📡</span><span class="stat-label">CHANNEL</span><strong id="message-debug-channel-count">0</strong><small id="message-debug-channel-note">channel terpantau</small></div>
+            <div class="stat-card"><span class="stat-icon">🕒</span><span class="stat-label">TERAKHIR</span><strong id="message-debug-last">—</strong><small id="message-debug-last-note">belum ada rekaman</small></div>
+          </div>
           <div class="form-grid">
             <div class="field"><label for="message-debug-targets">TARGET USER ID</label><textarea id="message-debug-targets" rows="4" placeholder="123456789012345678&#10;987654321098765432"></textarea><small>Filter author pesan. Satu ID per baris atau pisahkan dengan koma. Kosong = semua author.</small></div>
             <div class="field"><label for="message-debug-channels">CHANNEL</label><select id="message-debug-channels" multiple size="5"></select><small>Filter channel. Kosong = semua channel.</small></div>
             <div class="field"><label for="message-debug-format">FORMAT FILE</label><select id="message-debug-format"><option value="json">JSON rapi</option><option value="txt">TXT</option></select><small>Format default saat mengunduh.</small></div>
             <div class="field"><label for="message-debug-limit">BATAS RECORD</label><input id="message-debug-limit" type="number" min="1" max="1000" step="1" value="200"><small>Maksimal 1000 record di memori.</small></div>
           </div>
-          <div class="savebar"><span id="message-debug-status">Record: <strong id="message-debug-count">0</strong> <span id="message-debug-message"></span></span><button id="message-debug-save" class="primary">Simpan pengaturan <span>→</span></button></div>
+          <div class="savebar"><span id="message-debug-status">Pesan: <strong id="message-debug-count">0</strong> <span id="message-debug-message"></span></span><button id="message-debug-save" class="primary">Simpan pengaturan <span>→</span></button></div>
           <div class="note-actions">
             <button id="message-debug-download-json" class="ghost">Unduh JSON</button>
             <button id="message-debug-download-txt" class="ghost">Unduh TXT</button>

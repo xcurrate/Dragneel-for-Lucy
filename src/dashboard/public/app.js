@@ -384,16 +384,75 @@ async function loadFamily100Board() {
   }
 }
 
-function renderMessageDebug(data) {
-  const settings = data.settings || {};
+function formatRelativeTime(iso) {
+  if (!iso) return '—';
+  const time = new Date(iso).getTime();
+  if (!Number.isFinite(time)) return '—';
+  const diff = Math.max(0, Date.now() - time);
+  if (diff < 60000) return 'baru saja';
+  const minutes = Math.floor(diff / 60000);
+  if (minutes < 60) return minutes + ' mnt lalu';
+  const hours = Math.floor(minutes / 60);
+  if (hours < 24) return hours + ' jam lalu';
+  return Math.floor(hours / 24) + ' hari lalu';
+}
+
+function renderMessageDebugSettings(settings = {}) {
   $('message-debug-enabled').checked = Boolean(settings.enabled);
   $('message-debug-targets').value = (settings.targets || []).join('\n');
   $('message-debug-format').value = settings.format || 'json';
   $('message-debug-limit').value = Number(settings.limit || 200);
   const selected = new Set(settings.channels || []);
   for (const option of $('message-debug-channels').options) option.selected = selected.has(option.value);
-  $('message-debug-count').textContent = String(Number(data.recordCount || 0));
+}
+
+// Angka besar di panel = jumlah pesan unik yang berhasil direkam, jadi
+// kelihatan langsung berapa pesan yang sudah ter-debug tanpa mengunduh file.
+function renderMessageDebugStats(stats = {}) {
+  const records = Number(stats.total || 0);
+  const unique = Number(stats.uniqueMessages ?? records);
+  const byEvent = stats.byEvent || {};
+  const channels = Array.isArray(stats.channels) ? stats.channels : [];
+  const lastCapturedAt = stats.lastCapturedAt || null;
+
+  $('message-debug-count').textContent = String(unique);
+  $('message-debug-total').textContent = String(unique);
+  $('message-debug-records').textContent = String(records);
+  $('message-debug-records-note').textContent =
+    'create ' + Number(byEvent.create || 0)
+    + ' · update ' + Number(byEvent.update || 0)
+    + ' · delete ' + Number(byEvent.delete || 0);
+  $('message-debug-channel-count').textContent = String(channels.length);
+  $('message-debug-channel-note').textContent = channels.length
+    ? channels.map(item => item.count + '×').join(' · ')
+    : 'channel terpantau';
+  $('message-debug-last').textContent = formatRelativeTime(lastCapturedAt);
+  $('message-debug-last-note').textContent = lastCapturedAt
+    ? new Date(lastCapturedAt).toLocaleTimeString('id-ID')
+    : 'belum ada rekaman';
+
+  let note = 'menunggu pesan…';
+  if (unique > 0) note = records + ' rekaman' + (stats.full ? ' · batas tercapai' : '');
+  else if (!stats.enabled) note = 'debug nonaktif';
+  else if (Number(stats.filteredOut) > 0) note = Number(stats.filteredOut) + ' pesan tidak cocok filter';
+  $('message-debug-total-note').textContent = note;
+}
+
+function renderMessageDebug(data) {
+  renderMessageDebugSettings(data.settings || {});
+  renderMessageDebugStats(data.stats || { total: Number(data.recordCount || 0) });
   $('message-debug-message').textContent = '';
+}
+
+// Panel ini tidak perlu memuat ulang seluruh halaman untuk melihat hitungan
+// bertambah, jadi angkanya dipantau lewat endpoint ringan.
+async function pollMessageDebugStats() {
+  if (!guildId || document.visibilityState !== 'visible') return;
+  try {
+    renderMessageDebugStats(await api('/api/message-debug/stats?guildId=' + encodeURIComponent(guildId)));
+  } catch {
+    // Biarkan angka terakhir tetap tampil; status error sudah terlihat di panel log.
+  }
 }
 function messageDebugStatus(text, bad = false) {
   const box = $('message-debug-message');
@@ -424,8 +483,9 @@ async function saveMessageDebug() {
       method: 'PUT',
       body: JSON.stringify({ guildId, settings: collectMessageDebug() }),
     });
-    renderMessageDebug({ settings: data.settings, recordCount: Number($('message-debug-count').textContent || 0) });
+    renderMessageDebugSettings(data.settings);
     messageDebugStatus('Pengaturan debug tersimpan.');
+    pollMessageDebugStats();
   } catch (error) {
     messageDebugStatus(error.message, true);
   } finally {
@@ -603,6 +663,7 @@ async function openDashboard(token) {
     await loadDonation();
     select.addEventListener('change', () => loadGuild(select.value).catch(e => setStatus(e.message, true)));
     pollLogs(); setInterval(pollLogs, 2500);
+    pollMessageDebugStats(); setInterval(pollMessageDebugStats, 5000);
   } catch (error) {
     dashboardToken = '';
     sessionStorage.removeItem('lucy-dashboard-token');

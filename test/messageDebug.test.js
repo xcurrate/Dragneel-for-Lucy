@@ -107,3 +107,58 @@ test('command developer bisa mengatur target/channel dan mengirim file', async (
   assert.equal(last.files.length, 1);
   assert.match(last.content, /1 record/);
 });
+
+test('stats melaporkan jumlah pesan yang berhasil direkam', async () => {
+  storage.setConfig('g1', { enabled: true, limit: 10 });
+  const first = message({ id: 'm1' });
+  await debug.handleCreate(first);
+  await debug.handleUpdate(first, message({ id: 'm1', content: 'edit' }));
+  await debug.handleDelete(message({ id: 'm2' }));
+  await debug.handleCreate(message({ id: 'm3', channelId: OTHER_CHANNEL }));
+
+  const stats = debug.stats('g1');
+  assert.equal(stats.total, 4);
+  assert.equal(stats.uniqueMessages, 3, 'm1 dihitung sekali walau create + update');
+  assert.deepEqual(stats.byEvent, { create: 2, update: 1, delete: 1 });
+  assert.deepEqual(stats.channels, [
+    { id: CHANNEL, count: 3 },
+    { id: OTHER_CHANNEL, count: 1 },
+  ]);
+  assert.ok(stats.lastCapturedAt, 'waktu rekaman terakhir diisi');
+  assert.equal(stats.enabled, true);
+  assert.equal(stats.limit, 10);
+  assert.equal(stats.full, false);
+});
+
+test('stats kosong saat debug belum menangkap apa pun', () => {
+  const stats = debug.stats('g1');
+  assert.equal(stats.total, 0);
+  assert.equal(stats.uniqueMessages, 0);
+  assert.deepEqual(stats.byEvent, { create: 0, update: 0, delete: 0 });
+  assert.deepEqual(stats.channels, []);
+  assert.equal(stats.lastCapturedAt, null);
+  assert.equal(stats.filteredOut, 0);
+});
+
+test('stats menandai batas record tercapai dan menghitung pesan yang difilter', async () => {
+  storage.setConfig('g1', { enabled: true, targets: [USER], limit: 2 });
+  await debug.handleCreate(message({ id: 'm1' }));
+  await debug.handleCreate(message({ id: 'm2' }));
+  await debug.handleCreate(message({ id: 'm3' }));
+  await debug.handleCreate(message({ id: 'm4', authorId: OTHER_USER }));
+
+  const stats = debug.stats('g1');
+  assert.equal(stats.total, 2, 'record lama dibuang sesuai limit');
+  assert.equal(stats.full, true);
+  assert.equal(stats.filteredOut, 1, 'pesan dari author lain tidak lolos filter');
+});
+
+test('clear mengosongkan stats juga', async () => {
+  storage.setConfig('g1', { enabled: true, limit: 10 });
+  await debug.handleCreate(message());
+  debug.clear('g1');
+  const stats = debug.stats('g1');
+  assert.equal(stats.total, 0);
+  assert.equal(stats.filteredOut, 0);
+  assert.equal(stats.lastCapturedAt, null);
+});
