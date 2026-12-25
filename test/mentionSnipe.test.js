@@ -123,9 +123,9 @@ describe('handleSnipeCommand', () => {
     const data = embeds[0].data;
     assert.equal(data.url, `https://discord.com/channels/g1/${CHANNEL}/7`);
     assert.equal(data.description, `oi <@${AUTHOR}>`);
-    const fields = Object.fromEntries(data.fields.map(field => [field.name, field.value]));
-    assert.match(fields['👤 Men-tag'], new RegExp(TAGGER));
-    assert.match(fields['📊 Posisi'], /Pesan ke-1/);
+    const fieldValue = suffix => data.fields.find(item => item.name.endsWith(suffix))?.value || '';
+    assert.match(fieldValue('Men-tag'), new RegExp(TAGGER));
+    assert.match(fieldValue('Posisi'), /Pesan ke-1/);
   });
 
   test('memberi tahu kalau tidak ada mention dalam batas pemindaian', async () => {
@@ -158,6 +158,46 @@ describe('handleSnipeCommand', () => {
       sendEmbed: embed => embeds.push(embed),
     });
     assert.equal(embeds.length, 1);
+  });
+});
+
+describe('emoji kustom', () => {
+  test('memakai token emoji aplikasi kalau sudah tersedia', () => {
+    const fs = require('node:fs');
+    const os = require('node:os');
+    const path = require('node:path');
+    const { appEmoji } = require('../src/services/appEmoji');
+    const cwd = process.cwd();
+    const dir = fs.mkdtempSync(path.join(os.tmpdir(), 'snipe-emoji-'));
+    process.chdir(dir);
+    try {
+      fs.mkdirSync(path.join(dir, 'data'), { recursive: true });
+      fs.writeFileSync(path.join(dir, 'data', 'app-emojis.json'), JSON.stringify({
+        ui_chat: '<:ui_chat:900000000000000001>',
+        ui_user: '<:ui_user:900000000000000002>',
+        ui_target: '<:ui_target:900000000000000003>',
+        ui_chart: '<:ui_chart:900000000000000004>',
+      }));
+      appEmoji.reset();
+
+      const embed = snipe.buildEmbed({
+        target: { id: AUTHOR, username: 'kamu' },
+        found: { message: makeMessage('1', TAGGER, 'hai', [AUTHOR], 1), position: 1 },
+        scanned: 1,
+        matches: 1,
+        maxScan: 500,
+        guildId: 'g1',
+      });
+      assert.match(embed.data.title, /<:ui_chat:900000000000000001>/);
+      const names = embed.data.fields.map(item => item.name);
+      assert.ok(names.some(name => name.includes('<:ui_user:900000000000000002>')), 'nama field Men-tag pakai emoji kustom');
+      assert.ok(names.some(name => name.includes('<:ui_target:900000000000000003>')), 'nama field Sasaran pakai emoji kustom');
+      assert.ok(names.some(name => name.includes('<:ui_chart:900000000000000004>')), 'nama field Posisi pakai emoji kustom');
+    } finally {
+      process.chdir(cwd);
+      appEmoji.reset();
+      fs.rmSync(dir, { recursive: true, force: true });
+    }
   });
 });
 

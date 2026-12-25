@@ -5,12 +5,17 @@ const {
   SlashCommandBuilder, EmbedBuilder, MessageFlags, PermissionFlagsBits,
 } = require('discord.js');
 const { resolveChannel } = require('./messageDump');
+const { appEmoji } = require('../services/appEmoji');
 
 const PAGE_SIZE = 100;
 const DEFAULT_SCAN = 500;
 const MAX_SCAN = 2000;
 const CONTENT_LIMIT = 900;
 const COLOR = 0x5865F2;
+// Ikon memakai emoji aplikasi bot; fallback unicode menjaga tampilan kalau
+// unggahan emoji gagal.
+const label = (key, text, fallback) => appEmoji.label(key, text, fallback);
+const icon = (key, fallback) => appEmoji.emoji(key, fallback);
 
 function normalizeText(value) {
   return String(value ?? '').replace(/\s+/g, ' ').trim();
@@ -99,16 +104,16 @@ function buildEmbed({ target, found, scanned, matches, maxScan, guildId }) {
   const name = target?.username || target?.tag || target?.id || 'pengguna';
   const embed = new EmbedBuilder()
     .setColor(COLOR)
-    .setTitle('🔎 Mention terakhir')
+    .setTitle(label('ui_chat', 'Mention terakhir', '💬'))
     .setDescription(body)
     .setURL(jumpLink(guildId, channelId, message.id))
     .addFields(
-      { name: '👤 Men-tag', value: `<@${authorId}>`, inline: true },
-      { name: '🎯 Sasaran', value: `<@${target?.id || 'unknown'}>`, inline: true },
-      { name: '📍 Channel', value: `<#${channelId}>`, inline: true },
-      { name: '🕒 Waktu', value: `<t:${timestamp}:R> · <t:${timestamp}:f>`, inline: false },
-      { name: '📊 Posisi', value: `Pesan ke-${position} dari yang terbaru (${scanned} pesan dipindai)`, inline: false },
-      { name: '🔁 Total', value: `${matches} mention dalam ${scanned} pesan terakhir`, inline: false },
+      { name: label('ui_user', 'Men-tag', '👤'), value: `<@${authorId}>`, inline: true },
+      { name: label('ui_target', 'Sasaran', '🎯'), value: `<@${target?.id || 'unknown'}>`, inline: true },
+      { name: label('ui_note', 'Channel', '📍'), value: `<#${channelId}>`, inline: true },
+      { name: label('chess_clock', 'Waktu', '🕒'), value: `<t:${timestamp}:R> · <t:${timestamp}:f>`, inline: false },
+      { name: label('ui_chart', 'Posisi', '📊'), value: `Pesan ke-${position} dari yang terbaru (${scanned} pesan dipindai)`, inline: false },
+      { name: label('ui_refresh', 'Total', '🔁'), value: `${matches} mention dalam ${scanned} pesan terakhir`, inline: false },
     )
     .setFooter({ text: `Batas pemindaian: ${maxScan} pesan · ${name}` });
   if (message.author?.displayAvatarURL) embed.setThumbnail(message.author.displayAvatarURL());
@@ -139,21 +144,21 @@ async function handleSnipeCommand(message, args = [], prefix = 'd', deps = {}) {
   if (parsed.channelArg) {
     channel = await resolveChannel(message, parsed.channelArg);
     if (!channel) {
-      return send({ content: '❌ Channel tidak ditemukan. Pakai `#channel`, `<#ID>`, atau ID.' });
+      return send({ content: `${icon('ui_no', '❌')} Channel tidak ditemukan. Pakai \`#channel\`, \`<#ID>\`, atau ID.` });
     }
   }
   if (!channel?.isTextBased?.()) {
-    return send({ content: '❌ Itu bukan channel teks.' });
+    return send({ content: `${icon('ui_no', '❌')} Itu bukan channel teks.` });
   }
   if (!canReadHistory(channel, message.client)) {
-    return send({ content: '❌ Bot tidak punya izin **Read Message History** di channel itu.' });
+    return send({ content: `${icon('ui_no', '❌')} Bot tidak punya izin **Read Message History** di channel itu.` });
   }
 
   const target = await resolveTarget(message, parsed.userId);
   const result = await findLastMention({ channel, targetId: target.id, maxScan: parsed.maxScan });
   if (!result.message) {
     return send({
-      content: `🔍 Tidak ada mention untuk <@${target.id}> dalam ${result.scanned} pesan terakhir di <#${channel.id}>. Coba naikkan batas: \`${prefix} snipe <@${target.id}> --limit 2000\`.`,
+      content: `${icon('ui_warn', '🔍')} Tidak ada mention untuk <@${target.id}> dalam ${result.scanned} pesan terakhir di <#${channel.id}>. Coba naikkan batas: \`${prefix} snipe <@${target.id}> --limit 2000\`.`,
     });
   }
   const embed = buildEmbed({
@@ -186,16 +191,16 @@ async function execute(i) {
   const channel = i.options.getChannel('channel') || i.channel;
   const maxScan = i.options.getInteger('jumlah') || DEFAULT_SCAN;
   if (!channel?.isTextBased?.()) {
-    return i.reply({ content: '❌ Itu bukan channel teks.', flags: MessageFlags.Ephemeral });
+    return i.reply({ content: `${icon('ui_no', '❌')} Itu bukan channel teks.`, flags: MessageFlags.Ephemeral });
   }
   if (!canReadHistory(channel, i.client)) {
-    return i.reply({ content: '❌ Bot tidak punya izin **Read Message History** di channel itu.', flags: MessageFlags.Ephemeral });
+    return i.reply({ content: `${icon('ui_no', '❌')} Bot tidak punya izin **Read Message History** di channel itu.`, flags: MessageFlags.Ephemeral });
   }
 
   const result = await findLastMention({ channel, targetId: target.id, maxScan });
   if (!result.message) {
     return i.reply({
-      content: `🔍 Tidak ada mention untuk <@${target.id}> dalam ${result.scanned} pesan terakhir di <#${channel.id}>.`,
+      content: `${icon('ui_warn', '🔍')} Tidak ada mention untuk <@${target.id}> dalam ${result.scanned} pesan terakhir di <#${channel.id}>.`,
       flags: MessageFlags.Ephemeral,
     });
   }
