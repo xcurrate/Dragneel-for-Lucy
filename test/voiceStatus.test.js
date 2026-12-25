@@ -116,6 +116,23 @@ describe('resolveChannel', () => {
   });
 });
 
+describe('currentVoiceChannel', () => {
+  test('mengutamakan voice state terbaru dari REST, bukan cache yang basi', async () => {
+    const stale = voiceChannel('555555555555555555', 'Pois Lama');
+    const fresh = voiceChannel(VOICE_ID, 'Pois Baru');
+    const guild = { voiceStates: { fetch: async () => ({ channel: fresh }) } };
+    const channel = await vc.currentVoiceChannel({ guild, member: fakeMember({ channel: stale }), userId: 'u1' });
+    assert.equal(channel.id, VOICE_ID);
+  });
+
+  test('kembali ke cache kalau pengambilan state gagal', async () => {
+    const stale = voiceChannel('555555555555555555', 'Pois Lama');
+    const guild = { voiceStates: { fetch: async () => { throw new Error('rate limit'); } } };
+    const channel = await vc.currentVoiceChannel({ guild, member: fakeMember({ channel: stale }), userId: 'u1' });
+    assert.equal(channel.id, stale.id);
+  });
+});
+
 describe('perintah vcstatus', () => {
   test('memasang status sekali tanpa mengunci', async () => {
     const message = fakeMessage();
@@ -165,6 +182,21 @@ describe('perintah vcstatus', () => {
     assert.equal(storage.getLock('g1', VOICE_ID), null);
     assert.deepEqual(message.rest.calls[1].options, { body: { status: null } });
     assert.match(message.sent[1].content, /dihapus/);
+  });
+
+  test('mengedit channel yang baru dimasuki, bukan channel lama di cache', async () => {
+    const stale = voiceChannel('555555555555555555', 'Pois Lama');
+    const fresh = voiceChannel(VOICE_ID, 'Pois Baru');
+    const rest = fakeRest();
+    const message = fakeMessage({ rest, member: fakeMember({ channel: stale }) });
+    message.guild.voiceStates = { fetch: async () => ({ channel: fresh }) };
+    message.guild.channels.cache.set(fresh.id, fresh);
+
+    await vc.handleVoiceStatusCommand(message, ['Mabar'], 'd', { send: message.send });
+
+    assert.equal(rest.calls.length, 1);
+    assert.equal(rest.calls[0].route, Routes.channelVoiceStatus(VOICE_ID));
+    assert.match(message.sent[0].content, /#Pois Baru/);
   });
 
   test('menolak tanpa izin tanpa memanggil API', async () => {

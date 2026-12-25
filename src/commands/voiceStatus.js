@@ -60,8 +60,19 @@ function hasPermission(member) {
   return MANAGE_PERMS.some(perm => member.permissions.has(perm));
 }
 
+// Cache voice state bisa basi (mis. intent GuildVoiceStates tidak aktif), jadi
+// saat perintah dipakai state diambil langsung dari REST supaya channel yang
+// diedit benar-benar channel yang sedang dimasuki.
+async function currentVoiceChannel({ guild, member, userId }) {
+  const id = userId || member?.id;
+  const fresh = id
+    ? await guild?.voiceStates?.fetch?.(id, { force: true }).catch(() => null)
+    : null;
+  return fresh?.channel || member?.voice?.channel || null;
+}
+
 // Tanpa argumen channel, status dipasang ke channel voice yang sedang dimasuki.
-async function resolveChannel({ guild, member, channelId }) {
+async function resolveChannel({ guild, member, channelId, userId }) {
   if (channelId) {
     const channel = guild?.channels?.cache?.get(channelId)
       || await guild?.channels?.fetch?.(channelId).catch(() => null);
@@ -69,7 +80,7 @@ async function resolveChannel({ guild, member, channelId }) {
     if (!VOICE_TYPES.has(channel.type)) return { error: `❌ **#${channel.name}** bukan channel voice.` };
     return { channel };
   }
-  const current = member?.voice?.channel;
+  const current = await currentVoiceChannel({ guild, member, userId });
   if (!current) {
     return { error: '❌ Kamu belum masuk channel voice. Masuk dulu, atau sebut channel-nya: `d vcstatus #channel teks`.' };
   }
@@ -152,7 +163,9 @@ async function handleVoiceStatusCommand(message, args = [], prefix = 'd', deps =
     if (invalid) return send({ content: invalid });
   }
 
-  const target = await resolveChannel({ guild: message.guild, member: message.member, channelId: parsed.channelId });
+  const target = await resolveChannel({
+    guild: message.guild, member: message.member, channelId: parsed.channelId, userId: message.author?.id,
+  });
   if (target.error) return send({ content: target.error });
 
   try {
@@ -207,7 +220,8 @@ async function execute(i) {
     if (invalid) return i.reply({ content: invalid, flags: MessageFlags.Ephemeral });
   }
 
-  const channel = i.options.getChannel('channel') || i.member?.voice?.channel || null;
+  const channel = i.options.getChannel('channel')
+    || await currentVoiceChannel({ guild: i.guild, member: i.member, userId: i.user?.id });
   if (!channel) {
     return i.reply({
       content: '❌ Kamu belum masuk channel voice. Masuk dulu atau isi opsi `channel`.',
@@ -229,6 +243,6 @@ async function execute(i) {
 
 module.exports = {
   data, execute, handleVoiceStatusCommand,
-  parseArgs, validateText, resolveChannel, applyStatus, hasPermission, describeError, runMode, lockAndApply,
+  parseArgs, validateText, resolveChannel, currentVoiceChannel, applyStatus, hasPermission, describeError, runMode, lockAndApply,
   MAX_LENGTH, CLEAR_WORDS, MODE_WORDS,
 };

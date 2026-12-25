@@ -55,7 +55,9 @@ if (!process.env.DISCORD_TOKEN || !process.env.LUCY_BOT_ID) {
   process.exit(1);
 }
 const client = new Client({
-  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildMessageReactions, GatewayIntentBits.MessageContent],
+  // GuildVoiceStates: tanpa intent ini cache voice state tidak pernah diperbarui,
+  // sehingga perintah yang bergantung pada channel voice bisa menunjuk channel lama.
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildMessages, GatewayIntentBits.GuildMessageReactions, GatewayIntentBits.MessageContent, GatewayIntentBits.GuildVoiceStates],
   partials: [Partials.Message, Partials.Channel, Partials.Reaction],
 });
 const tracker = new BossTracker(client);
