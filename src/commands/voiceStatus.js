@@ -1,13 +1,23 @@
 // Status channel voice: `d vcstatus <teks>` dan `/vcstatus`.
 // discord.js 14.27 belum membungkus endpoint ini, jadi route REST-nya
 // dipanggil langsung: PUT /channels/{id}/voice-status (status null = hapus).
+//
+// Mode `kunci` menyimpan teks ke voiceStatusStorage; penjaga di
+// services/voiceStatusGuard memasangnya ulang kalau bot lain mengubahnya.
 const {
   SlashCommandBuilder, PermissionFlagsBits, ChannelType, MessageFlags, Routes,
 } = require('discord.js');
+const storage = require('../utils/voiceStatusStorage');
+const guard = require('../services/voiceStatusGuard');
 
 const MAX_LENGTH = 500;
 const VOICE_TYPES = new Set([ChannelType.GuildVoice, ChannelType.GuildStageVoice]);
 const CLEAR_WORDS = new Set(['clear', 'hapus', 'reset', 'kosongkan', 'off', '-', '—']);
+const MODE_WORDS = new Map([
+  ['pasang', 'set'], ['set', 'set'],
+  ['kunci', 'lock'], ['lock', 'lock'], ['permanen', 'lock'], ['tetap', 'lock'], ['pin', 'lock'],
+  ['lepas', 'unlock'], ['unlock', 'unlock'], ['buka', 'unlock'], ['bukakunci', 'unlock'],
+]);
 const MANAGE_PERMS = [PermissionFlagsBits.ManageChannels, PermissionFlagsBits.SetVoiceChannelStatus]
   .filter(perm => perm !== undefined);
 
@@ -15,7 +25,7 @@ function normalizeText(value) {
   return String(value ?? '').replace(/\s+/g, ' ').trim();
 }
 
-// Argumen: `[#channel|ID] <teks...>` atau `[#channel|ID] hapus`.
+// Argumen: `[#channel|ID] [pasang|kunci|lepas] <teks...>`.
 function parseArgs(args = []) {
   const parts = args.map(value => String(value));
   let channelId = '';
@@ -26,9 +36,15 @@ function parseArgs(args = []) {
   } else if (/^\d{17,20}$/.test(parts[0] || '')) {
     channelId = parts.shift();
   }
+  let mode = '';
+  const head = (parts[0] || '').toLowerCase();
+  if (MODE_WORDS.has(head)) {
+    mode = MODE_WORDS.get(head);
+    parts.shift();
+  }
   const text = normalizeText(parts.join(' '));
-  const clear = CLEAR_WORDS.has(text.toLowerCase());
-  return { channelId, text: clear ? '' : text, clear };
+  if (!mode) mode = CLEAR_WORDS.has(text.toLowerCase()) ? 'clear' : 'set';
+  return { channelId, text: mode === 'clear' ? '' : text, mode };
 }
 
 function validateText(text) {
@@ -79,6 +95,49 @@ function successText(channel, text) {
     : `🧹 Status **#${channel.name}** dihapus.`;
 }
 
+// Kunci disimpan SEBELUM status dikirim: paket gateway dari perubahan kita
+// sendiri bisa tiba lebih dulu, dan kalau teks kunci masih yang lama penjaga
+// akan mengembalikannya ke teks lama.
+async function lockAndApply(rest, guildId, channelId, text) {
+  const previous = storage.getLock(guildId, channelId);
+  storage.setLock(guildId, channelId, text);
+  guard.arm(channelId);
+  try {
+    await applyStatus(rest, channelId, text);
+  } catch (error) {
+    if (previous) storage.setLock(guildId, channelId, previous.text);
+    else storage.removeLock(guildId, channelId);
+    throw error;
+  }
+}
+
+async function runMode({ mode, rest, guildId, channel, text }) {
+  if (mode === 'lock') {
+    await lockAndApply(rest, guildId, channel.id, text);
+    return `🔒 Status **#${channel.name}** dikunci:\n> ${text}\nKalau bot lain mengubahnya, Dragneel memasangnya ulang. Lepas dengan \`vcstatus lepas\`.`;
+  }
+  if (mode === 'unlock') {
+    const removed = storage.removeLock(guildId, channel.id);
+    guard.arm(channel.id);
+    return removed
+      ? `🔓 Kunci status **#${channel.name}** dilepas. Teks terakhir dibiarkan terpasang.`
+      : `ℹ️ Status **#${channel.name}** memang tidak sedang dikunci.`;
+  }
+  if (mode === 'clear') {
+    storage.removeLock(guildId, channel.id);
+    guard.arm(channel.id);
+    await applyStatus(rest, channel.id, '');
+    return successText(channel, '');
+  }
+  const locked = storage.getLock(guildId, channel.id);
+  if (locked) {
+    await lockAndApply(rest, guildId, channel.id, text);
+    return `${successText(channel, text)}\n🔒 Kunci diperbarui, teks baru ini yang dijaga.`;
+  }
+  await applyStatus(rest, channel.id, text);
+  return successText(channel, text);
+}
+
 async function handleVoiceStatusCommand(message, args = [], prefix = 'd', deps = {}) {
   const send = deps.send || ((payload) => message.reply(payload));
   const isDeveloper = deps.isDeveloper || (() => false);
@@ -88,28 +147,45 @@ async function handleVoiceStatusCommand(message, args = [], prefix = 'd', deps =
   }
 
   const parsed = parseArgs(args);
-  const invalid = parsed.clear ? '' : validateText(parsed.text);
-  if (invalid) return send({ content: invalid });
+  if (parsed.mode === 'set' || parsed.mode === 'lock') {
+    const invalid = validateText(parsed.text);
+    if (invalid) return send({ content: invalid });
+  }
 
   const target = await resolveChannel({ guild: message.guild, member: message.member, channelId: parsed.channelId });
   if (target.error) return send({ content: target.error });
 
   try {
-    await applyStatus(message.client.rest, target.channel.id, parsed.text);
+    const content = await runMode({
+      mode: parsed.mode,
+      rest: message.client.rest,
+      guildId: message.guildId,
+      channel: target.channel,
+      text: parsed.text,
+    });
+    return send({ content });
   } catch (error) {
     console.error('[VoiceStatus]', error?.message || error);
     return send({ content: describeError(error) });
   }
-  return send({ content: successText(target.channel, parsed.text) });
 }
 
 const data = new SlashCommandBuilder()
   .setName('vcstatus')
-  .setDescription('Atur atau hapus status channel voice')
+  .setDescription('Atur, kunci, atau hapus status channel voice')
   .setDefaultMemberPermissions(PermissionFlagsBits.ManageChannels)
+  .addStringOption(o => o.setName('mode')
+    .setDescription('pasang = sekali, kunci = dijaga otomatis, lepas = buka kunci, hapus = kosongkan')
+    .setRequired(false)
+    .addChoices(
+      { name: 'pasang', value: 'set' },
+      { name: 'kunci', value: 'lock' },
+      { name: 'lepas', value: 'unlock' },
+      { name: 'hapus', value: 'clear' },
+    ))
   .addStringOption(o => o.setName('teks')
-    .setDescription(`Status baru (maks ${MAX_LENGTH} karakter), atau "hapus" untuk menghapus`)
-    .setRequired(true)
+    .setDescription(`Status baru (maks ${MAX_LENGTH} karakter)`)
+    .setRequired(false)
     .setMaxLength(MAX_LENGTH))
   .addChannelOption(o => o.setName('channel')
     .setDescription('Channel voice tujuan (default: channel yang kamu masuki)')
@@ -124,10 +200,12 @@ async function execute(i) {
     return i.reply({ content: '❌ Butuh izin **Manage Channels** untuk mengubah status channel voice.', flags: MessageFlags.Ephemeral });
   }
 
-  const raw = normalizeText(i.options.getString('teks'));
-  const clear = CLEAR_WORDS.has(raw.toLowerCase());
-  const invalid = clear ? '' : validateText(raw);
-  if (invalid) return i.reply({ content: invalid, flags: MessageFlags.Ephemeral });
+  const mode = i.options.getString('mode') || 'set';
+  const text = normalizeText(i.options.getString('teks'));
+  if (mode === 'set' || mode === 'lock') {
+    const invalid = validateText(text);
+    if (invalid) return i.reply({ content: invalid, flags: MessageFlags.Ephemeral });
+  }
 
   const channel = i.options.getChannel('channel') || i.member?.voice?.channel || null;
   if (!channel) {
@@ -140,18 +218,17 @@ async function execute(i) {
     return i.reply({ content: `❌ **#${channel.name}** bukan channel voice.`, flags: MessageFlags.Ephemeral });
   }
 
-  const text = clear ? '' : raw;
   try {
-    await applyStatus(i.client.rest, channel.id, text);
+    const content = await runMode({ mode, rest: i.client.rest, guildId: i.guildId, channel, text });
+    return i.reply({ content, flags: MessageFlags.Ephemeral });
   } catch (error) {
     console.error('[VoiceStatus]', error?.message || error);
     return i.reply({ content: describeError(error), flags: MessageFlags.Ephemeral });
   }
-  return i.reply({ content: successText(channel, text), flags: MessageFlags.Ephemeral });
 }
 
 module.exports = {
   data, execute, handleVoiceStatusCommand,
-  parseArgs, validateText, resolveChannel, applyStatus, hasPermission, describeError,
-  MAX_LENGTH, CLEAR_WORDS,
+  parseArgs, validateText, resolveChannel, applyStatus, hasPermission, describeError, runMode, lockAndApply,
+  MAX_LENGTH, CLEAR_WORDS, MODE_WORDS,
 };

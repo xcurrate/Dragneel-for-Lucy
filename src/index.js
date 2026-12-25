@@ -45,6 +45,7 @@ const botinfo = require('./commands/botinfo');
 const botStatus = require('./services/botStatus');
 const rpc = require('./services/rpc');
 const serverMonitoring = require('./services/serverMonitoring');
+const voiceStatusGuard = require('./services/voiceStatusGuard');
 const { appEmoji } = require('./services/appEmoji');
 const chess = require('./chess');
 
@@ -133,6 +134,8 @@ client.once(Events.ClientReady, async c => {
   serverMonitoring.start(c).catch(e => console.error('[ServerMonitor] start:', e));
   syncAnimalDexEmojis();
   family100.autoStart(c).catch(e => console.error('[Family100] autoStart:', e));
+  // Status channel voice yang dikunci dipasang lagi setelah bot hidup kembali.
+  voiceStatusGuard.restoreAll(c).catch(e => console.error('[VoiceStatus] restoreAll:', e));
   questHelper.restore(c).catch(e => console.error('[QuestHelper] restore:', e));
   // Pangkas kejadian aksi yang melewati retensi sekali per start, bukan tiap aksi.
   try {
@@ -147,6 +150,11 @@ setInterval(() => {
 
 // Monitoring server: laporan server yang mengundang Dragneel dan yang
 // meninggalkannya. Semua kegagalan ditangani di dalam modul.
+// Status channel voice: pantau perubahan dari bot lain lewat paket gateway
+// mentah, karena discord.js 14.27 belum punya event khusus untuk ini.
+client.on(Events.Raw, packet => {
+  voiceStatusGuard.handlePacket(client, packet).catch(e => console.error('[VoiceStatus] raw:', e.message));
+});
 client.on(Events.GuildCreate, guild => {
   serverMonitoring.handleGuildCreate(guild).catch(e => console.error('[ServerMonitor] guildCreate:', e));
 });

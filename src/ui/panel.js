@@ -214,7 +214,7 @@ function helpEmbed(prefix, { isAdmin = false } = {}) {
         `\`${prefix} prefix\` — lihat/ubah prefix server`,
         `\`${prefix} boss setup #channel @role\` — channel & role notifikasi`,
         `\`${prefix} steal emoji/sticker\` — ambil emoji/sticker (developer)`,
-        `\`${prefix} vcstatus <teks>\` — status channel voice`,
+        `\`${prefix} vcstatus kunci <teks>\` — status channel voice (dijaga otomatis)`,
       ].join('\n'),
       inline: false,
     },

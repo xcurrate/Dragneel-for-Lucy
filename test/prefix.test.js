@@ -12,6 +12,7 @@ beforeEach(() => {
   for (const key of Object.keys(require.cache)) {
     if (key.includes('utils' + path.sep + 'storage.js')) delete require.cache[key];
     if (key.includes('commands' + path.sep + 'prefix.js')) delete require.cache[key];
+    if (key.includes('voiceStatus')) delete require.cache[key];
   }
 });
 
