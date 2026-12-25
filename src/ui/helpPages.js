@@ -166,6 +166,7 @@ const PAGES = {
           '`/botinfo` — status lengkap bot (koneksi, statistik, performa, layanan)',
           `\`${prefix} botinfo\` — versi prefix (alias: \`${prefix} bi\`)`,
           `\`${prefix} count\` — counter Lucy`,
+          `\`${prefix} snipe [@user] [#channel] [--limit N]\` — siapa yang terakhir men-tag (default: kamu)`,          '/snipe [user] [channel] [jumlah] — padanan slash command',
           `\`${prefix} hbcalc\` — kalkulator HuntBot (MAX ALL/target)`,
           `\`${prefix} bjhint\` — hint blackjack Lucy (khusus developer)`,
           `\`${prefix} mhint\` — hint mines 3x3 Lucy (khusus developer)`,

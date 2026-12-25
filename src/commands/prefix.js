@@ -26,6 +26,7 @@ const { handlePetCommand } = require('./petChart');
 const { handleAutoDeleteCommand } = require('./autoDelete');
 const { handlePetTrackCommand } = require('./petTrack');
 const { handleVoiceStatusCommand } = require('./voiceStatus');
+const { handleSnipeCommand } = require('./mentionSnipe');
 const botinfoCommand = require('./botinfo');
 const reminderStore = require('../utils/reminderStorage');
 const lucyActionStorage = require('../utils/lucyActionStorage');
@@ -62,6 +63,7 @@ const ALIASES = {
   autodelete: ['autodelete', 'autohapus', 'adelete', 'adel'],
   pettrack: ['pettrack', 'pettracker', 'dpt', 'pt', 'petlist', 'catchlist'],
   vcstatus: ['vcstatus', 'vcstat', 'vcs', 'statusvc', 'statusvoice'],
+  snipe: ['snipe', 'mentions', 'tag', 'tagged', 'who'],
   chess: ['chess', 'catur']
 };
 
@@ -80,7 +82,7 @@ const ALIAS_MAP = expandAliases();
 // mis. "duh"/"dah" saat prefix = "d" — tidak memicu balasan bot.
 const KNOWN_SUBS = new Set(Object.keys(ALIAS_MAP));
 // Perintah tingkat bot, tidak di bawah kategori `boss`: bantuan & ubah prefix.
-const TOP_SUBS = new Set(['help', 'prefix', 'count', 'settings', 'team', 'sim', 'donation', 'steal', 'sticker', 'emoji', 'first', 'names', 'debugmsg', 'dumpmsg', 'autodelete', 'pettrack', 'msg', 'purge', 'w', 'chess', 'vcstatus']);
+const TOP_SUBS = new Set(['help', 'prefix', 'count', 'settings', 'team', 'sim', 'donation', 'steal', 'sticker', 'emoji', 'first', 'names', 'debugmsg', 'dumpmsg', 'autodelete', 'pettrack', 'msg', 'purge', 'w', 'chess', 'vcstatus', 'snipe']);
 
 function parsePrefixInput(content, prefix) {
   const matched = matchPrefix(content, prefix);
@@ -343,6 +345,13 @@ async function handlePrefixCommand(message, tracker, deps = {}) {
 
   if (sub === 'vcstatus') {
     return handleVoiceStatusCommand(message, args, prefix, { send: payload => _send(message, payload), isDeveloper: _isDeveloper });
+  }
+
+  if (sub === 'snipe') {
+    return handleSnipeCommand(message, args, prefix, {
+      send: payload => _send(message, payload),
+      sendEmbed: embed => _sendEmbed(message, embed),
+    });
   }
 
   if (sub === 'w') {

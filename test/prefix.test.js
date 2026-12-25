@@ -302,3 +302,48 @@ describe('vcstatus lewat prefix', () => {
     assert.match(calls[0].content, /Butuh izin/);
   });
 });
+
+describe('snipe lewat prefix', () => {
+  function snipeMessage(content) {
+    const sent = [];
+    const embeds = [];
+    const channel = {
+      id: '444444444444444444',
+      name: 'umum',
+      isTextBased: () => true,
+      permissionsFor: () => ({ has: () => true }),
+      messages: {
+        fetch: async () => new Map([['9', {
+          id: '9', content: 'oi <@1>', createdTimestamp: 1700000000000, channelId: '444444444444444444',
+          author: { id: '2' }, mentions: { users: new Map([['1', {}]]) },
+        }]]),
+      },
+    };
+    return {
+      sent, embeds, channel,
+      guildId: 'guild1',
+      author: { id: '1', bot: false },
+      content,
+      member: { permissions: { has: () => true } },
+      guild: { channels: { fetch: async () => channel }, roles: { fetch: async () => ({}) } },
+      client: { user: { id: 'bot' }, users: { cache: new Map(), fetch: async () => null }, channels: { cache: new Map() } },
+      reply: async payload => { sent.push(payload); },
+    };
+  }
+
+  it('mengenali alias `tag` dan mengirim embed mention terakhir', async () => {
+    const { handlePrefixCommand } = require('../src/commands/prefix');
+    const message = snipeMessage('d tag');
+    const calls = [];
+    await handlePrefixCommand(message, null, {
+      send: async (m, payload) => {
+        calls.push(payload);
+        if (payload.embeds) message.embeds.push(payload.embeds[0]);
+      },
+    });
+
+    assert.strictEqual(calls.length, 1);
+    assert.strictEqual(message.embeds.length, 1);
+    assert.match(message.embeds[0].data.url, /\/444444444444444444\/9$/);
+  });
+});

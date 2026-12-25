@@ -191,10 +191,10 @@ function helpEmbed(prefix, { isAdmin = false } = {}) {
     {
       name: appEmoji.label('ui_wrench', 'Utilitas', '🛠️'),
       value: [
-        `\`${prefix} ping\` / \`${prefix} botinfo\` — latency & status bot`,
+        `\`${prefix} ping\` / \`${prefix} botinfo\` / \`${prefix} help\` — latency, status, panduan`,
+        `\`${prefix} snipe\` — siapa yang terakhir tag kamu di channel`,
         `\`${prefix} count\` — counter Lucy`,
         `\`${prefix} s\` / \`${prefix} settings\` — pengaturan server (admin)`,
-        `\`${prefix} help\` — panduan ini (alias: \`${prefix}\`)`,
       ].join('\n'),
       inline: false,
     },
