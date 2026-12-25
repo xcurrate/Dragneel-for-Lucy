@@ -7,9 +7,10 @@ const serverPrefix = require('./serverPrefix');
 const donation = require('./donation');
 const steal = require('./steal');
 const botinfo = require('./botinfo');
+const voiceStatus = require('./voiceStatus');
 const chess = require('../chess');
 
-const SLASH_COMMANDS = [boss, serverPrefix, donation, steal, chess, botinfo];
+const SLASH_COMMANDS = [boss, serverPrefix, donation, steal, chess, botinfo, voiceStatus];
 
 function commandCount() {
   return SLASH_COMMANDS.length;

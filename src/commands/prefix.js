@@ -25,6 +25,7 @@ const { handleDumpCommand } = require('./messageDump');
 const { handlePetCommand } = require('./petChart');
 const { handleAutoDeleteCommand } = require('./autoDelete');
 const { handlePetTrackCommand } = require('./petTrack');
+const { handleVoiceStatusCommand } = require('./voiceStatus');
 const botinfoCommand = require('./botinfo');
 const reminderStore = require('../utils/reminderStorage');
 const lucyActionStorage = require('../utils/lucyActionStorage');
@@ -60,6 +61,7 @@ const ALIASES = {
   dumpmsg: ['dump', 'dumpmsg', 'msgdebug', 'mjson', 'jsonmsg', 'mdebug', 'dumpchannel', 'exportchannel'],
   autodelete: ['autodelete', 'autohapus', 'adelete', 'adel'],
   pettrack: ['pettrack', 'pettracker', 'dpt', 'pt', 'petlist', 'catchlist'],
+  vcstatus: ['vcstatus', 'vcstat', 'vcs', 'statusvc', 'statusvoice'],
   chess: ['chess', 'catur']
 };
 
@@ -78,7 +80,7 @@ const ALIAS_MAP = expandAliases();
 // mis. "duh"/"dah" saat prefix = "d" — tidak memicu balasan bot.
 const KNOWN_SUBS = new Set(Object.keys(ALIAS_MAP));
 // Perintah tingkat bot, tidak di bawah kategori `boss`: bantuan & ubah prefix.
-const TOP_SUBS = new Set(['help', 'prefix', 'count', 'settings', 'team', 'sim', 'donation', 'steal', 'sticker', 'emoji', 'first', 'names', 'debugmsg', 'dumpmsg', 'autodelete', 'pettrack', 'msg', 'purge', 'w', 'chess']);
+const TOP_SUBS = new Set(['help', 'prefix', 'count', 'settings', 'team', 'sim', 'donation', 'steal', 'sticker', 'emoji', 'first', 'names', 'debugmsg', 'dumpmsg', 'autodelete', 'pettrack', 'msg', 'purge', 'w', 'chess', 'vcstatus']);
 
 function parsePrefixInput(content, prefix) {
   const matched = matchPrefix(content, prefix);
@@ -337,6 +339,10 @@ async function handlePrefixCommand(message, tracker, deps = {}) {
 
   if (sub === 'pettrack') {
     return handlePetTrackCommand(message, args, prefix, { send: _send, rawSub: parsed.rawSub, admin: _isAdmin(message) || _isDeveloper(message) });
+  }
+
+  if (sub === 'vcstatus') {
+    return handleVoiceStatusCommand(message, args, prefix, { send: payload => _send(message, payload), isDeveloper: _isDeveloper });
   }
 
   if (sub === 'w') {

@@ -261,3 +261,43 @@ describe('prefix command handler', () => {
     assert.strictEqual(old.calls.length, 0, 'prefix lama tidak boleh lagi memicu perintah');
   });
 });
+
+describe('vcstatus lewat prefix', () => {
+  function voiceMessage(content, { admin = true, channel = { id: '111111111111111111', name: 'Mabar', type: 2 } } = {}) {
+    const calls = [];
+    const sent = [];
+    return {
+      calls,
+      sent,
+      guildId: 'guild1',
+      author: { id: 'user1', bot: false },
+      content,
+      member: { permissions: { has: () => admin }, voice: { channel } },
+      guild: { channels: { cache: new Map([[channel.id, channel]]), fetch: async () => channel }, roles: { fetch: async () => ({}) } },
+      client: { rest: { put: async (route, options) => { calls.push({ route, options }); } } },
+      reply: async payload => { sent.push(payload); },
+    };
+  }
+
+  it('memasang status channel voice dari channel yang dimasuki', async () => {
+    const { handlePrefixCommand } = require('../src/commands/prefix');
+    const message = voiceMessage('d vcs Mabar jam 8');
+    const calls = [];
+    await handlePrefixCommand(message, null, { send: async (m, payload) => { calls.push(payload); } });
+
+    assert.strictEqual(message.calls.length, 1);
+    assert.strictEqual(message.calls[0].route, '/channels/111111111111111111/voice-status');
+    assert.deepStrictEqual(message.calls[0].options, { body: { status: 'Mabar jam 8' } });
+    assert.match(calls[0].content, /Status \*\*#Mabar\*\* diubah/);
+  });
+
+  it('menolak anggota tanpa izin Manage Channels', async () => {
+    const { handlePrefixCommand } = require('../src/commands/prefix');
+    const message = voiceMessage('d vcs Mabar', { admin: false });
+    const calls = [];
+    await handlePrefixCommand(message, null, { send: async (m, payload) => { calls.push(payload); } });
+
+    assert.strictEqual(message.calls.length, 0);
+    assert.match(calls[0].content, /Butuh izin/);
+  });
+});
