@@ -202,7 +202,11 @@ function passiveLines(list = []) {
   return list.map(passive => {
     const percentile = passivePercentile(passive.name, passive.value);
     const suffix = percentile == null ? '' : ` (${Math.round(percentile)}%)`;
-    return `${passive.emoji} **${passive.name}** — **${passive.value ?? '?'}%**${suffix}`;
+    // Pasif efek tetap (mis. Sturdy) tidak punya angka quality, jadi tanpa nilai
+    // cukup tampilkan namanya; angka tanpa "%" di kartu juga tidak diberi "%".
+    if (!Number.isFinite(passive.value)) return `${passive.emoji} **${passive.name}**`;
+    const unit = passive.percent === false ? '' : '%';
+    return `${passive.emoji} **${passive.name}** — **${passive.value}${unit}**${suffix}`;
   }).join('\n') || '-';
 }
 
@@ -325,7 +329,9 @@ function passiveBreakdownLines(list = [], compareList = []) {
       );
       const prefix = delta ? delta + ' ' : '';
       const percentileText = percentile != null ? `: ${battleEmoji.rankEmoji(percentile)} ${Math.round(percentile)}%` : '';
-      lines.push(`> ${prefix}${passive.emoji} **${value ?? '?'}** (${rangeText(range)}${percentileText})`);
+      // Pasif efek tetap tidak punya rentang, jadi tidak ada "(?)" yang perlu dicetak.
+      const rangeSuffix = range ? ` (${rangeText(range)}${percentileText})` : '';
+      lines.push(`> ${prefix}${passive.emoji} **${value ?? '?'}**${rangeSuffix}`);
     });
   });
   return lines.join('\n') || '-';
@@ -491,6 +497,6 @@ module.exports = {
   isRerollCard, parseRerollCard, parseBlock, buildPanelEmbed,
   deltaEmoji, passivePercentile, componentTexts, componentCustomIds, nestedComponents, resolveEmoji, resolveCardEmojis,
   findButtonEmoji, componentEmojiTokens, classifyEntries, statLine, buffLabelEmoji,
-  statRange, rangeText, valuePercentile, breakdownLines, passiveBreakdownLines, qualityRangeLines,
+  statRange, rangeText, valuePercentile, breakdownLines, passiveLines, passiveBreakdownLines, qualityRangeLines,
   handleMessage, handleReaction, handleUpdate,
 };

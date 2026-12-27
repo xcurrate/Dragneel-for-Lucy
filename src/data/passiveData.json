@@ -918,6 +918,27 @@
         "conser",
         "conservation"
       ]
+    },
+    {
+      "id": 31,
+      "name": "Sturdy",
+      "emojis": [
+        "<:sturdy:1586810719079370832>"
+      ],
+      "category": "defense",
+      "summary": "Sekali per battle, serangan langsung yang fatal menyisakan 1% HP maksimum (minimal 1 HP).",
+      "sourceText": "Once per battle, a lethal direct attack leaves **1%** of Max HP (minimum 1 HP). If current HP is below that threshold, HP stays the same.",
+      "qualityList": [],
+      "fixedEffect": true,
+      "unique": true,
+      "hooks": [
+        "preventLethal"
+      ],
+      "aliases": [
+        "sturdy",
+        "stur"
+      ],
+      "emojiNote": "Baru tersedia 1 token emoji (sturdy); varian rank lain belum ada."
     }
   ]
 }

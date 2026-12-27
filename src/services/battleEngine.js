@@ -137,6 +137,18 @@ function inflictDamage(ctx, attacker, target, rawDamage, type, { bypassRes = fal
 
   let total = bucket.amount + bucket.bonus;
   if (total < 0) total = 0;
+  // Pasif penyelamat (Sturdy) boleh memotong damage yang akan fatal. Hanya
+  // serangan langsung: damage DOT (`ctx.dot`) dan damage pindahan
+  // (`ctx.redirecting`) tidak dihitung.
+  if (!ctx.dot && !ctx.redirecting && total > 0 && target.stats.hp[0] > 0 && total >= target.stats.hp[0]) {
+    for (const passive of target.weapon?.passives || []) {
+      const replaced = passive.preventLethal?.(ctx, target, attacker, total, type);
+      if (Number.isFinite(replaced)) {
+        total = replaced;
+        break;
+      }
+    }
+  }
   // Nilai mentah dipakai pasif yang mengulang serangan (Double Strike) agar
   // resistensi sasaran dihitung sekali lagi, bukan dua kali dari nilai final.
   ctx.lastHit = { raw: rawDamage, total, type, target };

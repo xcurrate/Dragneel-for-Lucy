@@ -200,6 +200,21 @@ const PASSIVES = {
     },
   }),
 
+  // Sturdy: sekali per battle, serangan langsung yang fatal menyisakan 1% Max HP
+  // (minimal 1 HP). Kalau HP saat itu sudah di bawah ambang, HP tidak berubah —
+  // karena itu damage dipotong sampai 0, bukan HP dinaikkan ke ambang.
+  31: (stats) => ({
+    id: 31, name: 'Sturdy', stats, used: false,
+    preventLethal(ctx, unit, attacker, total) {
+      if (this.used) return undefined;
+      const hp = unit.stats.hp[0];
+      if (!(hp > 0) || total < hp) return undefined;
+      this.used = true;
+      const floor = Math.max(1, Math.round(engine().maxHp(unit) * 0.01));
+      return Math.max(0, hp - Math.min(hp, floor));
+    },
+  }),
+
   29: (stats) => ({
     id: 29, name: 'Purification', stats, turns: 0,
     postTurn(ctx, unit) {

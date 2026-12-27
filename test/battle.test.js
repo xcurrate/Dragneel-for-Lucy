@@ -2791,7 +2791,9 @@ describe('Resurrection Staff', () => {
 describe("Vanguard's Banner", () => {
   function setup() {
     const rng = rngModule.createRng(11);
-    const unit = engine.buildUnit({ label: 'banner', level: 50, coeffs: COEFFS_STRONG, weapon: { id: 16 } }, rng);
+    // Tanpa pasif: tes ini menguji mekanik Banner, bukan undian pasif yang
+    // berubah setiap kali daftar pasif bertambah.
+    const unit = engine.buildUnit({ label: 'banner', level: 50, coeffs: COEFFS_STRONG, weapon: { id: 16, passives: [] } }, rng);
     const ally = engine.buildUnit({ label: 'ally', level: 50, coeffs: COEFFS_STRONG }, rng);
     const foe = engine.buildUnit({ label: 'foe', level: 50, coeffs: COEFFS_STRONG }, rng);
     unit.team = [unit, ally]; unit.foes = [foe];
@@ -4696,5 +4698,69 @@ describe('Armor of Retribution', () => {
     // Pantulan pertama 150 masuk ke armor lawan, lalu pantulan balikannya
     // diblokir `ctx.reflecting` sehingga HP lawan hanya turun sekali.
     assert.strictEqual(foeHp - them[0].stats.hp[0], 150);
+  });
+});
+
+describe('Sturdy', () => {
+  const rng = rngModule.createRng(21);
+  const { rollPassives } = require(path.join(ROOT, 'src/services/battlePassives'));
+  let seq = 0;
+  const unit = (hp = 100) => ({
+    pid: ++seq,
+    nickname: `u${seq}`,
+    stats: {
+      hp: [hp, 5000, 5000, 0], wp: [0, 1000, 1000, 0],
+      mag: [0, 0], att: [0, 0], pr: [0, 0], mr: [0, 0],
+    },
+    buffs: [], weapon: { passives: [createPassive(31, 100, rng)], alterStats() {} }, team: [], foes: [],
+  });
+  const ctxOf = () => ({ rng, tags: new Set(), damageDealt: 0, damageBySide: { player: 0, enemy: 0 } });
+
+  it('serangan langsung fatal menyisakan 1% HP maksimum, sekali per battle', () => {
+    const me = [unit(100)];
+    const them = [unit(9999)];
+    const ctx = ctxOf();
+    assert.strictEqual(engine.inflictDamage(ctx, them[0], me[0], 4000, engine.PHYSICAL), 50);
+    assert.strictEqual(me[0].stats.hp[0], 50, '1% dari 5000');
+    assert.strictEqual(me[0].weapon.passives[0].used, true);
+    engine.inflictDamage(ctx, them[0], me[0], 4000, engine.PHYSICAL);
+    assert.ok(me[0].stats.hp[0] <= 0, 'serangan fatal kedua tidak diselamatkan');
+  });
+
+  it('HP tidak dinaikkan kalau sudah di bawah ambang', () => {
+    const me = [unit(30)];
+    const them = [unit(9999)];
+    assert.strictEqual(engine.inflictDamage(ctxOf(), them[0], me[0], 4000, engine.PHYSICAL), 0);
+    assert.strictEqual(me[0].stats.hp[0], 30, 'HP tetap sama');
+  });
+
+  it('tidak aktif pada serangan yang tidak fatal', () => {
+    const me = [unit(4000)];
+    const them = [unit(9999)];
+    assert.strictEqual(engine.inflictDamage(ctxOf(), them[0], me[0], 1000, engine.PHYSICAL), 1000);
+    assert.strictEqual(me[0].stats.hp[0], 3000);
+    assert.strictEqual(me[0].weapon.passives[0].used, false, 'jatah belum terpakai');
+  });
+
+  it('tidak aktif pada damage DOT maupun damage pindahan Protection', () => {
+    const dot = [unit(100)];
+    const ctxDot = ctxOf();
+    ctxDot.dot = true;
+    engine.inflictDamage(ctxDot, unit(9999), dot[0], 4000, engine.MAGICAL);
+    assert.ok(dot[0].stats.hp[0] <= 0, 'damage DOT tidak diselamatkan');
+
+    const moved = [unit(100)];
+    const ctxMoved = ctxOf();
+    ctxMoved.redirecting = true;
+    engine.inflictDamage(ctxMoved, unit(9999), moved[0], 4000, engine.PHYSICAL);
+    assert.ok(moved[0].stats.hp[0] <= 0, 'damage pindahan tidak diselamatkan');
+  });
+
+  it('rollPassives tidak pernah memberi Sturdy dua kali dalam satu senjata', () => {
+    for (let seed = 1; seed <= 40; seed++) {
+      const picked = rollPassives(3, rngModule.createRng(seed), 100);
+      const sturdy = picked.filter(p => p.id === 31);
+      assert.ok(sturdy.length <= 1, `seed ${seed} memberi ${sturdy.length} Sturdy`);
+    }
   });
 });

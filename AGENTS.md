@@ -546,6 +546,18 @@ Port dari `battle/` Lucy. Beberapa perilaku **tidak** boleh "dirapikan" karena m
   134). Jangan menomori ulang `id`: `team_slots.weapon_id` menyimpan id repo, jadi penomoran
   ulang diam-diam mengganti senjata tim user. `resolveWeapon` menerima keduanya — `id` dulu,
   lalu `lucyId` — sehingga `d w 134` tetap Staff of Noel, bukan Armor of Retribution.
+- **Sturdy (31) pasif pertama tanpa quality.** Kartu hanya menulis angka tetap (1%), jadi
+  `qualityList` kosong dan diberi penanda `fixedEffect: true`; `weaponCalc` dan
+  `weaponRerollHelper` sudah aman untuk pasif tanpa slot (tidak ada `(?)` atau `?%`), dan
+  blueprint hanya menulis aliasnya. Hook `preventLethal` dipanggil `inflictDamage` sebelum HP
+  dikurangi, hanya untuk serangan langsung (`ctx.dot`/`ctx.redirecting` dilewati). "HP tetap
+  sama bila sudah di bawah ambang" diimplementasikan sebagai damage dipotong jadi 0, bukan HP
+  dinaikkan ke ambang. Pasif ini juga `unique: true`, jadi `rollPassives` memasangnya maksimal
+  sekali per senjata.
+- **Tes yang memakai `buildUnit` tanpa `passives` ikut berubah setiap daftar pasif bertambah.**
+  Undian pasif memakai RNG yang sama dengan build unit, jadi menambah satu pasif bisa mengganti
+  pasif yang didapat (mis. Vanguard's Banner tiba-tiba mendapat Energize dan WP-nya naik). Kalau
+  tes bukan tentang pasif, tulis `weapon: { id, passives: [] }` supaya deterministik.
 - **Tim pemain selalu menyerang lebih dulu**, sama seperti Lucy yang memanggil `executeTurn` dengan
   tim pemain sebagai `team`. Jangan mengacak sisi pembuka "supaya mirror 50%": keuntungan
   giliran pertama adalah bagian dari hasil yang diukur simulasi.

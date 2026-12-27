@@ -287,3 +287,23 @@ describe('weapon reroll helper — Living Hive 2 stat', () => {
     assert.match(lines, /\*\*6\.4\*\* \(2-8: .*73%\)/);
   });
 });
+
+describe('weapon reroll helper — pasif efek tetap', () => {
+  it('Sturdy tampil tanpa persentil dan tanpa rentang', () => {
+    const block = helper.parseBlock(`<:rsturdy:1> **[NEW]** Armor of Retribution
+**ID:** \`AR1\`
+**Kualitas:** <:rare:2> 55%
+**Kerusakan:** \`FINE\`
+**Biaya WP:** 150 <:wp:3>
+**Deskripsi:** Berikan **50%** dari <:pr:4> PR kamu kepada seluruh tim.
+
+<:sturdy:5> **Sturdy** - Sekali per battle, serangan langsung fatal menyisakan **1%** dari HP maksimum.`);
+    const sturdy = block.entries.find(entry => entry.name === 'Sturdy');
+    assert.equal(sturdy.value, 1);
+    assert.equal(helper.passivePercentile('Sturdy', 1), null, 'efek tetap tidak punya quality');
+    const lines = helper.passiveBreakdownLines([{ ...sturdy, ranges: [] }]);
+    assert.match(lines, /\*\*1\*\*/);
+    assert.doesNotMatch(lines, /\?/);
+    assert.match(helper.passiveLines([{ ...sturdy, ranges: [] }]), /\*\*Sturdy\*\* — \*\*1%\*\*/);
+  });
+});

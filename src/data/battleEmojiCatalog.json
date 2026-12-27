@@ -1094,6 +1094,14 @@
         "<:lwp:1541923240543264789>",
         "<:fwp:1541923291789402242>"
       ]
+    },
+    {
+      "key": "sturdy",
+      "name": "Sturdy",
+      "emojis": [
+        "<:sturdy:1586810719079370832>"
+      ],
+      "emojiNote": "Baru tersedia 1 token emoji (sturdy); varian rank lain belum ada."
     }
   ]
 }
