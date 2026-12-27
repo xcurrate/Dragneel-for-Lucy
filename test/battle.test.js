@@ -4571,7 +4571,9 @@ describe('Armor of Retribution', () => {
     assert.strictEqual(w.lucyId, 134);
     assert.strictEqual(w.name, 'Armor of Retribution');
     assert.strictEqual(data.findWeapon('armorretribution').id, 135);
-    assert.deepStrictEqual(w.qualityList, [[10, 20], [10, 20]]);
+    assert.deepStrictEqual(w.qualityList, [[10, 20], [10, 20], [25, 50]]);
+    assert.deepStrictEqual(w.statKeys, ['pr', 'mr', 'protection']);
+    assert.deepStrictEqual(w.descSlots, [0, 0, 2], 'PR dan MR memakai angka deskripsi yang sama');
     assert.strictEqual(w.passiveCount, 1);
     assert.deepStrictEqual(w.buffList, [24]);
     assert.strictEqual(w.ability.kind, 'retribution_armor');
@@ -4581,8 +4583,8 @@ describe('Armor of Retribution', () => {
 
   it('quality 0 = 10% dan 250 WP, quality 100 = 20% dan 150 WP', () => {
     const w = data.findWeapon('aretri');
-    assert.deepStrictEqual(weaponModule.weaponStats(w, 0), [10, 10]);
-    assert.deepStrictEqual(weaponModule.weaponStats(w, 100), [20, 20]);
+    assert.deepStrictEqual(weaponModule.weaponStats(w, 0), [10, 10, 25]);
+    assert.deepStrictEqual(weaponModule.weaponStats(w, 100), [20, 20, 50]);
     assert.strictEqual(weaponModule.buildWeapon({ id: 135, quality: 0 }, rng, 0).manaCost, 250);
     assert.strictEqual(armor().manaCost, 150);
   });

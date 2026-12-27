@@ -246,3 +246,77 @@ describe('weapon ability berupa buff', () => {
     assert.doesNotMatch(text, /\*\*\?\*\*/);
   });
 });
+
+describe('kartu Armor of Retribution', () => {
+  const MAIN = [
+    '## Armor of Retribution milik nnneozen',
+    '**Nama:** Armor of Retribution',
+    '**Pemilik:** @nnneozen',
+    '**ID:** `70BI`',
+    '**Nilai Jual:** <:lucent:1564869646199558184> 600 / <:shards:1521955738950439032> 25',
+    '**Kualitas:** <:epic:1521986864444084224> 72%',
+    '**Kerusakan:** `WORN`',
+    '**Biaya WP:** 141 <:wp:1523723591194120354>',
+  ].join('\n');
+  const DESC = [
+    '### __Deskripsi__',
+    'Meningkatkan <:pr:1541928475454079077> PR dan <:mr:1523723644243804281> MR sebesar **13.7%**. '
+      + 'Saat terkena serangan langsung, pantulkan **25%** damage yang diterima sebagai damage murni dan berikan '
+      + '<:vdisruption:1586798058182549776> **Vital Disruption** selama 2 giliran. Skill aktif memberi '
+      + '<:protection:1586797793341870201> **Protection** kepada tim selama 2 giliran dan mengalihkan **46%** '
+      + 'damage sekutu ke pemakai.',
+    '> <:protection:1586797793341870201> __**Protection**__ - Pemakai armor menanggung **46%** dari damage yang diterima sekutu ini.',
+    '> <:vdisruption:1586798058182549776> __**Vital Disruption**__ - Mengurangi pemulihan '
+      + '<:hp:1541928276165922906> HP dan <:wp:1523723591194120354> WP yang diterima sebesar **30%**.',
+    '',
+    '<:mconser:1571810194281992253> __**Conservation**__ - Mengurangi biaya <:wp:1523723591194120354>WP saat menggunakan weapon sebesar **18.5%**.',
+  ].join('\n');
+
+  function result() {
+    const message = {
+      id: '1586855731607371952',
+      author: { id: LUCY },
+      components: [{
+        type: 17,
+        components: [{ type: 10, content: MAIN }, { type: 10, content: DESC }],
+      }],
+    };
+    return calc.calculate(calc.parseWeaponCard(message));
+  }
+
+  it('membaca PR, MR, dan persen damage yang dialihkan dari deskripsi', () => {
+    const calcResult = result();
+    assert.deepStrictEqual(
+      calcResult.weaponSlots.map(slot => [slot.statKey, slot.value, Math.round(slot.quality)]),
+      [['pr', 13.7, 37], ['mr', 13.7, 37], ['protection', 46, 84]],
+    );
+    assert.deepStrictEqual(
+      calcResult.buffSlots[0].slots.map(slot => [slot.value, Math.round(slot.quality)]),
+      [[46, 84]],
+    );
+    assert.equal(calcResult.mana.value, 141);
+    assert.deepStrictEqual(
+      calcResult.passiveSlots.map(slot => [slot.def.name, slot.slots[0].value]),
+      [['Conservation', 18.5]],
+    );
+    assert.deepStrictEqual(calcResult.warnings, []);
+  });
+
+  it('kualitas rata-rata sama dengan kartu Lucy (72%)', () => {
+    const calcResult = result();
+    assert.equal(Math.round(calcResult.average), 72);
+    assert.equal(Math.round(calcResult.maxQuality), 74);
+    assert.equal(Math.round(calcResult.passiveMin), 57);
+    assert.equal(calcResult.blueprint, 'armorretribution 37,37,84,84,100 conserve 90');
+  });
+
+  it('breakdown menampilkan enam baris termasuk PR, MR, dan Protection', () => {
+    const detail = calc.detailSections(result()).join('\n');
+    assert.match(detail, /<:pr:[^>]+> \*\*13\.7\*\* \(Range: 10-20/);
+    assert.match(detail, /<:mr:[^>]+> \*\*13\.7\*\* \(Range: 10-20/);
+    assert.match(detail, /\*\*46\*\* \(Range: 25-50/);
+    assert.match(detail, /<:wp:[^>]+> \*\*141\*\* \(Range: 250-150/);
+    assert.match(detail, /\*\*18\.5\*\* \(Range: 5-20/);
+    assert.match(detail, /\*\*72%\*\*/);
+  });
+});

@@ -295,6 +295,21 @@ function breakdownLines(block, weapon, compareBlock) {
       lines.push(statLine(battleEmoji.statIcon(weapon.ability.stat), value, abilityRange, compareValue, abilityRange));
     });
   }
+  // Senjata tanpa `ability.stat` menaruh beberapa stat di deskripsi (Armor of
+  // Retribution: PR, MR, lalu persen damage yang dialihkan).
+  if (!weapon?.ability?.stat && Array.isArray(weapon?.statKeys) && weapon.statKeys.length) {
+    const values = (block.descriptionValues && block.descriptionValues.length)
+      ? block.descriptionValues
+      : (block.descriptionValue != null ? [block.descriptionValue] : []);
+    const compareValues = (compareBlock?.descriptionValues && compareBlock.descriptionValues.length)
+      ? compareBlock.descriptionValues
+      : [];
+    weapon.statKeys.forEach((key, index) => {
+      const source = weapon.descSlots?.[index] ?? index;
+      const range = weapon.qualityList?.[index] || null;
+      lines.push(statLine(battleEmoji.statIcon(key), values[source], range, compareValues[source], range));
+    });
+  }
   const currentBuffs = classifyEntries(compareBlock, weapon).buffs;
   classifyEntries(block, weapon).buffs.forEach((buff, buffIndex) => {
     const compare = currentBuffs[buffIndex];

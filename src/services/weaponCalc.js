@@ -187,14 +187,18 @@ function calculate(card) {
 
   const fallback = card.quality ?? battleData.DEFAULT_QUALITY;
   // Weapon yang ability-nya berupa buff (tanpa statKey) sudah diwakili buffSlots;
-  // qualityList-nya sama dengan buff, jadi jangan dihitung dua kali.
-  const abilityIsBuff = !def.ability?.stat && (def.buffList || []).length > 0;
+  // qualityList-nya sama dengan buff, jadi jangan dihitung dua kali. Senjata
+  // dengan `statKeys` tetap punya stat sendiri (mis. Armor of Retribution:
+  // PR, MR, lalu persen damage yang dialihkan) sehingga tidak boleh dilewati.
+  const abilityIsBuff = !def.ability?.stat && (def.buffList || []).length > 0 && !def.statKeys;
   result.weaponSlots = abilityIsBuff ? [] : (def.qualityList || []).map((range, i) => {
-    const value = card.descPcts[i] ?? null;
+    // Satu angka di deskripsi bisa dipakai beberapa slot (PR dan MR memakai
+    // persen yang sama); `descSlots` memetakan slot ke urutan angka itu.
+    const value = card.descPcts[def.descSlots?.[i] ?? i] ?? null;
     const quality = invertQuality(value, range);
     if (quality == null) result.warnings.push('Stat senjata tidak terbaca dari kartu; memakai kualitas rata-rata.');
     return {
-      statKey: def.ability?.stat || battleData.statOrder?.[i + 1] || 'att',
+      statKey: def.statKeys?.[i] || def.ability?.stat || battleData.statOrder?.[i + 1] || 'att',
       value,
       range,
       quality: quality ?? fallback,
@@ -382,8 +386,18 @@ function summaryText(calc) {
     + `${weaponEmoji(calc.def.id, calc.average)} \`${calc.blueprint}\``;
 }
 
+// Slot stat bisa memakai emoji buff bila namanya sama dengan buff senjata
+// (Armor of Retribution: slot ketiga = persen damage yang dialihkan Protection).
+function statSlotLabel(def, statKey) {
+  const buff = (def?.buffList || [])
+    .map(id => battleData.buffById(id))
+    .find(item => item && String(item.name).toLowerCase() === String(statKey).toLowerCase());
+  if (buff?.emoji) return resolveToken(buff.emoji, battleEmoji.statIcon(statKey));
+  return battleEmoji.statIcon(statKey);
+}
+
 function breakdownLines(calc) {
-  const lines = calc.weaponSlots.map(slot => slotLine(battleEmoji.statIcon(slot.statKey), slot));
+  const lines = calc.weaponSlots.map(slot => slotLine(statSlotLabel(calc.def, slot.statKey), slot));
   for (const buff of calc.buffSlots) {
     const label = resolveToken(buff.emoji, '✨');
     lines.push(...buff.slots.map(slot => slotLine(label, slot)));

@@ -307,3 +307,18 @@ describe('weapon reroll helper — pasif efek tetap', () => {
     assert.match(helper.passiveLines([{ ...sturdy, ranges: [] }]), /\*\*Sturdy\*\* — \*\*1%\*\*/);
   });
 });
+
+describe('weapon reroll helper — senjata multi stat', () => {
+  it('Armor of Retribution menampilkan PR, MR, dan persen damage yang dialihkan', () => {
+    const block = helper.parseBlock('<:mrstaff:1> **[NEW]** Armor of Retribution | **ID:** `70BI` | '
+      + '**Kualitas:** <:epic:2> 72% | **Kerusakan:** `WORN` | **Biaya WP:** 141 <:wp:3> | '
+      + '**Deskripsi:** Meningkatkan PR dan MR sebesar **13.7%**. Pantulkan **25%** damage yang diterima. '
+      + 'Mengalihkan **46%** damage sekutu ke pemakai.');
+    const weapon = require('../src/data/battleData').findWeapon('armorretribution');
+    const lines = helper.breakdownLines(block, weapon, null);
+    assert.match(lines, /\*\*13\.7\*\* \(10-20: /, 'PR/MR memakai angka 13.7');
+    assert.match(lines, /\*\*46\*\* \(25-50: /, 'persen alihkan memakai angka 46');
+    assert.match(lines, /\*\*141\*\* \(250-150: /);
+    assert.doesNotMatch(lines, /\(\?/);
+  });
+});

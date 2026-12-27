@@ -554,6 +554,16 @@ Port dari `battle/` Lucy. Beberapa perilaku **tidak** boleh "dirapikan" karena m
   sama bila sudah di bawah ambang" diimplementasikan sebagai damage dipotong jadi 0, bukan HP
   dinaikkan ke ambang. Pasif ini juga `unique: true`, jadi `rollPassives` memasangnya maksimal
   sekali per senjata.
+- **Senjata dengan stat sendiri + ability buff butuh `statKeys`/`descSlots`.** `weaponCalc`
+  melewati `qualityList` senjata kalau ability-nya berupa buff (karena qualityList-nya duplikat
+  buff). Armor of Retribution punya PR, MR, **dan** persen damage yang dialihkan, jadi
+  `qualityList`-nya tiga slot dan diberi `statKeys: ["pr","mr","protection"]` supaya tidak
+  dilewati dan labelnya benar. Satu angka di deskripsi bisa dipakai beberapa slot: `descSlots`
+  memetakan slot → urutan angka di deskripsi (kartu Lucy menulis 13.7 untuk PR dan MR, lalu 25
+  pantulan, lalu 46 dialihkan → `[0,0,2]`). Slot ketiga sengaja ikut dihitung walau buff
+  Protection punya rentang sama: rata-rata Lucy memasukkan keduanya (Kualitas 72% = rata-rata
+  37,37,84,84,100,90). Kalau kartu Lucy menampilkan Kualitas yang beda dengan hasil hitung,
+  bandingkan dulu jumlah slot-nya, bukan rentangnya.
 - **Tes yang memakai `buildUnit` tanpa `passives` ikut berubah setiap daftar pasif bertambah.**
   Undian pasif memakai RNG yang sama dengan build unit, jadi menambah satu pasif bisa mengganti
   pasif yang didapat (mis. Vanguard's Banner tiba-tiba mendapat Energize dan WP-nya naik). Kalau

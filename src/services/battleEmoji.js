@@ -129,6 +129,8 @@ function allTokens() {
     if (weapon.defaultEmoji) tokens.push(weapon.defaultEmoji);
   }
   for (const passive of passiveData.passives) tokens.push(...(passive.emojis || []));
+  // Buff/debuff juga tampil di kartu senjata dan weapon calc.
+  for (const buff of data.buffs()) if (buff.emoji) tokens.push(buff.emoji);
   tokens.push(...RANK_TOKENS);
   tokens.push(...Object.values(dex.STAT_ICONS));
   return [...new Set(tokens)];

@@ -1938,7 +1938,21 @@
         [
           10,
           20
+        ],
+        [
+          25,
+          50
         ]
+      ],
+      "statKeys": [
+        "pr",
+        "mr",
+        "protection"
+      ],
+      "descSlots": [
+        0,
+        0,
+        2
       ],
       "manaRange": [
         250,
@@ -1959,7 +1973,7 @@
         "pr": 0,
         "mr": 1
       },
-      "statCount": 2,
+      "statCount": 3,
       "passiveOptions": [
         "Double Strike",
         "Sturdy"
@@ -1967,7 +1981,8 @@
       "abilityNote": "Pasif: PR dan MR naik 10-20%. Saat terkena serangan langsung, 25% damage yang diterima dipantulkan sebagai damage murni dan Vital Disruption (2 turn) menempel ke penyerang. Skill aktif: Protection 2 turn ke seluruh tim, memindahkan 25-50% damage sekutu ke pemakai.",
       "assumptionNotes": [
         "Sumber tidak menyebut pemakai kehilangan serangan saat memasang Protection, jadi ability tidak memakai skippedAttack (berbeda dari Briar-Heart Staff yang eksplisit menahan serangan).",
-        "Dua slot stat mengikuti urutan teks: slot 1 = PR, slot 2 = MR. Keduanya persen dari PR/MR dasar hewan, sama seperti pasif Magical Resistance.",
+        "Tiga slot stat mengikuti urutan teks: PR, MR, lalu persen damage sekutu yang dialihkan. Angka di deskripsi berurutan 13.7 (PR/MR), 25 (pantulan), 46 (dialihkan), jadi `descSlots` = [0, 0, 2] — PR dan MR memakai angka yang sama.",
+        "Slot ketiga sengaja dipertahankan walau buff Protection punya rentang yang sama: kartu Lucy menghitungnya di rata-rata kualitas (Kualitas 72% = rata-rata 37,37,84,84,100,90).",
         "25% pantulan dan 2 turn Vital Disruption tidak punya slot quality di sumber, jadi disimpan tetap di ability."
       ],
       "pristineEmojis": [
