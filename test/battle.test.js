@@ -22,8 +22,8 @@ const COEFFS_WEAK = { hp: 4, att: 2, pr: 3, wp: 1, mag: 1, mr: 2 };
 describe('data battle Lucy', () => {
   it('memuat hewan, senjata, dan buff dengan jumlah yang diharapkan', () => {
     assert.strictEqual(data.animals().length, 24);
-    assert.strictEqual(data.weapons().length, 33);
-    assert.strictEqual(data.buffs().length, 21);
+    assert.strictEqual(data.weapons().length, 34);
+    assert.strictEqual(data.buffs().length, 23);
   });
 
   it('mencari hewan lewat alias', () => {
@@ -4540,5 +4540,161 @@ describe('stat final dan boss raid', () => {
   it('menolak jumlah -ehp yang tidak cocok', () => {
     const result = simCommand.applyEnemyOptions([{ label: 'a' }], { '-ehp': '1/2,3/4' });
     assert.match(result.error, /butuh 1 pasangan/);
+  });
+});
+
+describe('Armor of Retribution', () => {
+  const buffs = require(path.join(ROOT, 'src/services/battleBuffs'));
+  const rng = rngModule.createRng(11);
+  let seq = 0;
+  const unit = name => ({
+    pid: ++seq,
+    nickname: name,
+    stats: {
+      hp: [5000, 5000, 5000, 0], wp: [2000, 2000, 2000, 0],
+      mag: [1000, 0], att: [1000, 0], pr: [100, 0], mr: [200, 0],
+    },
+    buffs: [], weapon: null, team: [], foes: [],
+  });
+  const link = (mine, theirs) => {
+    for (const u of mine) { u.team = mine; u.foes = theirs; }
+    for (const u of theirs) { u.team = theirs; u.foes = mine; }
+  };
+  const ctxOf = () => ({ rng, tags: new Set(), damageDealt: 0, damageBySide: { player: 0, enemy: 0 } });
+  const armor = () => weaponModule.buildWeapon({ id: 135, quality: 100, passives: [] }, rng, 100);
+
+  it('dikenali lewat alias dengan dua slot stat PR dan MR', () => {
+    const w = data.findWeapon('aretri');
+    assert.strictEqual(w.id, 135);
+    assert.strictEqual(w.lucyId, 134);
+    assert.strictEqual(w.name, 'Armor of Retribution');
+    assert.strictEqual(data.findWeapon('armorretribution').id, 135);
+    assert.deepStrictEqual(w.qualityList, [[10, 20], [10, 20]]);
+    assert.strictEqual(w.passiveCount, 1);
+    assert.deepStrictEqual(w.buffList, [24]);
+    assert.strictEqual(w.ability.kind, 'retribution_armor');
+    assert.strictEqual(w.ability.duration, 2);
+    assert.deepStrictEqual(w.statBoost, { pr: 0, mr: 1 });
+  });
+
+  it('quality 0 = 10% dan 250 WP, quality 100 = 20% dan 150 WP', () => {
+    const w = data.findWeapon('aretri');
+    assert.deepStrictEqual(weaponModule.weaponStats(w, 0), [10, 10]);
+    assert.deepStrictEqual(weaponModule.weaponStats(w, 100), [20, 20]);
+    assert.strictEqual(weaponModule.buildWeapon({ id: 135, quality: 0 }, rng, 0).manaCost, 250);
+    assert.strictEqual(armor().manaCost, 150);
+  });
+
+  it('menaikkan PR dan MR sebesar persen stat dasarnya', () => {
+    const me = [unit('armor')];
+    me[0].weapon = armor();
+    me[0].weapon.alterStats(me[0].stats);
+    assert.deepStrictEqual(me[0].stats.pr, [100, 20]);
+    assert.deepStrictEqual(me[0].stats.mr, [200, 40]);
+  });
+
+  it('memasang Protection ke rekan saja dan membayar WP sekali', () => {
+    const me = [unit('armor'), unit('ally')];
+    const them = [unit('foe')];
+    link(me, them);
+    me[0].weapon = armor();
+    assert.strictEqual(weaponModule.weaponAbility(ctxOf(), me[0].weapon, me[0]), true);
+    const protection = me[1].buffs.find(b => b.id === 24);
+    assert.ok(protection, 'Protection menempel ke rekan');
+    assert.deepStrictEqual(protection.stats, [50]);
+    assert.strictEqual(protection.duration, 2);
+    assert.strictEqual(me[0].buffs.some(b => b.id === 24), false, 'pemakai tidak diproteksi diri sendiri');
+    assert.strictEqual(me[0].stats.wp[0], 1850);
+  });
+
+  it('tidak memakai ability tanpa rekan hidup atau saat WP kurang', () => {
+    const me = [unit('armor')];
+    const them = [unit('foe')];
+    link(me, them);
+    me[0].weapon = armor();
+    assert.strictEqual(weaponModule.weaponAbility(ctxOf(), me[0].weapon, me[0]), false);
+    assert.strictEqual(me[0].stats.wp[0], 2000, 'tidak membayar WP tanpa target');
+
+    const ally = unit('ally');
+    link([me[0], ally], them);
+    me[0].stats.wp[0] = 100;
+    assert.strictEqual(weaponModule.weaponAbility(ctxOf(), me[0].weapon, me[0]), false);
+    assert.strictEqual(ally.buffs.length, 0);
+  });
+
+  it('Protection memindahkan 50% damage rekan ke pemakai armor', () => {
+    const me = [unit('armor'), unit('ally')];
+    const them = [unit('foe')];
+    link(me, them);
+    me[0].weapon = armor();
+    const ctx = ctxOf();
+    weaponModule.weaponAbility(ctx, me[0].weapon, me[0]);
+
+    const allyHp = me[1].stats.hp[0];
+    const ownerHp = me[0].stats.hp[0];
+    engine.inflictDamage(ctx, them[0], me[1], 1000, engine.PHYSICAL);
+    // PR 100 memotong 1000 menjadi 600; separuhnya (300) pindah ke pemakai,
+    // yang lalu dipotong PR-nya sendiri menjadi 180.
+    assert.strictEqual(allyHp - me[1].stats.hp[0], 300, 'rekan hanya menerima 50%');
+    assert.strictEqual(ownerHp - me[0].stats.hp[0], 180, 'pemakai menahan sisanya');
+  });
+
+  it('memantulkan 25% damage murni dan memasang Vital Disruption ke penyerang', () => {
+    const me = [unit('armor')];
+    const them = [unit('foe')];
+    link(me, them);
+    me[0].weapon = armor();
+    const ctx = ctxOf();
+    const foeHp = them[0].stats.hp[0];
+    const dealt = engine.inflictDamage(ctx, them[0], me[0], 1000, engine.PHYSICAL);
+    // PR 100 -> resistance (100/200)*0.8 = 40%, jadi 600 diterima.
+    assert.strictEqual(dealt, 600);
+    assert.strictEqual(foeHp - them[0].stats.hp[0], 150, '25% dari 600 sebagai damage murni');
+    const disruption = them[0].buffs.find(b => b.id === 25);
+    assert.ok(disruption, 'Vital Disruption menempel ke penyerang');
+    assert.strictEqual(disruption.duration, 2);
+  });
+
+  it('tidak memantulkan damage buff akhir turn maupun damage pindahan Protection', () => {
+    const me = [unit('armor')];
+    const them = [unit('foe')];
+    link(me, them);
+    me[0].weapon = armor();
+    const ctx = ctxOf();
+
+    const foeHp = them[0].stats.hp[0];
+    ctx.dot = true;
+    engine.inflictDamage(ctx, them[0], me[0], 1000, engine.MAGICAL);
+    ctx.dot = false;
+    assert.strictEqual(foeHp - them[0].stats.hp[0], 0, 'damage DOT tidak memicu pantulan');
+
+    ctx.redirecting = true;
+    engine.inflictDamage(ctx, them[0], me[0], 1000, engine.MAGICAL);
+    ctx.redirecting = false;
+    assert.strictEqual(foeHp - them[0].stats.hp[0], 0, 'damage pindahan tidak memicu pantulan');
+  });
+
+  it('Vital Disruption memotong heal dan replenish 30%', () => {
+    const target = unit('korban');
+    const ctx = ctxOf();
+    target.buffs.push(buffs.createBuff(25, { quality: 100, from: target, rng }));
+    target.stats.hp[0] = 1000;
+    assert.strictEqual(engine.heal(ctx, target, 1000, target), 700);
+    target.stats.wp[0] = 0;
+    assert.strictEqual(engine.replenish(ctx, target, 1000, target), 700);
+  });
+
+  it('dua armor tidak saling memantulkan tanpa henti', () => {
+    const me = [unit('armor')];
+    const them = [unit('armor')];
+    link(me, them);
+    me[0].weapon = armor();
+    them[0].weapon = armor();
+    const ctx = ctxOf();
+    const foeHp = them[0].stats.hp[0];
+    engine.inflictDamage(ctx, them[0], me[0], 1000, engine.PHYSICAL);
+    // Pantulan pertama 150 masuk ke armor lawan, lalu pantulan balikannya
+    // diblokir `ctx.reflecting` sehingga HP lawan hanya turun sekali.
+    assert.strictEqual(foeHp - them[0].stats.hp[0], 150);
   });
 });

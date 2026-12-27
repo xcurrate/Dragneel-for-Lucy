@@ -154,6 +154,16 @@ function buildWeapon(spec, rng, globalQuality) {
       statsObj.pr[1] += statsObj.pr[0] * pct;
       statsObj.mr[1] += statsObj.mr[0] * pct;
     }
+    // Bentuk objek memetakan nama stat ke indeks qualityList, mis.
+    // `{ pr: 0, mr: 1 }` = PR naik sebesar stats[0]% dan MR sebesar stats[1]%.
+    if (def.statBoost && typeof def.statBoost === 'object') {
+      for (const [stat, index] of Object.entries(def.statBoost)) {
+        const slot = statsObj[stat];
+        const pct = Number(weapon.stats[index]);
+        if (!slot || !Number.isFinite(pct)) continue;
+        slot[1] += slot[0] * (pct / 100);
+      }
+    }
   };
   // Aegis dan Vanguard's Banner memasang efeknya di awal turn, bukan sebagai
   // ability aktif (Lucy: Shield.preTurn, VanguardsBanner.preTurn).
@@ -171,6 +181,31 @@ function buildWeapon(spec, rng, globalQuality) {
   }
   if (def.ability?.kind === 'thorn_tether') {
     weapon.preTurn = (ctx, unit) => ABILITIES.thorn_tether(ctx, weapon, unit);
+  }
+  if (def.ability?.kind === 'retribution_armor') {
+    // Pantulan memakai damage final yang diterima pemakai. Mesin memanggil hook
+    // ini setelah damage masuk; `ctx.dot` menandai damage buff akhir turn dan
+    // `ctx.redirecting` menandai damage pindahan Protection, karena keduanya
+    // bukan serangan langsung.
+    weapon.onPostAttacked = (ctx, unit, attacker, total) => {
+      if (ctx.dot || ctx.redirecting) return;
+      if (!(total > 0) || !attacker || attacker === unit) return;
+      const e = engine();
+      const reflect = (total * (def.ability.reflect ?? 25)) / 100;
+      // `ctx.reflecting` mencegah dua armor saling memantulkan tanpa henti.
+      if (reflect >= 1 && !ctx.reflecting) {
+        ctx.reflecting = true;
+        try {
+          e.inflictDamage(ctx, unit, attacker, reflect, e.TRUE);
+        } finally {
+          ctx.reflecting = false;
+        }
+      }
+      const buffId = def.ability.disruptionBuff;
+      if (buffId != null) {
+        applyBuff(ctx, buffId, unit, attacker, def.ability.disruptionDuration ?? 2, undefined);
+      }
+    };
   }
   if (def.ability?.kind === 'arbiters_edge') {
     // Stack disimpan di senjata, bukan buff, karena Sin/Virtue bukan efek yang
@@ -553,6 +588,23 @@ const ABILITIES = {
     }
     if (!applied) return false;
     actor.skippedAttack = true;
+    return true;
+  },
+
+  // Armor of Retribution: Protection ke seluruh tim (kecuali pemakai). Pemakai
+  // sendiri sudah menanggung damage lewat buff itu, jadi tidak perlu ditautkan.
+  retribution_armor(ctx, weapon, actor) {
+    const e = engine();
+    const ab = weapon.ability;
+    const buffId = weapon.def.buffList[0];
+    if (buffId == null) return false;
+    const targets = e.aliveOf(actor.team || []).filter(unit => unit !== actor);
+    if (!targets.length) return false;
+    if (actor.stats.wp[0] < weapon.manaCost) return false;
+    e.useMana(actor, weapon.manaCost, ctx);
+    for (const target of targets) {
+      applyBuff(ctx, buffId, actor, target, ab.duration, buffQuality(weapon.def, weapon.quality));
+    }
     return true;
   },
 

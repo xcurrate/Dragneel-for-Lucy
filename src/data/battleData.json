@@ -1914,6 +1914,67 @@
       ],
       "emojiNote": "Baru tersedia 1 token emoji (snoel); varian rank lain belum ada."
     }
+,
+    {
+      "id": 135,
+      "name": "Armor of Retribution",
+      "emojis": [
+        "<:aretri:1586801762105298944>"
+      ],
+      "aliases": [
+        "armorretribution",
+        "armor retribution",
+        "armorofretribution",
+        "aretri",
+        "retribution"
+      ],
+      "lucyId": 134,
+      "type": "DEFENSE",
+      "qualityList": [
+        [
+          10,
+          20
+        ],
+        [
+          10,
+          20
+        ]
+      ],
+      "manaRange": [
+        250,
+        150
+      ],
+      "passiveCount": 1,
+      "buffList": [
+        24
+      ],
+      "ability": {
+        "kind": "retribution_armor",
+        "duration": 2,
+        "reflect": 25,
+        "disruptionBuff": 25,
+        "disruptionDuration": 2
+      },
+      "statBoost": {
+        "pr": 0,
+        "mr": 1
+      },
+      "statCount": 2,
+      "passiveOptions": [
+        "Double Strike",
+        "Sturdy"
+      ],
+      "abilityNote": "Pasif: PR dan MR naik 10-20%. Saat terkena serangan langsung, 25% damage yang diterima dipantulkan sebagai damage murni dan Vital Disruption (2 turn) menempel ke penyerang. Skill aktif: Protection 2 turn ke seluruh tim, memindahkan 25-50% damage sekutu ke pemakai.",
+      "assumptionNotes": [
+        "Sumber tidak menyebut pemakai kehilangan serangan saat memasang Protection, jadi ability tidak memakai skippedAttack (berbeda dari Briar-Heart Staff yang eksplisit menahan serangan).",
+        "Dua slot stat mengikuti urutan teks: slot 1 = PR, slot 2 = MR. Keduanya persen dari PR/MR dasar hewan, sama seperti pasif Magical Resistance.",
+        "25% pantulan dan 2 turn Vital Disruption tidak punya slot quality di sumber, jadi disimpan tetap di ability."
+      ],
+      "pristineEmojis": [
+        "<:aretri:1586801762105298944>"
+      ],
+      "emojiNote": "Baru tersedia 1 token emoji (aretri); varian rank lain belum ada."
+    }
   ],
   "buffs": [
     {
@@ -2219,6 +2280,30 @@
       ],
       "note": "Perisai ke sekutu HP terendah 10-15% dari HP yang dipulihkan; menaikkan STR & MAG sekutu hidup 3-5%.",
       "emoji": "<:noelblessing:1579606429181153362>"
+    }
+,
+    {
+      "id": 24,
+      "name": "Protection",
+      "debuff": false,
+      "qualityList": [
+        [
+          25,
+          50
+        ]
+      ],
+      "note": "Pemakai armor menanggung 25-50% dari damage yang diterima sekutu ini.",
+      "emoji": "<:protection:1586797793341870201>"
+    },
+    {
+      "id": 25,
+      "name": "Vital Disruption",
+      "debuff": true,
+      "qualityList": [],
+      "note": "Mengurangi pemulihan HP dan WP yang diterima sebesar 30%.",
+      "healReduction": 30,
+      "wpReduction": 30,
+      "emoji": "<:vdisruption:1586798058182549776>"
     }
   ],
   "limits": {

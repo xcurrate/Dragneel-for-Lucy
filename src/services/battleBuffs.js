@@ -57,6 +57,8 @@ const STACK = {
   17: 'independent', // Frostbite: tiap stack instance terpisah, dihitung 100 stack
   18: 'independent', // Pest: tiap stack menyerang sendiri lalu hilang
   19: 'independent', // Exposed: tiap stack menambah 1% damage berikutnya
+  24: 'merge', // Protection: pasang ulang memperpanjang durasi
+  25: 'merge', // Vital Disruption: idem, satu debuff per unit
 };
 
 // `merge` berarti durasi digabung; `sameFrom` mempersempitnya ke pemberi sama.
@@ -376,6 +378,44 @@ const FACTORIES = {
       if (intercepted <= 0) return;
       bucket.bonus -= intercepted;
       e.withTag(ctx, 'tether', unit, () => e.replenish(ctx, owner, intercepted, healer || owner));
+    },
+  }),
+
+  // Protection: pemakai Armor of Retribution menanggung sebagian damage yang
+  // masuk ke sekutu ini. Pola pindahnya sama dengan Thorn Tether: potong bucket
+  // sasaran, lalu timpakan sisanya ke pemilik dengan tipe damage aslinya supaya
+  // resistensi pemilik tetap berlaku.
+  24: (def, stats, from) => ({
+    id: 24, name: def.name, debuff: false, defenseBuff: true, stats, duration: 2, from,
+    attacked(ctx, unit, attacker, bucket, type) {
+      const e = engine();
+      const owner = from;
+      if (!owner || owner === unit || !e.isAlive(owner)) return;
+      const incoming = Math.max(0, bucket.amount + bucket.bonus);
+      const shared = incoming * eff(this, stats[0]);
+      if (shared <= 0) return;
+      bucket.bonus -= shared;
+      // Damage pindahan bukan serangan langsung ke pemilik, jadi pantulan
+      // Armor of Retribution tidak ikut terpicu di sini.
+      const before = ctx.redirecting;
+      ctx.redirecting = true;
+      try {
+        e.inflictDamage(ctx, owner, owner, shared, type);
+      } finally {
+        ctx.redirecting = before;
+      }
+    },
+  }),
+
+  // Vital Disruption: pemulihan HP dan WP yang diterima berkurang 30%. Angka ini
+  // tidak punya slot quality di sumber, jadi dibaca tetap dari data.
+  25: (def, stats, from) => ({
+    id: 25, name: def.name, debuff: true, stats, duration: 2, from,
+    healed(ctx, unit, healer, bucket) {
+      bucket.bonus -= (bucket.amount * (def.healReduction ?? 30)) / 100;
+    },
+    replenished(ctx, unit, healer, bucket) {
+      bucket.bonus -= (bucket.amount * (def.wpReduction ?? 30)) / 100;
     },
   }),
 };

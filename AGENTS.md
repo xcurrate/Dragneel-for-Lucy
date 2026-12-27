@@ -534,6 +534,18 @@ Port dari `battle/` Lucy. Beberapa perilaku **tidak** boleh "dirapikan" karena m
   buff yang di deskripsi disebut "2 turns". Tanpa +1, buff tinggal 1 turn saat `preTurn`
   berikutnya, Banner recast tiap turn, dan unit pemakainya tidak pernah menyerang.
   Arcane Scepter boleh `overreplenish` 150%.
+- **Armor of Retribution (135) memakai hook senjata baru `onPostAttacked`.** Mesin memanggilnya
+  di `inflictDamage` setelah damage masuk, karena efeknya "saat terkena serangan langsung" dan
+  butuh angka final. Tiga penanda `ctx` menjaga semantiknya: `ctx.dot` (fase `postTurn`, jadi
+  Poison/Flame/kutukan tidak memicu pantulan), `ctx.redirecting` (damage pindahan Protection),
+  dan `ctx.reflecting` (dua armor tidak saling memantul). `statBoost` kini juga menerima objek
+  `{ pr: 0, mr: 1 }` = nama stat → indeks `qualityList`, untuk senjata yang menaikkan PR/MR
+  sebesar persen dari stat dasarnya.
+- **`id` repo bukan `lucyId`.** Senjata baru memakai id berurutan di repo (Witching Hour 133,
+  Staff of Noel 134, Armor of Retribution 135) sedangkan kartu Lucy menulis `lucyId` (130, 133,
+  134). Jangan menomori ulang `id`: `team_slots.weapon_id` menyimpan id repo, jadi penomoran
+  ulang diam-diam mengganti senjata tim user. `resolveWeapon` menerima keduanya — `id` dulu,
+  lalu `lucyId` — sehingga `d w 134` tetap Staff of Noel, bukan Armor of Retribution.
 - **Tim pemain selalu menyerang lebih dulu**, sama seperti Lucy yang memanggil `executeTurn` dengan
   tim pemain sebagai `team`. Jangan mengacak sisi pembuka "supaya mirror 50%": keuntungan
   giliran pertama adalah bagian dari hasil yang diukur simulasi.

@@ -153,6 +153,9 @@ function inflictDamage(ctx, attacker, target, rawDamage, type, { bypassRes = fal
 
   for (const buff of target.buffs) buff.postAttacked?.(ctx, target, attacker, total, type);
   if (target.weapon) for (const p of target.weapon.passives) p.postAttacked?.(ctx, target, attacker, total, type);
+  // Hook tingkat senjata (Armor of Retribution) untuk efek "saat terkena
+  // serangan langsung".
+  if (target.weapon?.onPostAttacked) target.weapon.onPostAttacked(ctx, target, attacker, total, type);
   for (const buff of attacker.buffs) buff.postAttack?.(ctx, attacker, target, total, type);
   if (attacker.weapon) for (const p of attacker.weapon.passives) p.postAttack?.(ctx, attacker, target, total, type);
 
@@ -420,6 +423,11 @@ function runTurn(ctx, player, enemy) {
     ctx.log?.action(actor);
   }
 
+  // Damage dari buff akhir turn (Poison, Flame, kutukan) bukan serangan
+  // langsung, jadi ditandai lewat `ctx.dot` agar efek reaktif seperti pantulan
+  // Armor of Retribution tidak ikut terpicu.
+  const dotBefore = ctx.dot;
+  ctx.dot = true;
   for (const [team, foe] of [[player, enemy], [enemy, player]]) {
     for (const unit of team) {
       if (!isAlive(unit)) continue;
@@ -430,6 +438,7 @@ function runTurn(ctx, player, enemy) {
       }
     }
   }
+  ctx.dot = dotBefore;
 
   for (const unit of [...player, ...enemy]) {
     unit.buffs = unit.buffs.filter(b => {
