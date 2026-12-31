@@ -559,8 +559,11 @@ Port dari `battle/` Lucy. Beberapa perilaku **tidak** boleh "dirapikan" karena m
   `unique: true`, jadi `rollPassives` memasangnya maksimal sekali per senjata.
 - **Midnight Curse (Witching Hour) hanya boleh satu per musuh.** `curse_all` hanya menargetkan
   musuh hidup yang belum terkena buff 15, jadi caster kedua tidak me-refresh durasi (kutukan
-  pertama mempertahankan sisanya) dan tidak membayar WP kalau semua musuh hidup sudah terkutuk —
-  unit lalu memakai serangan biasa. Debuff lain tetap bisa menempel bersamaan.
+  pertama mempertahankan sisanya) dan tidak membayar WP kalau semua musuh hidup sudah terkutuk.
+  Kutukan adalah aksi senjata: saat berhasil memasang, `skippedAttack` diset sehingga unit tidak
+  ikut menyerang turn itu; kalau tidak ada target baru (atau kutukan ditolak Sacred Ward/Stinky),
+  fungsi mengembalikan false dan unit memakai serangan biasa. Debuff lain tetap bisa menempel
+  bersamaan.
 - **Senjata dengan stat sendiri + ability buff butuh `statKeys`/`descSlots`.** `weaponCalc`
   melewati `qualityList` senjata kalau ability-nya berupa buff (karena qualityList-nya duplikat
   buff). Armor of Retribution punya PR, MR, **dan** persen damage yang dialihkan, jadi

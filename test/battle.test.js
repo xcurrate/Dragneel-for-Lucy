@@ -1573,6 +1573,16 @@ describe('Witching Hour dan Midnight Curse', () => {
     assert.strictEqual(me[0].stats.wp[0], 129, 'WP tidak dipotong saat gagal');
   });
 
+  it('melewati serangan pada turn pemasangan kutukan', () => {
+    const { me, them } = arena(2);
+    me[0].weapon = buildWeapon({ id: 133 }, rng, 100);
+    engine.runTurn(ctxOf(), me, them);
+    assert.strictEqual(me[0].skippedAttack, true, 'kutukan menggantikan serangan');
+    for (const foe of them) {
+      assert.ok(foe.buffs.some(b => b.id === 15), 'kutukan menempel');
+    }
+  });
+
   it('dua Witching Hour di satu tim tetap hanya memasang satu kutukan per musuh', () => {
     const { me, them } = arena(2);
     const ally = unit('ally');

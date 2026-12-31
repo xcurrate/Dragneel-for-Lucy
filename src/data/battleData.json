@@ -1518,10 +1518,10 @@
         "duration": 2,
         "costPerTurn": true
       },
-      "abilityNote": "preTurn: kutuk musuh yang belum terkena Midnight Curse selama 2 turn. Maksimal 1 kutukan aktif per musuh walau tim memakai dua Witching Hour, dan kutukan pertama mempertahankan sisa durasinya. Biaya WP hanya dibayar saat benar-benar mengutuk; bila semua musuh hidup sudah terkutuk, unit memakai serangan biasa tanpa biaya kutukan.",
+      "abilityNote": "preTurn: kutuk musuh yang belum terkena Midnight Curse selama 2 turn dan lewati serangan di turn itu. Maksimal 1 kutukan aktif per musuh walau tim memakai dua Witching Hour, dan kutukan pertama mempertahankan sisa durasinya. Biaya WP hanya dibayar saat benar-benar mengutuk; bila semua musuh hidup sudah terkutuk, unit memakai serangan biasa tanpa biaya kutukan.",
       "assumptionNotes": [
         "Sumber tidak menyebut slot pasif; dipakai 1 mengikuti mayoritas senjata dan aturan rentang pasif global (1-2).",
-        "Sumber tidak menyebut senjata ini menyerang; karena itu tidak ada damage langsung dan unit tetap melakukan serangan fisik biasa setelah kutukan terpasang."
+        "Revamp Lucy: kutukan adalah aksi senjata, jadi unit melewati serangan pada turn pemasangan. Saat semua musuh hidup sudah terkutuk, unit memakai serangan biasa tanpa biaya WP kutukan."
       ],
       "lucyId": 130
     },

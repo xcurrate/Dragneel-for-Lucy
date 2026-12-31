@@ -446,9 +446,16 @@ const ABILITIES = {
     e.useMana(actor, weapon.manaCost, ctx);
     // Tanpa +1: mesin menurunkan durasi di akhir turn pemasangan, jadi durasi 2
     // menghasilkan tepat 2 kali damage akhir turn.
+    let applied = false;
     for (const target of enemies) {
       applyBuff(ctx, buffId, actor, target, ab.duration, buffQuality(weapon.def, weapon.quality));
+      if (target.buffs.some(b => b.id === buffId)) applied = true;
     }
+    // Kutukan adalah aksi Witching Hour: unit tidak ikut menyerang di turn itu.
+    // Kalau semua musuh hidup sudah terkutuk (atau kutukan ditolak), fungsi
+    // mengembalikan false dan unit memakai serangan biasa.
+    if (!applied) return false;
+    actor.skippedAttack = true;
     return true;
   },
 
