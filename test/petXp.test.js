@@ -17,6 +17,21 @@ test('parseProgress membaca current/max XP dari kartu tim', () => {
   });
 });
 
+test('parseProgress membaca baris XP format kartu tim revamp', () => {
+  // `Lv. 90` di header, XP di baris terpisah dengan backtick.
+  const text = '### `01` · <a:feitan:1> **<:menu:2>** · Lv. 90\n-# XP `41,608,996/65,611,000`';
+  assert.deepEqual(xp.parseProgress(text, 90), {
+    current: 41608996, max: 65611000, maxed: false,
+  });
+  assert.deepEqual(xp.parseProgress('Lv. 103\n-# XP `MAX`', 103), {
+    current: null, max: null, maxed: true,
+  });
+  // Max yang tidak cocok dengan tabel Lucy tetap ditolak, sama seperti format lama.
+  assert.deepEqual(xp.parseProgress('Lv. 90\n-# XP `1/2`', 90), {
+    current: null, max: null, maxed: false,
+  });
+});
+
 test('parseProgress tidak menganggap bracket lain sebagai XP', () => {
   assert.deepEqual(xp.parseProgress('Lvl 82 `[1/2]`', 82), {
     current: null, max: null, maxed: false,

@@ -33,6 +33,46 @@ Lvl 83 \`[6,602,130/47,459,321]\`
   };
 }
 
+// Kartu tim Lucy setelah revamp UI: judul tanpa nama tim, streak `Streak **x** ·
+// Rekor **y**`, slot `### \`01\` · <hewan> **<label>** · Lv. 90`, XP di baris
+// `-# XP`, dan kualitas senjata `· \`92%\`` di baris 🔒.
+function revampCard() {
+  const slot = (number, animal, label, level, xp, stats, weapon, quality) => {
+    const [hp, wp, att, mag, pr, mr] = stats;
+    return [
+      `### \`${number}\` · <a:${animal}:1> **${label}** · Lv. ${level}`,
+      `-# XP \`${xp}\``,
+      `<:hp:1> \`${hp}\` <:wp:2> \`${wp}\``,
+      `<:att:3> \`${att}\` <:mg:4> \`${mag}\``,
+      `<:pr:5> \`${pr}%\` <:mr:6> \`${mr}%\``,
+      `🔒 \`CODE${number}\` <a:fabled:7> ${weapon} · \`${quality}%\``,
+    ].join('\n');
+  };
+  return {
+    id: 'lucy-message-revamp',
+    author: { id: '1438615298012872817', bot: true },
+    guildId: 'guild-1',
+    channelId: 'channel-1',
+    components: [{
+      type: 17,
+      components: [
+        { type: 10, content: '## ⭐ <:cukk:11>\n-# Streak **96** · Rekor **12584**' },
+        { type: 10, content: slot(1, 'feitan', '<:menu:12>', 90, '41,608,996/65,611,000', [1403, 575, 943, 943, 65, 65], '<:frune:13> <:fsafeguard:14>', 100) },
+        { type: 10, content: slot(2, 'ulquiorracifer', '<:2frogsad:15>', 103, '26,530,231/112,551,881', [3590, 706, 100, 100, 69, 69], '<:fshield:16> <:fhgen:17> <:fhgen:17>', 100) },
+        { type: 10, content: slot(3, 'alya', '<:2frogheart:18>', 87, '40,069,993/57,290,761', [2588, 1037, 187, 187, 68, 68], '<:mcscept:19> <:ewp:20>', 92) },
+        { type: 10, content: '-# Ganti nama dengan `lucy team rename {name}`.' },
+        { type: 1, components: [
+          { type: 2, style: 2, custom_id: 'teamui_prev' },
+          { type: 2, style: 2, label: '1/4', disabled: true, custom_id: 'teamui_page' },
+          { type: 2, style: 2, custom_id: 'teamui_next' },
+          { type: 2, style: 1, disabled: true, custom_id: 'teamui_set_active' },
+          { type: 2, style: 2, custom_id: 'teamui_gear' },
+        ] },
+      ],
+    }],
+  };
+}
+
 beforeEach(() => {
   tempDir = fs.mkdtempSync(path.join(os.tmpdir(), 'lucy-team-import-'));
   process.chdir(tempDir);
@@ -65,6 +105,45 @@ describe('Lucy team import', () => {
       weaponQuality: 100,
       passives: [8, 15],
     });
+  });
+
+  it('membaca kartu tim format revamp (nomor backtick, Lv., XP, Rekor)', () => {
+    const parsed = importer.parseLucyTeamMessage(revampCard());
+    assert.equal(parsed.name, 'Lucy team', 'judul revamp tidak memuat nama tim');
+    assert.equal(parsed.streak, 96);
+    assert.equal(parsed.streakMax, 12584);
+    assert.equal(parsed.teamIndex, 1);
+    assert.equal(parsed.teamCount, 4);
+    assert.equal(parsed.isActive, true);
+    assert.deepEqual(parsed.slots.map(slot => [slot.slot, slot.label, slot.headerEmoji, slot.level]), [
+      [1, 'menu', 'feitan', 90],
+      [2, '2frogsad', 'ulquiorracifer', 103],
+      [3, '2frogheart', 'alya', 87],
+    ]);
+    assert.deepEqual(parsed.slots[0].displayedStats, { hp: 1403, wp: 575, att: 943, mag: 943, pr: 65, mr: 65 });
+    assert.equal(parsed.slots[0].xpCurrent, 41608996);
+    assert.equal(parsed.slots[0].xpMax, 65611000);
+    assert.equal(parsed.slots[0].weaponId, 4, 'Rune of the Forgotten');
+    assert.equal(parsed.slots[1].weaponId, 5, "Defender's Aegis");
+    assert.equal(parsed.slots[2].weaponId, 131, 'Scepter of Celebrations');
+    assert.equal(parsed.slots[2].weaponQuality, 92, 'kualitas diambil dari baris 🔒');
+    assert.deepEqual(parsed.slots[1].passives, [15, 15], 'dua pasif sama tetap disimpan');
+    assert.deepEqual(parsed.slots[2].passives, [4]);
+  });
+
+  it('kartu revamp bisa diimpor dan dibuka di panel XP', () => {
+    const parsed = importer.parseLucyTeamMessage(revampCard());
+    const result = importer.importLucyTeam('user-revamp', parsed);
+    assert.equal(result.imported, 3);
+    assert.equal(result.team.name, 'Lucy Import - Lucy team 1/4', 'halaman ikut jadi nama tim');
+    assert.equal(result.team.slots[0].weaponId, 4);
+    assert.equal(result.team.slots[2].weaponQuality, 92);
+    assert.equal(result.team.slots[0].level, 90);
+    const panel = require('../src/services/teamXpPanel').createPanel('user-revamp', parsed);
+    const payload = require('../src/services/teamXpPanel').statsPayload(panel);
+    assert.match(payload.embeds[0].data.title, /Statistik XP/);
+    assert.match(payload.embeds[0].data.footer.text, /Streak saat ini: 96/);
+    assert.match(payload.embeds[0].data.footer.text, /Streak maks 12\.584/);
   });
 
   it('mempertahankan dua pasif dengan jenis yang sama', () => {

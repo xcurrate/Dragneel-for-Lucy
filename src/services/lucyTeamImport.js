@@ -41,23 +41,46 @@ function statAfterEmoji(name, text, suffix = '') {
   const match = String(text).match(new RegExp(`<a?:${name}:\\d+>\\s*` + '`?([\\d,]+)`?' + suffix, 'i'));
   return match ? Number(match[1].replace(/,/g, '')) : null;
 }
-function parseSlot(text) {
-  const header = String(text).split('\n')[0];
-  const slotMatch = header.match(/\*\*\[(\d+)\]/);
-  if (!slotMatch) return null;
-  const slot = Number(slotMatch[1]);
+// Nomor slot ada di header: `**[2] ...` (format lama) atau
+// ``### `01` · <a:feitan:...> **<:menu:...>** · Lv. 90`` (format revamp).
+function slotNumberOf(header) {
+  const legacy = header.match(/\*\*\[(\d+)\]/);
+  if (legacy) return Number(legacy[1]);
+  const modern = header.match(/^\s*#{0,3}\s*`(\d+)`/);
+  return modern ? Number(modern[1]) : null;
+}
+
+function slotLabel(header, slot) {
   // Label bisa didahului token emoji hewan (`**[1] <a:beastmeow:123> **`), jadi
   // token dibuang dulu sebelum mencari teks bold. Tanpa ini labelnya ikut
   // menyimpan `<a:...>` mentah dan tampil sebagai teks di panel.
-  const labelSource = header.replace(/<a?:\w+:\d+>/g, ' ');
-  const labelMatch = labelSource.match(/\*\*\[(?:\d+)\][^\n]*?\*\*\s*([^*\n]+?)\s*\*\*/);
-  const label = labelMatch ? labelMatch[1].trim() : `slot${slot}`;
+  const legacyMatch = header.match(/\*\*\[(?:\d+)\][^\n]*?\*\*\s*([^*\n]+?)\s*\*\*/);
+  if (legacyMatch) {
+    const legacy = legacyMatch[1].replace(/<a?:\w+:\d+>/g, ' ').trim();
+    if (legacy) return legacy;
+  }
+  // Format revamp menaruh label di bold pertama setelah nomor slot. Label bisa
+  // berupa emoji saja (nickname pet), jadi nama tokennya dipakai seperti
+  // migrasi label di battleTeamStorage.
+  const rest = header.replace(/^\s*#{0,3}\s*`\d+`/, '');
+  const raw = rest.match(/\*\*([^*\n]*?)\*\*/)?.[1] || '';
+  const cleaned = raw.replace(/<a?:\w+:\d+>/g, ' ').trim();
+  if (cleaned) return cleaned;
+  const tokenName = (/<a?:(\w+):\d+>/.exec(raw) || [])[1];
+  return tokenName || `slot${slot}`;
+}
+
+function parseSlot(text) {
+  const header = String(text).split('\n')[0];
+  const slot = slotNumberOf(header);
+  if (slot == null) return null;
+  const label = slotLabel(header, slot);
   // Hewan pemilik slot dikenali dari emoji pertama di header kartu
   // (`**[2] <a:ulquiorracifer:...> **for** **`), bukan dari label: label bisa
   // diganti user jadi apa saja. Tanpa ini slot tidak punya `animalKey`, panel
   // tidak bisa mengambil emoji hewan, dan semua pet tampil sebagai 🐾.
   const headerEmoji = header.match(/<a?:(\w+):\d+>/)?.[1] || null;
-  const levelMatch = text.match(/Lvl\s+(\d+)/i);
+  const levelMatch = text.match(/\bLvl?\.?\s*(\d+)/i);
   const level = Number(levelMatch[1]);
   const progress = petXp.parseProgress(text, level);
   const displayedStats = {
@@ -71,6 +94,11 @@ function parseSlot(text) {
   if (Object.values(displayedStats).some(value => value == null) || !levelMatch) return null;
   const names = emojiNames(text);
   const weapon = names.map(name => weaponByEmoji.get(name)).find(Boolean) || null;
+  // Kualitas senjata ada di baris 🔒: `... · \`100%\`` (format revamp) atau
+  // `... 100%` (format lama). Baris itu juga satu-satunya tempat persen yang
+  // bukan PR/MR, jadi pencarian dibatasi ke sana.
+  const lockLine = String(text).split('\n').find(line => line.includes('🔒')) || '';
+  const qualityMatch = lockLine.match(/(\d{1,3})%/);
   // Jangan dedupe: Lucy bisa menampilkan dua pasif dengan jenis yang sama,
   // dan keduanya harus tetap tersimpan sebagai dua entri.
   const passives = names.map(name => passiveByEmoji.get(name)?.id).filter(id => id != null);
@@ -84,7 +112,7 @@ function parseSlot(text) {
     xpMaxed: progress.maxed,
     displayedStats,
     weaponId: weapon?.id || null,
-    weaponQuality: weapon ? 100 : null,
+    weaponQuality: weapon ? (qualityMatch ? Number(qualityMatch[1]) : 100) : null,
     passives,
   };
 }
@@ -120,10 +148,20 @@ function parseTeamMeta(message, texts = []) {
 }
 
 function parseStreak(texts) {
-  const line = texts.find(text => /Streak\s+Saat\s+Ini|Current\s+Streak/i.test(text));
-  if (!line) return { streak: null, streakMax: null };
-  const current = line.match(/(?:Streak\s+Saat\s+Ini|Current\s+Streak)\s*:\s*([\d.,]+)/i);
-  const highest = line.match(/Streak\s+Tertinggi\s*:\s*([\d.,]+)/i);
+  const legacy = texts.find(text => /Streak\s+Saat\s+Ini|Current\s+Streak/i.test(text));
+  if (legacy) {
+    const current = legacy.match(/(?:Streak\s+Saat\s+Ini|Current\s+Streak)\s*:\s*([\d.,]+)/i);
+    const highest = legacy.match(/Streak\s+Tertinggi\s*:\s*([\d.,]+)/i);
+    return {
+      streak: current ? parseNumber(current[1]) : null,
+      streakMax: highest ? parseNumber(highest[1]) : null,
+    };
+  }
+  // Format revamp: `-# Streak **96** · Rekor **12584**`.
+  const modern = texts.find(text => /Streak\s*\*\*[\d.,]+\*\*/i.test(text));
+  if (!modern) return { streak: null, streakMax: null };
+  const current = modern.match(/Streak\s*\*\*([\d.,]+)\*\*/i);
+  const highest = modern.match(/Rekor\s*\*\*([\d.,]+)\*\*/i);
   return {
     streak: current ? parseNumber(current[1]) : null,
     streakMax: highest ? parseNumber(highest[1]) : null,
@@ -139,7 +177,10 @@ function parseLucyTeamMessage(message) {
   const teamText = texts.find(text => /^##\s+⭐?\s*\*\*/.test(text));
   const teamMatch = teamText?.match(/^##\s+⭐?\s*\*\*([^*\n]+?)\*\*/);
   const name = teamMatch ? teamMatch[1].trim() : 'Lucy team';
-  const slots = texts.filter(text => /\*\*\[\d+\]/.test(text)).map(parseSlot).filter(Boolean);
+  const slots = texts
+    .filter(text => slotNumberOf(String(text).split('\n')[0]) != null)
+    .map(parseSlot)
+    .filter(Boolean);
   if (!slots.length) return null;
   const { streak, streakMax } = parseStreak(texts);
   const meta = parseTeamMeta(message, texts);
@@ -173,7 +214,12 @@ function importLucyTeam(userId, parsed) {
   if (parsed.sourceMessageId && store.hasTeamImport(userId, parsed.sourceMessageId)) {
     return { error: 'Pesan tim Lucy ini sudah kamu impor sebelumnya.' };
   }
-  const name = store.uniqueName(userId, `Lucy Import - ${parsed.name}`);
+  // Kartu revamp tidak memuat nama tim, jadi nomor halaman ikut ditulis supaya
+  // tim hasil impor dari halaman berbeda tidak bernama sama semua.
+  const pageSuffix = parsed.name === 'Lucy team'
+    && Number.isFinite(parsed.teamIndex) && Number.isFinite(parsed.teamCount)
+    ? ` ${parsed.teamIndex}/${parsed.teamCount}` : '';
+  const name = store.uniqueName(userId, `Lucy Import - ${parsed.name}${pageSuffix}`);
   if (!name) return { error: 'Nama tim Lucy tidak bisa dipakai. Ganti judul kartunya atau hapus tim lama.' };
   const created = store.createTeam(userId, name);
   if (created.error) return created;
@@ -233,6 +279,7 @@ module.exports = {
   LUCY_BOT_ID,
   IMPORT_REACTION,
   componentTexts,
+  slotNumberOf,
   parseLucyTeamMessage,
   coefficientsFromDisplayed,
   importLucyTeam,

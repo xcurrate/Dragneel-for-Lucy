@@ -48,7 +48,12 @@ function parseNumber(value) {
 // Membaca bracket XP pada baris `Lvl`. Bracket lain seperti `[1/2]` bukan XP,
 // jadi hasilnya hanya dipakai kalau nilai maksimum cocok dengan rumus level.
 function parseProgress(text, level) {
-  const match = String(text || '').match(/Lvl\s+\d+[^\n]*?\[([^\]]+)\]/i);
+  const source = String(text || '');
+  // Format lama: `Lvl 83 \`[6,602,130/47,459,321]\``.
+  // Format baru (kartu tim revamp): `Lv. 90` di header lalu
+  // `-# XP \`41,608,996/65,611,000\`` di baris berikutnya.
+  const match = source.match(/Lvl\s+\d+[^\n]*?\[([^\]]+)\]/i)
+    || source.match(/XP\s*`?\s*(MAX|[\d,]+\s*\/\s*[\d,]+)\s*`?/i);
   if (!match) return { current: null, max: null, maxed: false };
   const raw = match[1].trim();
   if (/^MAX$/i.test(raw)) return { current: null, max: null, maxed: true };

@@ -69,7 +69,12 @@ function teamMeta(panel) {
   const active = panel.parsed.isActive !== false;
   const streak = Number.isFinite(panel.parsed.streak) ? panel.parsed.streak : 0;
   const configuredMax = Number(panel.settings?.maxStreak);
-  const streakMax = Number.isFinite(configuredMax) && configuredMax > 0 ? configuredMax : null;
+  // Kartu tim revamp menulis rekor streak, jadi dipakai sebagai bawaan; isian
+  // Pengaturan tetap menang karena user bisa punya hasil simulasi global.
+  const parsedMax = Number(panel.parsed.streakMax);
+  const streakMax = Number.isFinite(configuredMax) && configuredMax > 0
+    ? configuredMax
+    : (Number.isFinite(parsedMax) && parsedMax > 0 ? parsedMax : null);
   const highestLevel = panel.parsed.slots.reduce((max, slot) => (
     Number.isFinite(slot.level) && slot.level > max ? slot.level : max
   ), 1);
@@ -280,7 +285,7 @@ function infoEmbed(panel) {
       + '• Multiplier Knowledge belum dihitung.\n'
       + `• Rata-rata XP/hunt adalah XP dari hunt. Hunt dan battle aksi berbeda, jadi tidak dicampur ke forecast battle: **${formatNumber(panel.settings.avgHuntXp)}**`
       + ` (setelah Llumi: **${panel.settings.llumiBonusPercent == null ? '—' : formatNumber(Math.round(panel.settings.avgHuntXp * (1 + Number(panel.settings.llumiBonusPercent) / 100)))}**).\n`
-      + '• Streak maksimum opsional; tidak diambil dari kartu. Isi sendiri dengan hasil simulasi global kalau mau.',
+      + '• Streak maksimum memakai **Rekor** dari kartu Lucy; isi sendiri di Pengaturan untuk menimpanya dengan hasil simulasi global.',
     );
 }
 

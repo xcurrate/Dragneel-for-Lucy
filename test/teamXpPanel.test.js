@@ -97,17 +97,20 @@ test('validasi pengaturan menolak nilai di luar batas', () => {
   assert.equal(empty.settings.llumiBonusPercent, null);
 });
 
-test('streak maksimum opsional tidak diambil dari kartu dan tidak menjadi cap', () => {
+test('rekor streak dari kartu dipakai sebagai streak maks bawaan', () => {
   const data = parsedTeam();
   data.streak = 10;
   data.streakMax = 500;
   const panel = panelModule.createPanel('user-max', data);
-  const payload = panelModule.statsPayload(panel);
-  assert.match(payload.embeds[0].data.footer.text, /Streak maks —/);
+  assert.match(panelModule.statsPayload(panel).embeds[0].data.footer.text, /Streak maks 500/);
   const forecast = panelModule.forecastPayload(panel);
   assert.match(forecast.embeds[0].data.footer.text, /Streak maks [\d.]+/);
-  panel.settings.maxStreak = 500;
-  assert.match(panelModule.statsPayload(panel).embeds[0].data.footer.text, /Streak maks 500/);
+  // Isian Pengaturan menang atas rekor kartu.
+  panel.settings.maxStreak = 900;
+  assert.match(panelModule.statsPayload(panel).embeds[0].data.footer.text, /Streak maks 900/);
+  // Kartu lama tanpa rekor tetap tanpa cap.
+  const plain = panelModule.createPanel('user-max-2', { ...parsedTeam(), streakMax: null });
+  assert.match(panelModule.statsPayload(plain).embeds[0].data.footer.text, /Streak maks —/);
 });
 
 test('forecast menghasilkan baris level-up dan tombol kembali ke statistik', () => {

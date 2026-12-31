@@ -564,6 +564,16 @@ Port dari `battle/` Lucy. Beberapa perilaku **tidak** boleh "dirapikan" karena m
   ikut menyerang turn itu; kalau tidak ada target baru (atau kutukan ditolak Sacred Ward/Stinky),
   fungsi mengembalikan false dan unit memakai serangan biasa. Debuff lain tetap bisa menempel
   bersamaan.
+- **Kartu tim Lucy punya dua format yang harus sama-sama jalan** (`lucyTeamImport`). Format lama:
+  judul `## ⭐ **nama tim**`, slot `**[2] <hewan> **label** **` + `Lvl 83 \`[a/b]\``, streak
+  `Streak Saat Ini : x`/`Streak Tertinggi : y`, kualitas senjata `100%` tanpa backtick. Format
+  revamp: judul `## ⭐ <:cukk:…>` (tanpa nama tim), `-# Streak **96** · Rekor **12584**`, slot
+  ``### `01` · <hewan> **<label>** · Lv. 90``, XP di baris sendiri `-# XP \`a/b\``, kualitas
+  `` · `92%` `` di baris 🔒. Deteksi slot memakai nomor di header (`slotNumberOf`), label jatuh ke
+  nama token emoji bila bold-nya hanya emoji (sama seperti migrasi label di `battleTeamStorage`),
+  dan `weaponQuality` diambil dari baris 🔒. `petXp.parseProgress` menerima kedua bentuk XP.
+  Kartu revamp tidak memuat nama tim, jadi tim hasil impor dinamai `Lucy Import - Lucy team 1/4`
+  dan rekor streak-nya dipakai sebagai "Streak maks" bawaan panel XP (isian Pengaturan menang).
 - **Senjata dengan stat sendiri + ability buff butuh `statKeys`/`descSlots`.** `weaponCalc`
   melewati `qualityList` senjata kalau ability-nya berupa buff (karena qualityList-nya duplikat
   buff). Armor of Retribution punya PR, MR, **dan** persen damage yang dialihkan, jadi
