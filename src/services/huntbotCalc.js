@@ -24,11 +24,70 @@ const TRAIT_BY_KEY = new Map(TRAITS.map(trait => [trait.key, trait]));
 const TRAIT_ALIASES = {
   efficiency: 'efficiency', eff: 'efficiency',
   duration: 'duration', dur: 'duration',
-  cost: 'cost',
+  cost: 'cost', lucent: 'cost',
   gain: 'gain',
   exp: 'exp', experience: 'exp', xp: 'exp',
   radar: 'radar',
 };
+
+function emojiNames(value) {
+  return [...String(value).matchAll(/<a?:(\w+):\d+>/g)].map(match => match[1].toLowerCase());
+}
+
+// Trait dikenali dari nama emoji (`efficiency`, `lucent`, `experience`, ...) atau
+// label teks di barisnya. Kartu lama memakai label tema bebas, jadi urutan
+// posisi tetap dipakai sebagai cadangan.
+function traitIndexOf(line) {
+  const byKey = key => TRAITS.findIndex(trait => trait.key === key);
+  for (const name of emojiNames(line)) {
+    const key = TRAIT_ALIASES[name];
+    if (key) return byKey(key);
+  }
+  const label = String(line).match(/\b(efficiency|duration|cost|gain|experience|radar)\b/i)?.[1];
+  return label ? byKey(TRAIT_ALIASES[label.toLowerCase()]) : -1;
+}
+
+// Satu blok trait jadi `{ level, currentXp, levelXpMax, maxed }`.
+function traitProgress(rawLevel, rawProgress) {
+  const maxed = String(rawProgress).toUpperCase() === 'MAX';
+  const pair = maxed ? null : String(rawProgress).match(/^([\d,.]+)\s*\/\s*([\d,.]+)$/);
+  return {
+    level: Math.max(0, numberFrom(rawLevel) || 0),
+    currentXp: pair ? (numberFrom(pair[1]) || 0) : 0,
+    levelXpMax: pair ? (numberFrom(pair[2]) || 0) : null,
+    maxed,
+  };
+}
+
+function parseTraits(text) {
+  const lines = String(text).split('\n');
+  const byIndex = new Array(TRAITS.length).fill(null);
+  const legacy = [];
+  for (let i = 0; i < lines.length; i += 1) {
+    const line = lines[i];
+    const legacyMatch = line.match(/Lvl\s+([\d,]+)\s*\[(MAX|([\d,]+)\s*\/\s*([\d,]+))\]/i);
+    if (legacyMatch) {
+      legacy.push(traitProgress(legacyMatch[1], legacyMatch[2].toUpperCase() === 'MAX'
+        ? 'MAX' : `${legacyMatch[3]}/${legacyMatch[4]}`));
+      continue;
+    }
+    // Format revamp: level di baris trait (`· Lv. 215`), progress di baris
+    // berikutnya (`` `[■■■□□]` `3017/36706` `` atau `` `MAX` ``).
+    const levelMatch = line.match(/\bLv\.?\s*([\d,]+)/i);
+    if (!levelMatch) continue;
+    const progressLine = /`(?:MAX|[\d,.]+\s*\/\s*[\d,.]+)`/i.test(line)
+      ? line
+      : (lines[i + 1] && !/\bLv\.?\s*[\d,]/i.test(lines[i + 1]) ? lines[i + 1] : '');
+    const progress = progressLine.match(/`(MAX|[\d,.]+\s*\/\s*[\d,.]+)`/i);
+    if (!progress) continue;
+    const index = traitIndexOf(line);
+    if (index < 0 || byIndex[index]) continue;
+    byIndex[index] = traitProgress(levelMatch[1], progress[1].replace(/\s/g, ''));
+  }
+  if (byIndex.every(Boolean)) return byIndex;
+  if (legacy.length >= TRAITS.length) return legacy.slice(0, TRAITS.length);
+  return null;
+}
 
 const cumulativeCache = new Map();
 
@@ -280,24 +339,16 @@ function parseHuntBotMessage(message) {
   const data = messageData(message);
   const text = messageText(data);
   if (!text) return null;
-  const matches = [...text.matchAll(/Lvl\s+([\d,]+)\s*\[(MAX|([\d,]+)\s*\/\s*([\d,]+))\]/gi)].slice(0, 6);
-  if (matches.length < 6) return null;
   // Judul/intro boleh hilang; Essence/Autohunt/Gain tetap menandai kartu HuntBot
-  // dan membedakannya dari kartu tim Lucy yang juga punya beberapa `Lvl`.
+  // dan membedakannya dari kartu tim Lucy yang juga punya beberapa `Lv`.
   if (!/(?:HuntBot|Huntbot|Max\s+Autohunt|Animal\s+Essence|Essence\s+Hewan|Gain[^\n]*essence\s*\/\s*H)/i.test(text)) return null;
-
-  const traits = matches.map((match, index) => {
-    const spec = TRAITS[index];
-    const maxed = match[2].toUpperCase() === 'MAX';
-    return {
-      key: spec.key,
-      label: spec.label,
-      level: Math.max(0, numberFrom(match[1]) || 0),
-      currentXp: maxed ? 0 : (numberFrom(match[3]) || 0),
-      levelXpMax: maxed ? null : (numberFrom(match[4]) || 0),
-      maxed,
-    };
-  });
+  const parsedTraits = parseTraits(text);
+  if (!parsedTraits) return null;
+  const traits = parsedTraits.map((value, index) => ({
+    key: TRAITS[index].key,
+    label: TRAITS[index].label,
+    ...value,
+  }));
 
   let ownedEssence = null;
   const essenceMatch = text.match(/(?:Animal\s+Essence|Essence\s+Hewan)[^\n`]*`([\d,.]+)`/i)
@@ -309,13 +360,7 @@ function parseHuntBotMessage(message) {
     if (fallback) ownedEssence = numberFrom(fallback[1]);
   }
 
-  const autoMatch = text.match(/Max\s+Autohunt[^\n]*?([\d,.]+)\s*hewan[^\n]*?([\d,.]+)\s*essence[^\n]*?([\d,.]+)\s*xp[^\n]*?([\d,.]+)\s*lucent/i);
-  const autohunt = autoMatch ? {
-    animals: numberFrom(autoMatch[1]),
-    essence: numberFrom(autoMatch[2]),
-    xp: numberFrom(autoMatch[3]),
-    lucent: numberFrom(autoMatch[4]),
-  } : null;
+  const autohunt = parseAutohunt(text);
 
   const gainMatch = text.match(/Gain[^\n`]*`?([\d,.]+)\s*essence\s*\/\s*H/i);
   const gainPerHour = gainMatch ? numberFrom(gainMatch[1]) : null;
@@ -328,6 +373,40 @@ function parseHuntBotMessage(message) {
     sourceMessageId: data.id || message?.id || null,
     sourceChannelId: data.channelId || message?.channelId || null,
     text,
+  };
+}
+
+// Hasil satu hunt (Max Autohunt). Format lama menulis semuanya dalam satu baris
+// `Max Autohunt saat ini: 3,096 hewan, 64,500 essence, dan 90,300 xp untuk 15,480
+// lucent`; format revamp memecahnya jadi baris `Sekali berburu maksimal ·
+// `15,480 lucent`` dan `-# 3,096 hewan · 64,500 essence · 90,300 XP`.
+function parseAutohunt(text) {
+  const lines = String(text).split('\n');
+  const legacy = String(text).match(/Max\s+Autohunt[^\n]*?([\d,.]+)\s*hewan[^\n]*?([\d,.]+)\s*essence[^\n]*?([\d,.]+)\s*xp[^\n]*?([\d,.]+)\s*lucent/i);
+  if (legacy) {
+    return {
+      animals: numberFrom(legacy[1]),
+      essence: numberFrom(legacy[2]),
+      xp: numberFrom(legacy[3]),
+      lucent: numberFrom(legacy[4]),
+    };
+  }
+  // Baris "per hunt" harus memuat hewan + essence + xp sekaligus; baris
+  // `🐾 **1,932** hewan` (jumlah hewan dimiliki) tidak ikut terpilih.
+  const perHunt = lines.find(line => /hewan/i.test(line) && /essence/i.test(line) && /\bxp\b/i.test(line));
+  if (!perHunt) return null;
+  const animals = perHunt.match(/([\d,.]+)\s*hewan/i);
+  const essence = perHunt.match(/([\d,.]+)\s*essence/i);
+  const xp = perHunt.match(/([\d,.]+)\s*xp\b/i);
+  const lucentLine = lines.find(line => /lucent/i.test(line) && /[\d,.]/.test(line)
+    && !/hewan|essence|\bxp\b/i.test(line));
+  const lucent = lucentLine?.match(/([\d,.]+)\s*lucent/i);
+  if (!animals || !essence || !xp || !lucent) return null;
+  return {
+    animals: numberFrom(animals[1]),
+    essence: numberFrom(essence[1]),
+    xp: numberFrom(xp[1]),
+    lucent: numberFrom(lucent[1]),
   };
 }
 

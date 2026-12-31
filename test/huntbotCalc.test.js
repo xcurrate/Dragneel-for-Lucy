@@ -29,6 +29,37 @@ function sampleMessage(overrides = {}) {
   };
 }
 
+// Kartu HuntBot setelah revamp UI: status di header, progress bar `62.4%`,
+// essence + `Sekali berburu maksimal`, lalu trait `**<emoji> Nama - `nilai`** ·
+// Lv. 215` dengan progress di baris berikutnya (`MAX` atau `a/b`).
+function revampMessage(overrides = {}) {
+  const trait = (emoji, name, value, level, progress) => text(
+    `**<:${emoji}:1> ${name} - \`${value}\`** · Lv. ${level}\n\`[■■■■□□□□□□]\` \`${progress}\``,
+  );
+  return {
+    id: '1588141604026458124',
+    channelId: '1584836735920115786',
+    guildId: '1584836734435196971',
+    author: { id: '1438615298012872817', bot: true },
+    components: [{
+      type: 17,
+      components: [
+        text('## <:rbot:2> nnneozen - HuntBot\n⏳ Berburu · Kembali dalam **4H 51M**\n-# 🏆 Peringkat #11 · @nnneozen'),
+        text('`[■■■■■■■■■■□□□□□□]` **62.4%**\n🐾 **1,932** hewan'),
+        text('### <a:essence:3> Essence Hewan · `2,063,169`\n**Sekali berburu maksimal** · `15,480 lucent`\n-# 3,096 hewan · 64,500 essence · 90,300 XP'),
+        text('### 📊 Trait HuntBot\n-# Gunakan tombol **Upgrade** atau `lucy upgrade <trait> <count>`'),
+        trait('efficiency', 'Efficiency', '240/H', 215, 'MAX'),
+        trait('duration', 'Duration', '12.9H', 124, '3017/36706'),
+        trait('lucent', 'Cost', '5 lucent', 5, 'MAX'),
+        trait('gain', 'Gain', '5000 essence/H', 200, 'MAX'),
+        trait('experience', 'Experience', '7000 xp/H', 200, 'MAX'),
+        trait('radar', 'Radar', '0.00048 %', 119, '2716890/7887204'),
+      ],
+    }],
+    ...overrides,
+  };
+}
+
 describe('huntbot calculation formula', () => {
   it('matches the validated MAX ALL and per-trait values', () => {
     assert.equal(calc.MAX_ALL, 451002857406);
@@ -47,6 +78,34 @@ describe('huntbot message parsing', () => {
     assert.equal(parsed.ownedEssence, 492463);
     assert.deepEqual(parsed.autohunt, { animals: 3096, essence: 64500, xp: 90300, lucent: 15480 });
     assert.equal(parsed.gainPerHour, 5000);
+  });
+
+  it('membaca kartu revamp (Lv. per trait, progress di baris berikutnya)', () => {
+    const parsed = calc.parseHuntBotMessage(revampMessage());
+    assert.ok(parsed);
+    assert.deepEqual(parsed.traits.map(t => [t.key, t.level]), [
+      ['efficiency', 215], ['duration', 124], ['cost', 5],
+      ['gain', 200], ['exp', 200], ['radar', 119],
+    ]);
+    assert.deepEqual(parsed.traits.map(t => t.currentXp), [0, 3017, 0, 0, 0, 2716890]);
+    assert.deepEqual(parsed.traits.map(t => t.levelXpMax), [null, 36706, null, null, null, 7887204]);
+    assert.deepEqual(parsed.traits.map(t => t.maxed), [true, false, true, true, true, false]);
+    assert.equal(parsed.ownedEssence, 2063169, 'bukan angka hewan dimiliki (1,932)');
+    assert.deepEqual(parsed.autohunt, { animals: 3096, essence: 64500, xp: 90300, lucent: 15480 });
+    assert.equal(parsed.gainPerHour, 5000);
+  });
+
+  it('mengenali trait dari emoji walau urutan blok diacak', () => {
+    const message = revampMessage();
+    const components = message.components[0].components;
+    const traits = components.slice(4);
+    message.components[0].components = [...components.slice(0, 4), ...traits.reverse()];
+    const parsed = calc.parseHuntBotMessage(message);
+    assert.ok(parsed);
+    assert.deepEqual(parsed.traits.map(t => [t.key, t.level]), [
+      ['efficiency', 215], ['duration', 124], ['cost', 5],
+      ['gain', 200], ['exp', 200], ['radar', 119],
+    ]);
   });
 
   it('tetap membaca kartu saat field intro dihapus', () => {

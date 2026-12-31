@@ -564,6 +564,15 @@ Port dari `battle/` Lucy. Beberapa perilaku **tidak** boleh "dirapikan" karena m
   ikut menyerang turn itu; kalau tidak ada target baru (atau kutukan ditolak Sacred Ward/Stinky),
   fungsi mengembalikan false dan unit memakai serangan biasa. Debuff lain tetap bisa menempel
   bersamaan.
+- **Kartu HuntBot Lucy juga dua format** (`huntbotCalc.parseHuntBotMessage`). Lama:
+  `Lvl 215 [MAX]` (satu baris, label tema bebas → trait dibaca menurut urutan) dan hasil satu hunt
+  di satu baris `Max Autohunt saat ini: 3,096 hewan, … 15,480 lucent`. Revamp: trait
+  `**<:efficiency:…> Efficiency - `240/H`** · Lv. 215` dengan progress di baris berikutnya
+  (`` `[■■■■■■■■■■]` `MAX` `` / `` `3017/36706` ``), plus `Sekali berburu maksimal · `15,480 lucent``
+  dan `-# 3,096 hewan · 64,500 essence · 90,300 XP`. Trait dipetakan lewat nama emoji/label
+  (`lucent` = Cost, `experience` = exp) supaya tahan urutan acak, dengan urutan posisi sebagai
+  cadangan untuk kartu lama. Baris `🐾 **1,932** hewan` (hewan dimiliki) bukan hasil per hunt —
+  `parseAutohunt` hanya memakai baris yang memuat hewan + essence + xp sekaligus.
 - **Kartu tim Lucy punya dua format yang harus sama-sama jalan** (`lucyTeamImport`). Format lama:
   judul `## ⭐ **nama tim**`, slot `**[2] <hewan> **label** **` + `Lvl 83 \`[a/b]\``, streak
   `Streak Saat Ini : x`/`Streak Tertinggi : y`, kualitas senjata `100%` tanpa backtick. Format
