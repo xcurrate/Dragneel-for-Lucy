@@ -115,10 +115,12 @@ describe('Lucy team import', () => {
     assert.equal(parsed.teamIndex, 1);
     assert.equal(parsed.teamCount, 4);
     assert.equal(parsed.isActive, true);
+    // Nickname pet berupa emoji saja, jadi label memakai nama spesies dari
+    // emoji header supaya panel/blueprint menyebut petnya.
     assert.deepEqual(parsed.slots.map(slot => [slot.slot, slot.label, slot.headerEmoji, slot.level]), [
-      [1, 'menu', 'feitan', 90],
-      [2, '2frogsad', 'ulquiorracifer', 103],
-      [3, '2frogheart', 'alya', 87],
+      [1, 'feitan', 'feitan', 90],
+      [2, 'ulquiorracifer', 'ulquiorracifer', 103],
+      [3, 'alya', 'alya', 87],
     ]);
     assert.deepEqual(parsed.slots[0].displayedStats, { hp: 1403, wp: 575, att: 943, mag: 943, pr: 65, mr: 65 });
     assert.equal(parsed.slots[0].xpCurrent, 41608996);

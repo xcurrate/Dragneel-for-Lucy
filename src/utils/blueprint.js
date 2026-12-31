@@ -4,6 +4,7 @@
 const data = require('../data/battleData');
 const passiveData = require('../data/passiveData');
 const dexStore = require('./animalDexStorage');
+const { findAnimal } = require('./simParser');
 
 function aliasOf(entry) {
   return entry?.aliases?.[0] || String(entry?.name || '').toLowerCase();
@@ -20,27 +21,46 @@ function isDefaultQuality(quality) {
   return values.length > 0 && values.every(value => Number(value) === data.DEFAULT_QUALITY);
 }
 
+// Nama pet yang ditulis di blueprint: dari dex, kunci hewan, atau label slot.
+// Satu token saja, karena spasi akan dipecah tokenizer parser.
+function petNameOf(slot) {
+  const animal = slot.animalKey ? dexStore.resolveAnimal(slot.animalKey) : null;
+  const name = animal?.name || slot.animalKey || slot.label;
+  if (!name || /\s/.test(String(name))) return null;
+  return String(name);
+}
+
+// Slot tanpa stat eksplisit butuh pet yang dikenal parser; slot dengan stat
+// eksplisit cukup label, jadi nama pet boleh belum ada di data battle/dex.
+function knownPetName(slot) {
+  const name = petNameOf(slot);
+  return name && findAnimal(name) ? name : null;
+}
+
 function teamToBlueprint(team) {
   const slots = [...(team?.slots || [])].sort((a, b) => a.slot - b.slot);
   if (!slots.length) return { error: 'Tim ini belum punya slot untuk diekspor.' };
 
   const units = [];
   for (const slot of slots) {
+    // Slot stat manual/final tetap menyebut pet-nya supaya blueprint bisa
+    // dikenali lagi; parser memakai nama itu sebagai label karena statnya
+    // ditulis eksplisit.
+    const petName = petNameOf(slot);
+    const pet = petName ? ` ${petName}` : '';
     let text;
     if (slot.custom) {
       const c = slot.custom;
-      text = `${slot.level || data.DEFAULT_LEVEL} ${c.hp},${c.att},${c.pr},${c.wp},${c.mag},${c.mr}`;
+      text = `${slot.level || data.DEFAULT_LEVEL}${pet} ${c.hp},${c.att},${c.pr},${c.wp},${c.mag},${c.mr}`;
     } else if (slot.finalStats) {
       const f = slot.finalStats;
-      text = `${slot.level || data.DEFAULT_LEVEL} ~${f.hpCurrent ?? f.hp}/${f.hp},${f.att},${f.pr},${f.wp},${f.mag},${f.mr}`;
+      text = `${slot.level || data.DEFAULT_LEVEL}${pet} ~${f.hpCurrent ?? f.hp}/${f.hp},${f.att},${f.pr},${f.wp},${f.mag},${f.mr}`;
     } else {
-      const animal = slot.animalKey ? dexStore.resolveAnimal(slot.animalKey) : null;
-      const animalName = animal?.name || slot.animalKey || slot.label;
-      const known = data.findAnimal(animalName) || animal || dexStore.resolveAnimal(animalName);
-      if (!animalName || !known) {
+      const known = knownPetName(slot);
+      if (!known) {
         return { error: `Slot ${slot.slot} memakai nama hewan yang tidak dikenal; blueprint hanya mendukung hewan dari data battle atau dex.` };
       }
-      text = `${slot.level || data.DEFAULT_LEVEL} ${animalName}`;
+      text = `${slot.level || data.DEFAULT_LEVEL} ${known}`;
     }
     if (slot.weaponId) {
       const weapon = data.weapons().find(w => w.id === slot.weaponId);

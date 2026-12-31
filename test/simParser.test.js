@@ -110,6 +110,45 @@ describe('blueprint tim', () => {
     assert.equal(result.blueprint, '50 14,6,2,3,0,1 gsword');
   });
 
+  it('menyebut pet pada slot stat final dan bisa dibaca balik', () => {
+    const result = blueprint.teamToBlueprint({
+      slots: [{
+        slot: 1, label: 'feitan', level: 90, weaponId: 4, weaponQuality: 100, passives: [{ id: 11 }],
+        finalStats: { hp: 1403, hpCurrent: 1403, att: 943, pr: 65, wp: 575, mag: 943, mr: 65 },
+      }],
+    });
+    assert.ok(!result.error, result.error);
+    assert.equal(result.blueprint, '90 feitan ~1403/1403,943,65,575,943,65 rune sg');
+    const back = parser.parseInlineSide(result.blueprint);
+    assert.ok(!back.error, back.error);
+    assert.equal(back.specs[0].label, 'feitan', 'pet yang belum ada di data tetap jadi label');
+    assert.deepEqual(back.specs[0].finalStats, { hp: 1403, hpCurrent: 1403, att: 943, pr: 65, wp: 575, mag: 943, mr: 65 });
+    assert.equal(back.specs[0].weapon.id, 4);
+    assert.deepEqual(back.specs[0].weapon.passives, [{ id: 11 }]);
+  });
+
+  it('menyebut pet pada slot stat manual dan bisa dibaca balik', () => {
+    const result = blueprint.teamToBlueprint({
+      slots: [{
+        slot: 1, label: 'feitan', level: 90, weaponId: 4, passives: [{ id: 11 }],
+        custom: { hp: 14, att: 6, pr: 2, wp: 3, mag: 0, mr: 1 },
+      }],
+    });
+    assert.ok(!result.error, result.error);
+    assert.equal(result.blueprint, '90 feitan 14,6,2,3,0,1 rune sg');
+    const back = parser.parseInlineSide(result.blueprint);
+    assert.ok(!back.error, back.error);
+    assert.equal(back.specs[0].label, 'feitan');
+    assert.deepEqual(back.specs[0].coeffs, { hp: 14, att: 6, pr: 2, wp: 3, mag: 0, mr: 1 });
+  });
+
+  it('menerima stat final tanpa nama pet dari blueprint lama', () => {
+    const back = parser.parseInlineSide('90 ~1403/1403,943,65,575,943,65 rune sg');
+    assert.ok(!back.error, back.error);
+    assert.equal(back.specs[0].finalStats.hp, 1403);
+    assert.equal(back.specs[0].weapon.id, 4);
+  });
+
   it('menyimpan stat final ke payload finalStats', () => {
     const slots = blueprint.specsToSlots([{ level: 50, finalStats: { hp: 100, hpCurrent: 100, att: 10, pr: 20, wp: 30, mag: 40, mr: 50 } }]);
     assert.deepEqual(slots[0].finalStats, { hp: 100, hpCurrent: 100, att: 10, pr: 20, wp: 30, mag: 40, mr: 50 });

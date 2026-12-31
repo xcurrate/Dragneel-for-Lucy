@@ -198,6 +198,15 @@ function looksInline(input) {
   return tokens.includes(',');
 }
 
+// Nama tampilan unit: pet, label bebas (pet yang belum ada di data), koefisien
+// manual, atau `??` untuk unit tanpa nama.
+function unitLabel(unit) {
+  if (unit.animal) return unit.animal.name;
+  if (unit.label) return unit.label;
+  if (unit.custom) return STAT_KEYS.map(key => unit.custom[key]).join('.');
+  return '??';
+}
+
 function parseInlineSide(input, { defaultLevel = data.DEFAULT_LEVEL, prefix = 'd' } = {}) {
   const tokens = tokenize(input);
   if (!tokens.length) {
@@ -267,9 +276,26 @@ function parseInlineSide(input, { defaultLevel = data.DEFAULT_LEVEL, prefix = 'd
         continue;
       }
 
+      // Stat final tanpa nama pet (blueprint lama menulis `90 ~1403/...`).
+      if (tokens[i].startsWith('~')) {
+        current = { level, animal: null, unknown: true, weapon: null, passives: [] };
+        pending = null;
+        continue;
+      }
+
       const animalMatch = matchAnimal(tokens, i);
       if (!animalMatch) {
-        return { error: `Hewan \`${tokens[i]}\` tidak dikenal.` };
+        // Pet dari kartu Lucy bisa belum ada di data battle/dex. Kalau statnya
+        // ditulis eksplisit (`~...` atau 6 koefisien), nama itu dipakai sebagai
+        // label saja supaya blueprint hasil ekspor tim tetap bisa dibaca.
+        const next = tokens[i + 1];
+        if (!next || !(next.startsWith('~') || parseCustomCoeffs(next))) {
+          return { error: `Hewan \`${tokens[i]}\` tidak dikenal.` };
+        }
+        current = { level, animal: null, label: tokens[i], weapon: null, passives: [] };
+        i++;
+        pending = null;
+        continue;
       }
       current = { level, animal: animalMatch.found, weapon: null, passives: [] };
       i += animalMatch.length;
@@ -309,6 +335,15 @@ function parseInlineSide(input, { defaultLevel = data.DEFAULT_LEVEL, prefix = 'd
     }
 
     if (NUMBER_LIST.test(token)) {
+      // Enam koefisien setelah nama pet: stat manual untuk pet yang tidak ada
+      // di data (senjata maksimal 5 quality, pasif 3, jadi tidak ambigu).
+      const custom = !pending && !current.weapon && !current.passives.length
+        ? parseCustomCoeffs(token) : null;
+      if (custom) {
+        current.custom = custom;
+        i++;
+        continue;
+      }
       const parsed = parseQuality(token);
       if (parsed.error) return parsed;
       if (pending === 'weapon') {
@@ -391,12 +426,9 @@ function parseInlineSide(input, { defaultLevel = data.DEFAULT_LEVEL, prefix = 'd
       }
     }
 
-    const label = unit.custom
-      ? STAT_KEYS.map(key => unit.custom[key]).join('.')
-      : (unit.animal ? unit.animal.name : '??');
     specs.push({
       slot: index + 1,
-      label,
+      label: unitLabel(unit),
       level: unit.level,
       coeffs,
       customStats: Boolean(unit.custom),
@@ -416,14 +448,7 @@ function parseInlineSide(input, { defaultLevel = data.DEFAULT_LEVEL, prefix = 'd
     });
   }
 
-  return {
-    specs,
-    label: units.map(unit => (
-      unit.custom
-        ? STAT_KEYS.map(key => unit.custom[key]).join('.')
-        : (unit.animal ? unit.animal.name : '??')
-    )).join(' + '),
-  };
+  return { specs, label: units.map(unitLabel).join(' + ') };
 }
 
 module.exports = { tokenize, parseQuality, parseFinalStats, looksInline, parseInlineSide, findAnimal };

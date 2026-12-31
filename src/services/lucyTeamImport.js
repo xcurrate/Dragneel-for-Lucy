@@ -50,7 +50,7 @@ function slotNumberOf(header) {
   return modern ? Number(modern[1]) : null;
 }
 
-function slotLabel(header, slot) {
+function slotLabel(header, slot, species = null) {
   // Label bisa didahului token emoji hewan (`**[1] <a:beastmeow:123> **`), jadi
   // token dibuang dulu sebelum mencari teks bold. Tanpa ini labelnya ikut
   // menyimpan `<a:...>` mentah dan tampil sebagai teks di panel.
@@ -59,27 +59,26 @@ function slotLabel(header, slot) {
     const legacy = legacyMatch[1].replace(/<a?:\w+:\d+>/g, ' ').trim();
     if (legacy) return legacy;
   }
-  // Format revamp menaruh label di bold pertama setelah nomor slot. Label bisa
-  // berupa emoji saja (nickname pet), jadi nama tokennya dipakai seperti
-  // migrasi label di battleTeamStorage.
+  // Format revamp menaruh label di bold pertama setelah nomor slot. Nickname pet
+  // berupa emoji saja, jadi nama spesies dari emoji header dipakai (`feitan`)
+  // supaya panel dan blueprint menyebut pet, bukan `menu`/`2frogsad`.
   const rest = header.replace(/^\s*#{0,3}\s*`\d+`/, '');
   const raw = rest.match(/\*\*([^*\n]*?)\*\*/)?.[1] || '';
   const cleaned = raw.replace(/<a?:\w+:\d+>/g, ' ').trim();
   if (cleaned) return cleaned;
-  const tokenName = (/<a?:(\w+):\d+>/.exec(raw) || [])[1];
-  return tokenName || `slot${slot}`;
+  return species || `slot${slot}`;
 }
 
 function parseSlot(text) {
   const header = String(text).split('\n')[0];
   const slot = slotNumberOf(header);
   if (slot == null) return null;
-  const label = slotLabel(header, slot);
   // Hewan pemilik slot dikenali dari emoji pertama di header kartu
   // (`**[2] <a:ulquiorracifer:...> **for** **`), bukan dari label: label bisa
   // diganti user jadi apa saja. Tanpa ini slot tidak punya `animalKey`, panel
   // tidak bisa mengambil emoji hewan, dan semua pet tampil sebagai 🐾.
   const headerEmoji = header.match(/<a?:(\w+):\d+>/)?.[1] || null;
+  const label = slotLabel(header, slot, headerEmoji);
   const levelMatch = text.match(/\bLvl?\.?\s*(\d+)/i);
   const level = Number(levelMatch[1]);
   const progress = petXp.parseProgress(text, level);

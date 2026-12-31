@@ -564,6 +564,16 @@ Port dari `battle/` Lucy. Beberapa perilaku **tidak** boleh "dirapikan" karena m
   ikut menyerang turn itu; kalau tidak ada target baru (atau kutukan ditolak Sacred Ward/Stinky),
   fungsi mengembalikan false dan unit memakai serangan biasa. Debuff lain tetap bisa menempel
   bersamaan.
+- **Blueprint tim selalu menyebut petnya** (`src/utils/blueprint.js`). Slot stat manual
+  (`custom`) dan stat final (`finalStats`) dulu diekspor tanpa nama pet
+  (`90 ~1403/1403,…`), sehingga hasil ekspor tidak bisa dibaca balik dan tidak jelas
+  petnya apa. Sekarang nama pet (dari `animalKey`/`label`, satu token) ditulis sebelum
+  stat, dan `simParser` menerima nama pet yang belum ada di data battle/dex sebagai
+  label selama statnya eksplisit (`~…` atau 6 koefisien) — stat tetap dari kartu, bukan
+  dari data hewan. Slot tanpa stat eksplisit tetap wajib memakai pet yang dikenal
+  parser. Kartu tim revamp Lucy tidak punya teks label (nickname-nya emoji), jadi
+  `lucyTeamImport` memakai nama spesies dari emoji header sebagai label. Blueprint
+  ditampilkan sebagai inline code (satu backtick), bukan blok kode.
 - **Kartu HuntBot Lucy juga dua format** (`huntbotCalc.parseHuntBotMessage`). Lama:
   `Lvl 215 [MAX]` (satu baris, label tema bebas → trait dibaca menurut urutan) dan hasil satu hunt
   di satu baris `Max Autohunt saat ini: 3,096 hewan, … 15,480 lucent`. Revamp: trait

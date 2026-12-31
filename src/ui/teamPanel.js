@@ -163,7 +163,7 @@ function blueprintEmbed(team, { prefix = 'd' } = {}) {
   return new EmbedBuilder()
     .setColor(COLOR.info)
     .setTitle(`📤 Blueprint — ${id}${team.name}`)
-    .setDescription('```\n' + result.blueprint + '\n```')
+    .setDescription(`\`${result.blueprint}\``)
     .setFooter({ text: `Salin teks di atas, lalu: ${prefix} team new <nama> | <blueprint>` });
 }
 
