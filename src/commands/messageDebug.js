@@ -8,9 +8,9 @@ const HELP = [
   '`d dbgmsg target list` — daftar target',
   '`d dbgmsg channel add|remove|clear <id>` — filter channel',
   '`d dbgmsg channel list` — daftar channel',
-  '`d dbgmsg format json|txt` — format file',
+  '`d dbgmsg format json|jsonfull|txt` — format file',
   '`d dbgmsg limit <1-1000>` — jumlah record yang disimpan',
-  '`d dbgmsg dump [json|txt] [limit]` — kirim file debug',
+  '`d dbgmsg dump [json|jsonfull|txt] [limit]` — kirim file debug (jsonfull = entries + latestByMessage)',
   '`d dbgmsg clear` — hapus record di memori',
 ].join('\n');
 

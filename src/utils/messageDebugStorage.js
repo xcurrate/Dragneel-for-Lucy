@@ -46,7 +46,7 @@ function normalizeId(value) {
 
 function normalizeFormat(value) {
   const format = String(value ?? '').trim().toLowerCase();
-  return ['json', 'txt'].includes(format) ? format : '';
+  return ['json', 'jsonfull', 'txt'].includes(format) ? format : '';
 }
 
 function normalizeLimit(value) {

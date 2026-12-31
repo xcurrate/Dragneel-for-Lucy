@@ -66,6 +66,24 @@ test('merekam create, update, dan delete sesuai target/channel', async () => {
   assert.equal(result.format, 'json');
 });
 
+test('dump jsonfull menyertakan latestByMessage', async () => {
+  storage.setConfig('g1', { enabled: true, targets: [USER], channels: [CHANNEL], format: 'json', limit: 10 });
+  const first = message({ id: 'm1', content: 'old' });
+  await debug.handleCreate(first);
+  await debug.handleUpdate(first, message({ id: 'm1', content: 'new' }));
+  await debug.handleCreate(message({ id: 'm2', content: 'other' }));
+
+  const result = debug.dump('g1', { format: 'jsonfull' });
+  const payload = JSON.parse(result.content);
+  assert.ok(Array.isArray(payload.entries));
+  assert.equal(payload.entries.length, 3);
+  assert.equal(payload.entries[0].message.content, 'old');
+  const latest = Object.fromEntries(payload.latestByMessage.map(entry => [entry.message.id, entry.message.content]));
+  assert.equal(latest.m1, 'new');
+  assert.equal(latest.m2, 'other');
+  assert.equal(result.format, 'jsonfull');
+});
+
 test('filter target dan channel bekerja', async () => {
   storage.setConfig('g1', { enabled: true, targets: [USER], channels: [CHANNEL], limit: 10 });
   assert.equal(await debug.handleCreate(message({ authorId: OTHER_USER })), false);

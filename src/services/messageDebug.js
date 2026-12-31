@@ -124,10 +124,23 @@ function dump(guildId, { format, limit } = {}) {
   const config = storage.getConfig(guildId);
   const outputFormat = storage.normalizeFormat(format) || config.format;
   const outputLimit = storage.normalizeLimit(limit) || config.limit;
-  const rows = all(guildId).slice(-outputLimit);
-  const content = outputFormat === 'txt'
-    ? util.inspect(rows, { depth: null, colors: false, maxArrayLength: null, breakLength: 120 })
-    : JSON.stringify(rows, null, 2);
+  const rows = all(guildId)
+    .slice(-outputLimit)
+    .sort((a, b) => String(a.capturedAt || '').localeCompare(String(b.capturedAt || '')));
+  let content;
+  if (outputFormat === 'jsonfull') {
+    // entries: kronologis (terlama -> terbaru). latestByMessage: state terakhir
+    // per message id, supaya pesan lama yang di-update belakangan tidak
+    // disalahartikan sebagai state terakhir.
+    const latestByMessage = [...new Map(
+      rows.filter(entry => entry.message?.id).map(entry => [String(entry.message.id), entry])
+    ).values()];
+    content = JSON.stringify({ entries: rows, latestByMessage }, null, 2);
+  } else if (outputFormat === 'txt') {
+    content = util.inspect(rows, { depth: null, colors: false, maxArrayLength: null, breakLength: 120 });
+  } else {
+    content = JSON.stringify(rows, null, 2);
+  }
   const extension = outputFormat === 'txt' ? 'txt' : 'json';
   return {
     content,
