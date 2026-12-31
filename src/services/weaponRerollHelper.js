@@ -184,11 +184,26 @@ function passivePercentile(name, value) {
   if (!Number.isFinite(value)) return null;
   const def = passivesData.get(name);
   if (!def || !Array.isArray(def.qualityList) || !def.qualityList.length) return null;
+  // Pasif bertingkat tidak punya persentil linier; tier-nya dipakai lewat
+  // `passiveRank`.
+  if (Array.isArray(def.rankValues) && def.rankValues.length) return null;
   const [a, b] = def.qualityList[0];
   const lo = Math.min(Number(a), Number(b));
   const hi = Math.max(Number(a), Number(b));
   if (!Number.isFinite(lo) || !Number.isFinite(hi) || hi === lo) return null;
   return Math.max(0, Math.min(100, ((value - lo) / (hi - lo)) * 100));
+}
+
+// Nama tier untuk pasif bertingkat (Sturdy): 1% = Common, 10% = Fabled.
+function passiveRank(name, value) {
+  if (!Number.isFinite(value)) return null;
+  const def = passivesData.get(name);
+  if (!def || !Array.isArray(def.rankValues) || !def.rankValues.length) return null;
+  let best = 0;
+  def.rankValues.forEach((candidate, index) => {
+    if (Math.abs(candidate - value) < Math.abs(def.rankValues[best] - value)) best = index;
+  });
+  return battleEmoji.RANK_NAMES[best] || null;
 }
 
 function deltaEmoji(next, previous) {
@@ -201,9 +216,10 @@ function deltaEmoji(next, previous) {
 function passiveLines(list = []) {
   return list.map(passive => {
     const percentile = passivePercentile(passive.name, passive.value);
-    const suffix = percentile == null ? '' : ` (${Math.round(percentile)}%)`;
-    // Pasif efek tetap (mis. Sturdy) tidak punya angka quality, jadi tanpa nilai
-    // cukup tampilkan namanya; angka tanpa "%" di kartu juga tidak diberi "%".
+    const rank = passiveRank(passive.name, passive.value);
+    const suffix = rank ? ` (${rank})` : (percentile == null ? '' : ` (${Math.round(percentile)}%)`);
+    // Pasif tanpa angka di kartu cukup ditampilkan namanya; angka tanpa "%" di
+    // kartu juga tidak diberi "%".
     if (!Number.isFinite(passive.value)) return `${passive.emoji} **${passive.name}**`;
     const unit = passive.percent === false ? '' : '%';
     return `${passive.emoji} **${passive.name}** — **${passive.value}${unit}**${suffix}`;
@@ -344,8 +360,10 @@ function passiveBreakdownLines(list = [], compareList = []) {
       );
       const prefix = delta ? delta + ' ' : '';
       const percentileText = percentile != null ? `: ${battleEmoji.rankEmoji(percentile)} ${Math.round(percentile)}%` : '';
-      // Pasif efek tetap tidak punya rentang, jadi tidak ada "(?)" yang perlu dicetak.
-      const rangeSuffix = range ? ` (${rangeText(range)}${percentileText})` : '';
+      // Pasif bertingkat ditulis dengan nama tier; pasif tanpa rentang tidak
+      // perlu "(?)" yang membingungkan.
+      const rank = passiveRank(passive.name, value);
+      const rangeSuffix = rank ? ` (${rank})` : (range ? ` (${rangeText(range)}${percentileText})` : '');
       lines.push(`> ${prefix}${passive.emoji} **${value ?? '?'}**${rangeSuffix}`);
     });
   });
@@ -510,7 +528,7 @@ async function handleUpdate(message) {
 module.exports = {
   LUCY_BOT_ID, REROLL_EMOJI, UP, DOWN, EQUAL, panels, rerollModes, parseRerollCommand, modeKey,
   isRerollCard, parseRerollCard, parseBlock, buildPanelEmbed,
-  deltaEmoji, passivePercentile, componentTexts, componentCustomIds, nestedComponents, resolveEmoji, resolveCardEmojis,
+  deltaEmoji, passivePercentile, passiveRank, componentTexts, componentCustomIds, nestedComponents, resolveEmoji, resolveCardEmojis,
   findButtonEmoji, componentEmojiTokens, classifyEntries, statLine, buffLabelEmoji,
   statRange, rangeText, valuePercentile, breakdownLines, passiveLines, passiveBreakdownLines, qualityRangeLines,
   handleMessage, handleReaction, handleUpdate,

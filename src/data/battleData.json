@@ -1518,7 +1518,7 @@
         "duration": 2,
         "costPerTurn": true
       },
-      "abilityNote": "preTurn: kutuk semua musuh 2 turn; biaya WP dibayar tiap giliran selama cukup.",
+      "abilityNote": "preTurn: kutuk musuh yang belum terkena Midnight Curse selama 2 turn. Maksimal 1 kutukan aktif per musuh walau tim memakai dua Witching Hour, dan kutukan pertama mempertahankan sisa durasinya. Biaya WP hanya dibayar saat benar-benar mengutuk; bila semua musuh hidup sudah terkutuk, unit memakai serangan biasa tanpa biaya kutukan.",
       "assumptionNotes": [
         "Sumber tidak menyebut slot pasif; dipakai 1 mengikuti mayoritas senjata dan aturan rentang pasif global (1-2).",
         "Sumber tidak menyebut senjata ini menyerang; karena itu tidak ada damage langsung dan unit tetap melakukan serangan fisik biasa setelah kutukan terpasang."

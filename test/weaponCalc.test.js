@@ -75,7 +75,7 @@ describe('perhitungan quality weapon', () => {
     assert.ok(Math.abs(total - 1) < 1e-9);
   });
 
-  it('pasif efek tetap (Sturdy) dikenali tanpa slot quality', () => {
+  it('pasif bertingkat (Sturdy) memakai tier dari nilai kartu', () => {
     const card = [
       '## Withering Staff milik nnneozen',
       '**Nama:** Withering Staff',
@@ -85,13 +85,13 @@ describe('perhitungan quality weapon', () => {
       '**Biaya WP:** 140 <:wp:1523723591194120354>',
       '**Deskripsi:** Memberikan **95%** dari <:mg:1523723618016563210>MAG kamu kepada satu musuh.',
       '',
-      '<:sturdy:1586810719079370832> **Sturdy** - Sekali per battle, serangan langsung fatal menyisakan **1%** dari HP maksimum.',
+      '<:sturdy:1586810719079370832> **Sturdy** - Sekali per battle, serangan langsung fatal menyisakan **4%** dari HP maksimum.',
     ].join('\n');
     const result = calc.calculate(calc.parseWeaponCard(weaponMessage(card)));
     const sturdy = result.passiveSlots.find(slot => slot.def.name === 'Sturdy');
     assert.ok(sturdy, 'Sturdy terbaca dari kartu');
-    assert.deepEqual(sturdy.slots, [], 'efek tetap tidak menambah slot quality');
-    assert.match(result.blueprint, /sturdy/);
+    assert.deepEqual(sturdy.slots.map(slot => [slot.value, slot.quality]), [[4, 50]], '4% = Rare, tengah 40-60');
+    assert.match(result.blueprint, /sturdy 50/);
     assert.ok(Number.isFinite(result.average), 'rata-rata tetap angka');
   });
 });

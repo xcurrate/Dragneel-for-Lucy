@@ -26,7 +26,25 @@ function statAt(range, quality) {
   return Math.round((min + (max - min) * (q / 100)) * 100) / 100;
 }
 
+// Ambang rank sama dengan battleEmoji; disalin di sini karena passiveData
+// mengimpor modul ini, jadi impor balik akan membuat siklus.
+const RANK_THRESHOLDS = [0.2, 0.2, 0.2, 0.2, 0.14, 0.05, 0.01];
+
+function rankIndexOf(quality) {
+  const q = Math.min(100, Math.max(0, Number(quality) || 0)) / 100;
+  let acc = 0;
+  for (let i = 0; i < RANK_THRESHOLDS.length; i++) {
+    acc += RANK_THRESHOLDS[i];
+    if (q <= acc) return i;
+  }
+  return RANK_THRESHOLDS.length - 1;
+}
+
 function statsFor(def, quality) {
+  // Pasif bertingkat (Sturdy) memakai nilai per rank, bukan interpolasi linear.
+  if (Array.isArray(def.rankValues) && def.rankValues.length) {
+    return [def.rankValues[rankIndexOf(Array.isArray(quality) ? quality[0] : quality)]];
+  }
   return def.qualityList.map((range, index) => statAt(
     range,
     Array.isArray(quality) ? quality[index] : quality
@@ -200,9 +218,9 @@ const PASSIVES = {
     },
   }),
 
-  // Sturdy: sekali per battle, serangan langsung yang fatal menyisakan 1% Max HP
-  // (minimal 1 HP). Kalau HP saat itu sudah di bawah ambang, HP tidak berubah —
-  // karena itu damage dipotong sampai 0, bukan HP dinaikkan ke ambang.
+  // Sturdy: sekali per battle, serangan langsung yang fatal menyisakan 1-10%
+  // Max HP sesuai tier (minimal 1 HP). Kalau HP saat itu sudah di bawah ambang,
+  // HP tidak berubah — karena itu damage dipotong sampai 0, bukan HP dinaikkan.
   31: (stats) => ({
     id: 31, name: 'Sturdy', stats, used: false,
     preventLethal(ctx, unit, attacker, total) {
@@ -210,7 +228,8 @@ const PASSIVES = {
       const hp = unit.stats.hp[0];
       if (!(hp > 0) || total < hp) return undefined;
       this.used = true;
-      const floor = Math.max(1, Math.round(engine().maxHp(unit) * 0.01));
+      const percent = Number(stats[0]) || 1;
+      const floor = Math.max(1, Math.round(engine().maxHp(unit) * (percent / 100)));
       return Math.max(0, hp - Math.min(hp, floor));
     },
   }),

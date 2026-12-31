@@ -18,11 +18,6 @@ test('memuat 31 pasif dengan id unik', () => {
 test('setiap pasif punya kategori yang dikenal dan qualityList tidak kosong', () => {
   for (const p of passives.all()) {
     assert.ok(passives.categories[p.category], `${p.name}: kategori ${p.category} tidak dikenal`);
-    // Pasif efek tetap (Sturdy) memang tidak punya angka yang bergantung quality.
-    if (p.fixedEffect) {
-      assert.equal(p.qualityList.length, 0, `${p.name}: efek tetap tidak boleh punya qualityList`);
-      continue;
-    }
     assert.ok(p.qualityList.length > 0, `${p.name}: qualityList kosong`);
     for (const [min, max] of p.qualityList) {
       assert.ok(Number.isFinite(min) && Number.isFinite(max), `${p.name}: range tidak valid`);
@@ -70,17 +65,27 @@ test('Knowledge satu-satunya pasif tanpa efek battle', () => {
   assert.deepEqual(knowledge.hooks, []);
 });
 
-test('Sturdy satu-satunya pasif efek tetap dan unik per weapon', () => {
+test('Sturdy memakai nilai per tier 1-10% dan unik per weapon', () => {
   const sturdy = passives.get('Sturdy');
   assert.equal(sturdy.id, 31);
   assert.equal(passives.get('sturdy').id, 31);
   assert.equal(passives.get('stur').id, 31);
-  assert.equal(sturdy.fixedEffect, true);
   assert.equal(sturdy.unique, true);
-  assert.deepEqual(sturdy.qualityList, []);
+  assert.deepEqual(sturdy.qualityList, [[1, 10]]);
+  assert.deepEqual(sturdy.rankValues, [1, 2, 4, 5, 7, 8, 10]);
   assert.deepEqual(sturdy.hooks, ['preventLethal']);
-  assert.deepEqual(passives.statsAt(sturdy, 100), [], 'efek tetap tidak punya nilai stat');
   assert.equal(passives.hasMechanic(31), true);
-  assert.deepEqual(passives.all().filter(p => p.fixedEffect).map(p => p.name), ['Sturdy']);
+  // C 1% · U 2% · R 4% · E 5% · M 7% · L 8% · F 10%
+  assert.deepEqual(
+    [0, 30, 50, 70, 87, 96, 100].map(quality => passives.statsAt(sturdy, quality)[0]),
+    [1, 2, 4, 5, 7, 8, 10],
+  );
+  assert.deepEqual(passives.all().filter(p => p.fixedEffect), [], 'tidak ada pasif efek tetap lagi');
   assert.deepEqual(passives.all().filter(p => p.unique).map(p => p.name).sort(), ['Double Strike', 'Sturdy']);
+});
+
+test('pasif bertingkat selalu punya 7 nilai (satu per rank)', () => {
+  for (const passive of passives.all().filter(p => p.rankValues)) {
+    assert.equal(passive.rankValues.length, 7, `${passive.name}: rankValues harus 7`);
+  }
 });

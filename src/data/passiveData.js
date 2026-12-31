@@ -31,9 +31,26 @@ for (const passive of data.passives) {
   }
 }
 
+// Ambang rank sama dengan battleEmoji (disalin agar data tidak mengimpor layanan).
+const RANK_THRESHOLDS = [0.2, 0.2, 0.2, 0.2, 0.14, 0.05, 0.01];
+
+function rankIndexOf(quality) {
+  const q = Math.min(100, Math.max(0, Number(quality) || 0)) / 100;
+  let acc = 0;
+  for (let i = 0; i < RANK_THRESHOLDS.length; i++) {
+    acc += RANK_THRESHOLDS[i];
+    if (q <= acc) return i;
+  }
+  return RANK_THRESHOLDS.length - 1;
+}
+
 // Nilai stat untuk satu quality (0-100). Sama dengan PassiveInterface.toStats,
-// tanpa bonus wear karena wear tidak dipakai di simulasi.
+// tanpa bonus wear karena wear tidak dipakai di simulasi. Pasif bertingkat
+// (Sturdy) memakai `rankValues`, bukan interpolasi linear.
 function statsAt(passive, quality) {
+  if (Array.isArray(passive.rankValues) && passive.rankValues.length) {
+    return [passive.rankValues[rankIndexOf(quality)]];
+  }
   const q = Math.min(100, Math.max(0, Number(quality) || 0));
   return passive.qualityList.map(([min, max]) => Math.round((min + (max - min) * (q / 100)) * 100) / 100);
 }

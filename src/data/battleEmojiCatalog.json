@@ -1101,7 +1101,7 @@
       "emojis": [
         "<:sturdy:1586810719079370832>"
       ],
-      "emojiNote": "Baru tersedia 1 token emoji (sturdy); varian rank lain belum ada."
+      "emojiNote": "Token `sturdy` dan `fsturdy` di pesan developer memakai ID yang sama (1586810719079370832), jadi satu token dipakai untuk semua rank."
     }
   ]
 }

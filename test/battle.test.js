@@ -1573,6 +1573,39 @@ describe('Witching Hour dan Midnight Curse', () => {
     assert.strictEqual(me[0].stats.wp[0], 129, 'WP tidak dipotong saat gagal');
   });
 
+  it('dua Witching Hour di satu tim tetap hanya memasang satu kutukan per musuh', () => {
+    const { me, them } = arena(2);
+    const ally = unit('ally');
+    me.push(ally);
+    ally.team = me; ally.foes = them;
+    me[0].weapon = buildWeapon({ id: 133 }, rng, 100);
+    ally.weapon = buildWeapon({ id: 133 }, rng, 100);
+    const ctx = ctxOf();
+    me[0].weapon.preTurn(ctx, me[0], me, them);
+    const durations = them.map(foe => foe.buffs[0].duration);
+    const wpAlly = ally.stats.wp[0];
+    assert.strictEqual(ally.weapon.preTurn(ctx, ally, me, them), false, 'tidak ada target baru');
+    assert.strictEqual(ally.stats.wp[0], wpAlly, 'WP caster kedua tidak terpakai');
+    them.forEach((foe, index) => {
+      assert.strictEqual(foe.buffs.filter(b => b.id === 15).length, 1, 'satu kutukan per musuh');
+      assert.strictEqual(foe.buffs[0].duration, durations[index], 'sisa durasi kutukan pertama dipertahankan');
+    });
+  });
+
+  it('saat semua musuh hidup sudah terkutuk, menyerang biasa tanpa biaya kutukan', () => {
+    const { me, them } = arena(1);
+    me[0].weapon = buildWeapon({ id: 133 }, rng, 100);
+    const ctx = ctxOf();
+    engine.runTurn(ctx, me, them);
+    const wpAfterCurse = me[0].stats.wp[0];
+    const hpBefore = them[0].stats.hp[0];
+    engine.runTurn(ctx, me, them);
+    // Tanpa kutukan baru, WP hanya bertambah dari regen turn (tidak dipotong 130).
+    assert.ok(me[0].stats.wp[0] >= wpAfterCurse, 'WP kutukan tidak dibayar lagi');
+    assert.strictEqual(me[0].skippedAttack, false, 'memakai serangan biasa');
+    assert.ok(them[0].stats.hp[0] < hpBefore, 'serangan biasa tetap terjadi');
+  });
+
   it('memotong damage keluar 20% dan heal diterima 40%', () => {
     const { me, them } = arena(1);
     const ctx = ctxOf();
@@ -4707,23 +4740,32 @@ describe('Sturdy', () => {
   const rng = rngModule.createRng(21);
   const { rollPassives } = require(path.join(ROOT, 'src/services/battlePassives'));
   let seq = 0;
-  const unit = (hp = 100) => ({
+  const unit = (hp = 100, quality = 100) => ({
     pid: ++seq,
     nickname: `u${seq}`,
     stats: {
       hp: [hp, 5000, 5000, 0], wp: [0, 1000, 1000, 0],
       mag: [0, 0], att: [0, 0], pr: [0, 0], mr: [0, 0],
     },
-    buffs: [], weapon: { passives: [createPassive(31, 100, rng)], alterStats() {} }, team: [], foes: [],
+    buffs: [], weapon: { passives: [createPassive(31, quality, rng)], alterStats() {} }, team: [], foes: [],
   });
   const ctxOf = () => ({ rng, tags: new Set(), damageDealt: 0, damageBySide: { player: 0, enemy: 0 } });
 
-  it('serangan langsung fatal menyisakan 1% HP maksimum, sekali per battle', () => {
-    const me = [unit(100)];
+  it('sisa HP mengikuti tier: C 1%, R 4%, F 10% dari HP maksimum', () => {
+    for (const [quality, floor] of [[0, 50], [10, 50], [50, 200], [70, 250], [87, 350], [96, 400], [100, 500]]) {
+      const me = [unit(3000, quality)];
+      const them = [unit(9999, 0)];
+      engine.inflictDamage(ctxOf(), them[0], me[0], 4000, engine.PHYSICAL);
+      assert.strictEqual(me[0].stats.hp[0], floor, `quality ${quality} menyisakan ${floor} HP`);
+    }
+  });
+
+  it('sekali per battle walau serangan fatal datang berkali-kali', () => {
+    const me = [unit(3000)];
     const them = [unit(9999)];
     const ctx = ctxOf();
-    assert.strictEqual(engine.inflictDamage(ctx, them[0], me[0], 4000, engine.PHYSICAL), 50);
-    assert.strictEqual(me[0].stats.hp[0], 50, '1% dari 5000');
+    assert.strictEqual(engine.inflictDamage(ctx, them[0], me[0], 4000, engine.PHYSICAL), 2500);
+    assert.strictEqual(me[0].stats.hp[0], 500, '10% dari 5000');
     assert.strictEqual(me[0].weapon.passives[0].used, true);
     engine.inflictDamage(ctx, them[0], me[0], 4000, engine.PHYSICAL);
     assert.ok(me[0].stats.hp[0] <= 0, 'serangan fatal kedua tidak diselamatkan');

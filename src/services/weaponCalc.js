@@ -248,7 +248,9 @@ function calculate(card) {
       slots: (pdef.qualityList || []).map((range, i) => ({
         value: values[i] ?? null,
         range,
-        quality: invertQuality(values[i], range) ?? fallback,
+        quality: (pdef.rankValues?.length
+          ? qualityForRankValue(pdef, values[i])
+          : invertQuality(values[i], range)) ?? fallback,
       })),
     });
   }
@@ -278,6 +280,28 @@ function mean(values) {
 
 function sum(values) {
   return values.reduce((total, value) => total + value, 0);
+}
+
+// Rentang quality satu rank (0-100), dipakai untuk menaksir kualitas pasif
+// bertingkat dari nilai yang tertulis di kartu.
+function rankRange(index) {
+  let lo = 0;
+  for (let i = 0; i < index; i++) lo += (RANK_THRESHOLDS[i] || 0) * 100;
+  const hi = lo + (RANK_THRESHOLDS[index] || 0) * 100;
+  return [lo, hi];
+}
+
+// Pasif bertingkat (Sturdy) tidak bisa dibalik linier: cari tier yang nilainya
+// cocok, lalu pakai tengah rentang tier itu supaya kualitasnya bisa dipakai
+// ulang di simulasi tanpa berpindah tier.
+function qualityForRankValue(def, value) {
+  if (!Number.isFinite(value) || !Array.isArray(def?.rankValues) || !def.rankValues.length) return null;
+  let best = 0;
+  def.rankValues.forEach((candidate, index) => {
+    if (Math.abs(candidate - value) < Math.abs(def.rankValues[best] - value)) best = index;
+  });
+  const [lo, hi] = rankRange(best);
+  return (lo + hi) / 2;
 }
 
 function qualityText(values) {

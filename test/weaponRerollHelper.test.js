@@ -288,8 +288,8 @@ describe('weapon reroll helper — Living Hive 2 stat', () => {
   });
 });
 
-describe('weapon reroll helper — pasif efek tetap', () => {
-  it('Sturdy tampil tanpa persentil dan tanpa rentang', () => {
+describe('weapon reroll helper — pasif bertingkat', () => {
+  it('Sturdy tampil dengan nama tier, bukan persentil', () => {
     const block = helper.parseBlock(`<:rsturdy:1> **[NEW]** Armor of Retribution
 **ID:** \`AR1\`
 **Kualitas:** <:rare:2> 55%
@@ -300,11 +300,14 @@ describe('weapon reroll helper — pasif efek tetap', () => {
 <:sturdy:5> **Sturdy** - Sekali per battle, serangan langsung fatal menyisakan **1%** dari HP maksimum.`);
     const sturdy = block.entries.find(entry => entry.name === 'Sturdy');
     assert.equal(sturdy.value, 1);
-    assert.equal(helper.passivePercentile('Sturdy', 1), null, 'efek tetap tidak punya quality');
+    assert.equal(helper.passivePercentile('Sturdy', 1), null, 'pasif bertingkat tidak punya persentil');
+    assert.equal(helper.passiveRank('Sturdy', 1), 'Common');
+    assert.equal(helper.passiveRank('Sturdy', 4), 'Rare');
+    assert.equal(helper.passiveRank('Sturdy', 10), 'Fabled');
     const lines = helper.passiveBreakdownLines([{ ...sturdy, ranges: [] }]);
-    assert.match(lines, /\*\*1\*\*/);
+    assert.match(lines, /\*\*1\*\* \(Common\)/);
     assert.doesNotMatch(lines, /\?/);
-    assert.match(helper.passiveLines([{ ...sturdy, ranges: [] }]), /\*\*Sturdy\*\* — \*\*1%\*\*/);
+    assert.match(helper.passiveLines([{ ...sturdy, ranges: [] }]), /\*\*Sturdy\*\* — \*\*1%\*\* \(Common\)/);
   });
 });
 

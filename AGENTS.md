@@ -546,14 +546,21 @@ Port dari `battle/` Lucy. Beberapa perilaku **tidak** boleh "dirapikan" karena m
   134). Jangan menomori ulang `id`: `team_slots.weapon_id` menyimpan id repo, jadi penomoran
   ulang diam-diam mengganti senjata tim user. `resolveWeapon` menerima keduanya — `id` dulu,
   lalu `lucyId` — sehingga `d w 134` tetap Staff of Noel, bukan Armor of Retribution.
-- **Sturdy (31) pasif pertama tanpa quality.** Kartu hanya menulis angka tetap (1%), jadi
-  `qualityList` kosong dan diberi penanda `fixedEffect: true`; `weaponCalc` dan
-  `weaponRerollHelper` sudah aman untuk pasif tanpa slot (tidak ada `(?)` atau `?%`), dan
-  blueprint hanya menulis aliasnya. Hook `preventLethal` dipanggil `inflictDamage` sebelum HP
-  dikurangi, hanya untuk serangan langsung (`ctx.dot`/`ctx.redirecting` dilewati). "HP tetap
-  sama bila sudah di bawah ambang" diimplementasikan sebagai damage dipotong jadi 0, bukan HP
-  dinaikkan ke ambang. Pasif ini juga `unique: true`, jadi `rollPassives` memasangnya maksimal
-  sekali per senjata.
+- **Sturdy (31) pasif bertingkat, bukan interpolasi linear.** Revamp Lucy mengubah sisanya dari
+  tetap 1% menjadi 1-10% per rank (C 1 · U 2 · R 4 · E 5 · M 7 · L 8 · F 10), jadi def-nya
+  memakai `rankValues` (7 angka) di samping `qualityList` untuk rentang tampilan. `statsFor`
+  (battlePassives) dan `statsAt` (passiveData) memakai `rankValues` lebih dulu; `weaponCalc`
+  menaksir kualitas dari tier yang cocok (tengah rentangnya, mis. 4% → Rare → 50) supaya
+  blueprint bisa dipakai ulang di simulasi tanpa berpindah tier, dan `weaponRerollHelper`
+  menampilkan nama tier (`(Rare)`), bukan persentil. Hook `preventLethal` dipanggil
+  `inflictDamage` sebelum HP dikurangi, hanya untuk serangan langsung
+  (`ctx.dot`/`ctx.redirecting` dilewati). "HP tetap sama bila sudah di bawah ambang"
+  diimplementasikan sebagai damage dipotong jadi 0, bukan HP dinaikkan ke ambang. Pasif ini
+  `unique: true`, jadi `rollPassives` memasangnya maksimal sekali per senjata.
+- **Midnight Curse (Witching Hour) hanya boleh satu per musuh.** `curse_all` hanya menargetkan
+  musuh hidup yang belum terkena buff 15, jadi caster kedua tidak me-refresh durasi (kutukan
+  pertama mempertahankan sisanya) dan tidak membayar WP kalau semua musuh hidup sudah terkutuk —
+  unit lalu memakai serangan biasa. Debuff lain tetap bisa menempel bersamaan.
 - **Senjata dengan stat sendiri + ability buff butuh `statKeys`/`descSlots`.** `weaponCalc`
   melewati `qualityList` senjata kalau ability-nya berupa buff (karena qualityList-nya duplikat
   buff). Armor of Retribution punya PR, MR, **dan** persen damage yang dialihkan, jadi
